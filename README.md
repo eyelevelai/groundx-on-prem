@@ -957,6 +957,25 @@ extract:
 
 When set, pods use simulated LLM responses instead of external model providers.
 
+## Extraction Agent Capacity
+
+Roll out an Extraction Agents image that supports capacity scheduling to every
+consumer of the agent queue. Once the rollout completes, enable the dispatcher
+and its worker admission together:
+
+```yaml
+extract:
+  agent:
+    capacityScheduling:
+      enabled: true
+      queueWaitSeconds: 1800
+```
+
+Set `requestLimit` on the selected workflow engine to cap concurrent agent
+tasks for that workflow. The dispatcher shares the existing Redis broker.
+Before disabling the dispatcher or rolling back the worker image, stop new
+limited work and wait for parked and reserved tasks to drain.
+
 ## Terminal Extract Diagnostics
 
 Terminal extract diagnostics are disabled by default. Enable the same value on
