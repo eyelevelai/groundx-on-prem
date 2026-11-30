@@ -441,7 +441,7 @@ run "named_ranges_reach_the_endpoint_input" {
   }
 
   assert {
-    condition     = can(regex("cluster_endpoint_public_access_cidrs\\s*=\\s*local\\.cluster_endpoint_public_access_cidrs\\s", file("${path.module}/eks.tf")))
+    condition     = length(regexall("(?m)^[ \\t]*cluster_endpoint_public_access_cidrs[ \\t]*=", regex("(?s)\\nmodule \"eyelevel_eks\" \\{\\r?\\n(.*?)\\r?\\n\\}\\r?\\n", file("${path.module}/eks.tf"))[0])) == 1 && can(regex("(?m)^[ \\t]*cluster_endpoint_public_access_cidrs[ \\t]*=[ \\t]*local\\.cluster_endpoint_public_access_cidrs[ \\t]*\\r?$", regex("(?s)\\nmodule \"eyelevel_eks\" \\{\\r?\\n(.*?)\\r?\\n\\}\\r?\\n", file("${path.module}/eks.tf"))[0]))
     error_message = "The EKS module's cluster_endpoint_public_access_cidrs input must be local.cluster_endpoint_public_access_cidrs."
   }
 }
