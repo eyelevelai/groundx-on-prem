@@ -1,0 +1,14 @@
+## Decisions
+
+- **Guard in its own helper, `groundx.summary.inference.model.validate`, included at the top of `config-models.yaml`.**
+  - `config-models.yaml` is the ConfigMap that hands the model name to the summary worker, and it renders whenever summary inference is deployed.
+  - The check cannot sit in `groundx.summary.inference.model.name`: `groundx.summary.create` reads the model name through `engines.tpl`, so calling `groundx.summary.inference.create` from there recurses.
+- **Check only when `groundx.summary.inference.create` is true.** Without the self-hosted summary inference, the name is not loaded by any pod here.
+- **Match `gemma-3` case-insensitively**, which covers `google/gemma-3-*` and ungated copies such as `unsloth/gemma-3-4b-it`.
+- **The unused operator vLLM chart stays as is.** `terraform/groundx-operator/modules/summary/inference/vllm` is not referenced by any Terraform and runs its own `vllm:latest` server, so changing only its model would leave it inconsistent.
+- **No sizing change.** The spike measured the default shape (2 × 0.48 on a 48 GB L40S) at 43.7 GB. The 24 GB block was tested on an A10G with Gemma 3 only, so it is re-run on a `g5.2xlarge` with Gemma 4 E4B before the doc changes.
+
+## Risks
+
+- Gemma 4 E4B needs about 2.6 GB more GPU memory per copy than Gemma 3 4B, and has less KV cache: 5.6 vs 9.2 GiB at 0.48 on 48 GB.
+- An install that overrides the image to an old summary-inference tag with the new default model may not start. The release ships the new chart with an image carrying the ai-server change.

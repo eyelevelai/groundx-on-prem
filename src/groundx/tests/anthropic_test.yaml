@@ -165,7 +165,7 @@ tests:
     asserts:
       - matchRegex:
           path: stringData["config.yaml"]
-          pattern: 'engineID: "google/gemma-3-4b-it"\n\s+service: eyelevel\n\s+apiKey: groundx-admin-test-key\n\s+baseURL: http://summary-api.eyelevel.svc.cluster.local'
+          pattern: 'engineID: "google/gemma-4-E4B-it"\n\s+service: eyelevel\n\s+apiKey: groundx-admin-test-key\n\s+baseURL: http://summary-api.eyelevel.svc.cluster.local'
 
   - it: "mixed local and Anthropic engines keep local summary workloads"
     templates:

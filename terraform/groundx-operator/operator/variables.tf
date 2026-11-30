@@ -97,7 +97,7 @@ variable "engines" {
     {
       apiKey           = null
       baseURL          = null
-      engineID         = "google/gemma-3-4b-it"
+      engineID         = "google/gemma-4-E4B-it"
       maxInputTokens   = 2000
       maxRequests      = 4
       maxTokens        = 10000000000

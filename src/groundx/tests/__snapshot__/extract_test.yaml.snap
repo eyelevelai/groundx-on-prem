@@ -86,7 +86,7 @@
 
         agent_settings = AgentSettings(
             api_base="http://summary-api.eyelevel.svc.cluster.local",
-            model_id="google/gemma-3-4b-it",
+            model_id="google/gemma-4-E4B-it",
             image_transport="data_url",
             service="eyelevel",
             reasoning_effort=None,

@@ -146,7 +146,15 @@ true
 {{- $b := .Values.summary | default dict -}}
 {{- $in := dig "inference" dict $b -}}
 {{- $md := dig "model" dict $in -}}
-{{ (dig "name" "google/gemma-3-4b-it" $md) }}
+{{ (dig "name" "google/gemma-4-E4B-it" $md) }}
+{{- end }}
+
+{{- define "groundx.summary.inference.model.validate" -}}
+{{- if eq (include "groundx.summary.inference.create" . | trim) "true" -}}
+{{- if contains "gemma-3" (lower (include "groundx.summary.inference.model.name" . | trim)) -}}
+  {{- fail "summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start. Set it to google/gemma-4-E4B-it, or remove it to use the default." -}}
+{{- end -}}
+{{- end -}}
 {{- end }}
 
 {{- define "groundx.summary.inference.model.reasoningEffort" -}}

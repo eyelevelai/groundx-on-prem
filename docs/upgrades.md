@@ -8,6 +8,7 @@ Before a GroundX application upgrade, follow the [database migration requirement
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
 - [OpenSearch installation and credentials](#opensearch)
 - [Persistent storage](#persistent-storage)
+- [Summary model](#summary-model)
 - [Summary GPU sizing](#summary-gpu-sizing)
 - [Inference model downloads](#inference-model-downloads)
 - [MinIO migration and recovery](storage/minio-migration.md)
@@ -180,6 +181,19 @@ This does not work for a class that `0.1.1` created with an explicit `encrypted:
 
 Changing an existing class's actual encryption requires creating a new StorageClass, because `parameters` cannot be updated in place. Pin `--version 0.1.2` when using these StorageClass behaviors, and run `helm repo update` before installing from the published repository.
 
+
+## Summary model
+
+The self-hosted summary model is `google/gemma-4-E4B-it` by default. Earlier charts defaulted to `google/gemma-3-4b-it`, which current summary-inference images cannot start.
+
+Before upgrading, check `summary.inference.model.name` in your values file:
+
+- **Not set:** nothing to do. The summary pods download Gemma 4 E4B the first time they start after the upgrade (see [Inference model downloads](#inference-model-downloads)).
+- **Set to a Gemma 3 model:** change it to `google/gemma-4-E4B-it`, or remove it to use the default. Otherwise the upgrade stops before anything is deployed, with the error `summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start.`
+
+The local engine used for summaries and extraction takes the same model, so its engine ID becomes `google/gemma-4-E4B-it` too.
+
+Gemma 4 E4B uses about 2.6 GB more GPU memory per copy than Gemma 3 4B and leaves less room for long requests. The default sizing below still fits one 48 GB GPU: in testing, two copies used 43.7 GB of an NVIDIA L40S.
 
 ## Summary GPU sizing
 
