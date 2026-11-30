@@ -441,7 +441,7 @@ run "named_ranges_reach_the_endpoint_input" {
   }
 
   assert {
-    condition     = length(regexall("(?m)^[ \\t]*cluster_endpoint_public_access_cidrs[ \\t]*=", regex("(?s)\\nmodule \"eyelevel_eks\" \\{\\r?\\n(.*?)\\r?\\n\\}\\r?\\n", file("${path.module}/eks.tf"))[0])) == 1 && can(regex("(?m)^[ \\t]*cluster_endpoint_public_access_cidrs[ \\t]*=[ \\t]*local\\.cluster_endpoint_public_access_cidrs[ \\t]*\\r?$", regex("(?s)\\nmodule \"eyelevel_eks\" \\{\\r?\\n(.*?)\\r?\\n\\}\\r?\\n", file("${path.module}/eks.tf"))[0]))
+    condition     = length(regexall("(?m)^module \"eyelevel_eks\" \\{", file("${path.module}/eks.tf"))) == 1 && !strcontains(file("${path.module}/eks.tf"), "/*") && length(regexall("(?m)^[ \\t]*cluster_endpoint_public_access_cidrs[ \\t]*=", regex("(?s)\\nmodule \"eyelevel_eks\" \\{\\r?\\n(.*?)\\r?\\n\\}\\r?\\n", file("${path.module}/eks.tf"))[0])) == 1 && can(regex("(?m)^  cluster_endpoint_public_access_cidrs[ \\t]*=[ \\t]*local\\.cluster_endpoint_public_access_cidrs[ \\t]*\\r?$", regex("(?s)\\nmodule \"eyelevel_eks\" \\{\\r?\\n(.*?)\\r?\\n\\}\\r?\\n", file("${path.module}/eks.tf"))[0]))
     error_message = "The EKS module's cluster_endpoint_public_access_cidrs input must be local.cluster_endpoint_public_access_cidrs."
   }
 }
