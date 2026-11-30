@@ -439,6 +439,11 @@ run "named_ranges_reach_the_endpoint_input" {
     condition     = jsonencode(local.cluster_endpoint_public_access_cidrs) == jsonencode(["203.0.113.5/32", "198.51.100.0/24"])
     error_message = "Named ranges must be passed to the EKS module unchanged."
   }
+
+  assert {
+    condition     = can(regex("cluster_endpoint_public_access_cidrs\\s*=\\s*local\\.cluster_endpoint_public_access_cidrs\\s", file("${path.module}/eks.tf")))
+    error_message = "The EKS module's cluster_endpoint_public_access_cidrs input must be local.cluster_endpoint_public_access_cidrs."
+  }
 }
 
 run "empty_range_list_is_rejected" {
