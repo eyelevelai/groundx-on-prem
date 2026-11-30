@@ -270,6 +270,7 @@ tests:
     set:
       ranker.inference.replicas.gracePeriod: 120
       summary.inference.replicas.gracePeriod: 150
+      summary.inference.resources.limits: null
     asserts:
       - equal:
           path: spec.template.spec.terminationGracePeriodSeconds

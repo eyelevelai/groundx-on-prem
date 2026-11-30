@@ -45,8 +45,10 @@
 
 {{- $desired := get $rp "desired" -}}
 {{- $rsd := $rs | default dict -}}
-{{- $gpuReq := float64 (dig "requests" "nvidia.com/gpu" 0 $rsd) -}}
-{{- $gpuLim := float64 (dig "limits" "nvidia.com/gpu" 0 $rsd) -}}
+{{- $reqs := get $rsd "requests" | default dict -}}
+{{- $lims := get $rsd "limits" | default dict -}}
+{{- $gpuReq := float64 (dig "nvidia.com/gpu" 0 $reqs) -}}
+{{- $gpuLim := float64 (dig "nvidia.com/gpu" 0 $lims) -}}
 {{- $gpuRollout := or (gt $gpuReq 0.0) (gt $gpuLim 0.0) -}}
 {{- $devType := include (printf "groundx.%s.deviceType" $entry) $ | trim -}}
 {{- $surgeFits := get $svcData "surgeFits" | default false -}}
