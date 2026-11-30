@@ -11,5 +11,5 @@
 
 - [x] 2.1 Add the Gemma 4 upgrade note to `docs/upgrades.md`
   check: grep -q 'google/gemma-4-E4B-it' docs/upgrades.md
-- [ ] 2.2 Re-check the 24 GB block on a `g5.2xlarge` with Gemma 4 E4B and update its tested scope
+- [x] 2.2 Re-check the 24 GB block on a `g5.2xlarge` with Gemma 4 E4B and update its tested scope
   check: n/a — GPU run recorded in engineering-context#248; the doc text follows its result
