@@ -27,7 +27,7 @@ When `updateStrategy` is empty and a container of an inference Deployment asks f
 - **THEN** both render `RollingUpdate` with `maxSurge` 0 and `progressDeadlineSeconds`
 
 ### Requirement: A GPU pod that does not ask for a GPU is recreated
-When `updateStrategy` is empty and an inference Deployment runs on a GPU (its `deviceType` is not `cpu`) but no container asks for `nvidia.com/gpu` greater than 0 and `topologySpreadConstraints` is empty, the chart SHALL render `strategy.type: Recreate` and `progressDeadlineSeconds` equal to the service's termination grace period plus 600. The scheduler cannot see GPU memory that pods share, so a rolling update would start the new pod beside the old one, and `maxSurge: 0` would not hold it back. Polarity: `finalize success`.
+When `updateStrategy` is empty and an inference Deployment runs on a GPU (its `deviceType` is not `cpu`) but no container asks for `nvidia.com/gpu` greater than 0, `topologySpreadConstraints` is empty and the sizing leaves no room for a surge pod, the chart SHALL render `strategy.type: Recreate` and `progressDeadlineSeconds` equal to the service's termination grace period plus 600. The scheduler cannot see GPU memory that pods share, so a rolling update would start the new pod beside the old one, and `maxSurge: 0` would not hold it back. There is room when (pods + 25% of pods rounded up) x `workers` x `deviceUtilize` is at most 1, where pods is `replicas.desired`, or `replicas.max` when `cluster.hpa` is true; a service without a `deviceUtilize` never counts as having room. Polarity: `finalize success`.
 
 #### Scenario: Default summary
 - **GIVEN** the default values
@@ -38,6 +38,21 @@ When `updateStrategy` is empty and an inference Deployment runs on a GPU (its `d
 - **GIVEN** `summary.inference.topologySpreadConstraints` is set
 - **WHEN** `summary-inference` renders
 - **THEN** `spec.strategy` and `spec.progressDeadlineSeconds` are absent
+
+#### Scenario: Summary sized with room for a surge pod keeps the default
+- **GIVEN** `summary.inference.replicas.desired: 3` and `summary.inference.deviceUtilize: 0.25`
+- **WHEN** `summary-inference` renders
+- **THEN** `spec.strategy` and `spec.progressDeadlineSeconds` are absent
+
+#### Scenario: A surge pod that overflows the GPU is recreated
+- **GIVEN** `summary.inference.replicas.desired: 1`, `summary.inference.workers: 2` and `summary.inference.deviceUtilize: 0.26`
+- **WHEN** `summary-inference` renders
+- **THEN** `spec.strategy.type` is `Recreate` and `progressDeadlineSeconds` is 900
+
+#### Scenario: An autoscaler counts the maximum pods
+- **GIVEN** `cluster.hpa: true`, `summary.inference.replicas.desired: 3` and `summary.inference.deviceUtilize: 0.25`
+- **WHEN** `summary-inference` renders
+- **THEN** `spec.strategy.type` is `Recreate` and `progressDeadlineSeconds` is 900
 
 #### Scenario: Summary deadline follows a grace period override
 - **GIVEN** `summary.inference.replicas.gracePeriod: 150`
@@ -71,7 +86,7 @@ The chart SHALL render no `strategy` and no `progressDeadlineSeconds` when `devi
 - **THEN** `spec.strategy` and `spec.progressDeadlineSeconds` are absent
 
 ### Requirement: Upgrade guidance matches the new default
-`docs/upgrades.md` SHALL state that GPU-requesting inference Deployments now roll with `maxSurge` 0, that a summary pod that shares the GPU without asking for it renders `Recreate`, that each pod-template change leaves no running pod from the old pod's stop until the new pod is Ready, that `updateStrategy: RollingUpdate` opts out, and that `kubectl rollout status` is the completion check. It SHALL no longer say a GPU request needs `updateStrategy: Recreate` to avoid a Pending pod. Polarity: `finalize success`.
+`docs/upgrades.md` SHALL state that GPU-requesting inference Deployments now roll with `maxSurge` 0, that a summary pod that shares the GPU without asking for it renders `Recreate` when its sizing leaves no room for a surge pod and states the sizing rule, that each pod-template change leaves no running pod from the old pod's stop until the new pod is Ready, that `updateStrategy: RollingUpdate` opts out, and that `kubectl rollout status` is the completion check. It SHALL no longer say a GPU request needs `updateStrategy: Recreate` to avoid a Pending pod. Polarity: `finalize success`.
 
 #### Scenario: Stale sentence removed
 - **GIVEN** the updated `docs/upgrades.md`

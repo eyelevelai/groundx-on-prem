@@ -45,3 +45,13 @@ Default summary also gets a strategy. This supersedes the statements above that 
 - **Rejected:** a per-node-group input saying whether a surge pod fits, and a live `lookup` of nodes. The chart has no node capacity value, and `lookup` returns nothing under `helm template` and fails the upgrade for a user without cluster-wide node access (tested on Helm 3.19.0).
 - **Edge:** a layout or ranker pod in GPU mode that asks for no `nvidia.com/gpu` (for example a different GPU resource) also renders `Recreate`.
 - **Tests:** one small new case (a summary spread across nodes keeps the default), plus 8 snapshot blocks, the summary asserts in the grace period case and one fixture line; ten mutations of the rule and one of the spread condition each fail the suite.
+
+## Amendment 2026-11-30: summary is recreated only when its sizing leaves no room for a surge pod
+
+This replaces the 2026-11-24 rule that default summary always renders `Recreate`; the rest of that amendment stands. Approved by Guru Varshini on 2026-11-30.
+
+- **Why:** Nitin Vavdiya's review (2026-11-30) and an independent blind review found that an install whose GPU has room for a surge pod lost every summary pod on each upgrade (about 5 minutes in the 2026-11-24 EKS run). Benjamin Fletcher asked on GX-117 (2026-11-23) for the choice to follow space on the nodes assigned to the services, and has not replied to the 2026-11-24 approach.
+- **Rule:** `summary-inference.tpl` adds `groundx.summary.inference.surgeFits` and puts it in the summary settings as `surgeFits`. The surge pod fits when (pods + 25% of pods rounded up) x `workers` x `deviceUtilize` is at most 1, with pods = `replicas.desired` (`replicas.max` when `cluster.hpa` is true); `docs/upgrades.md` already states this limit per summary GPU node. `inference.yaml` skips the `Recreate` default when `surgeFits` is true. The defaults (3 pods x 0.48 = 1.44) and the guide's 24 GB values (1 pod at 0.9) still render `Recreate`. Layout and ranker have no `deviceUtilize` and never count as having room.
+- **Limit:** the count trusts `deviceUtilize`. One pod at the default 0.48 on a 24 GB GPU computes as room, but the model needs more than that share, so that case keeps the Kubernetes default and stalls unless `Recreate` is set; the guide's 24 GB values set it. The 2026-11-24 EKS summary runs used that configuration under the previous rule and were not repeated.
+- **Rejected:** keeping `Recreate` for every summary pod, and dropping the summary default.
+- **Tests:** three cases added to `inference_test.yaml` (room keeps the default; a surge pod that overflows through workers and rounding is recreated; the autoscaler counts the maximum pods); six mutations of the rule each fail the suite.

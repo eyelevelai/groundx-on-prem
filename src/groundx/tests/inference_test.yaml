@@ -352,6 +352,69 @@ tests:
         documentSelector:
           path: metadata.name
           value: summary-inference
+  - it: "a summary pod whose sizing leaves room for a surge pod keeps the Kubernetes rolling default (polarity: skip unrelated repair path; must not block)"
+    templates:
+      - ../templates/app/inference.yaml
+    values:
+      - ../values.yaml
+    set:
+      summary.inference.replicas.desired: 3
+      summary.inference.deviceUtilize: 0.25
+    asserts:
+      - notExists:
+          path: spec.strategy
+        documentSelector:
+          path: metadata.name
+          value: summary-inference
+      - notExists:
+          path: spec.progressDeadlineSeconds
+        documentSelector:
+          path: metadata.name
+          value: summary-inference
+  - it: "a summary pod whose surge pod, counting every worker and rounding up to a whole pod, would overflow the GPU is recreated (polarity: finalize success; must not block)"
+    templates:
+      - ../templates/app/inference.yaml
+    values:
+      - ../values.yaml
+    set:
+      summary.inference.replicas.desired: 1
+      summary.inference.workers: 2
+      summary.inference.deviceUtilize: 0.26
+    asserts:
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+        documentSelector:
+          path: metadata.name
+          value: summary-inference
+      - equal:
+          path: spec.progressDeadlineSeconds
+          value: 900
+        documentSelector:
+          path: metadata.name
+          value: summary-inference
+  - it: "a summary pod with room for a surge pod is recreated when the autoscaler can grow it to its maximum (polarity: finalize success; must not block)"
+    templates:
+      - ../templates/app/inference.yaml
+    values:
+      - ../values.yaml
+    set:
+      cluster.hpa: true
+      summary.inference.replicas.desired: 3
+      summary.inference.deviceUtilize: 0.25
+    asserts:
+      - equal:
+          path: spec.strategy.type
+          value: Recreate
+        documentSelector:
+          path: metadata.name
+          value: summary-inference
+      - equal:
+          path: spec.progressDeadlineSeconds
+          value: 900
+        documentSelector:
+          path: metadata.name
+          value: summary-inference
   - it: "gpu inference rollout strategy follows the rendered gpu request and yields to an explicit updateStrategy (polarity: finalize success; must not block)"
     templates:
       - ../templates/app/inference.yaml

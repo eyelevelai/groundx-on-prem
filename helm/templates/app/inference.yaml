@@ -49,7 +49,8 @@
 {{- $gpuLim := float64 (dig "limits" "nvidia.com/gpu" 0 $rsd) -}}
 {{- $gpuRollout := or (gt $gpuReq 0.0) (gt $gpuLim 0.0) -}}
 {{- $devType := include (printf "groundx.%s.deviceType" $entry) $ | trim -}}
-{{- $gpuShared := and (not $gpuRollout) (ne $devType "cpu") (empty $tsc) -}}
+{{- $surgeFits := get $svcData "surgeFits" | default false -}}
+{{- $gpuShared := and (not $gpuRollout) (ne $devType "cpu") (empty $tsc) (not $surgeFits) -}}
 
 ---
 apiVersion: apps/v1

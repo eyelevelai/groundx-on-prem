@@ -24,6 +24,12 @@
 - [x] 3.4 Skip the `Recreate` default when `topologySpreadConstraints` is set (`(empty $tsc)` in `$gpuShared`, copied to `helm/`) and add one test case for a summary spread across nodes
   check: grep -q 'empty \$tsc' src/groundx/templates/app/inference.yaml && diff -q src/groundx/templates/app/inference.yaml helm/templates/app/inference.yaml && t=$(mktemp -d) && cp -r src/groundx "$t/groundx" && (cd "$t/groundx" && helm unittest -f tests/inference_test.yaml .)
 
+- [x] 3.5 Add `groundx.summary.inference.surgeFits` to `summary-inference.tpl` and `surgeFits` to the summary settings; skip the `Recreate` default in `inference.yaml` when it is true; copy both files byte for byte to `helm/`
+  check: grep -q 'surgeFits' src/groundx/templates/app/inference.yaml && diff -q src/groundx/templates/app/inference.yaml helm/templates/app/inference.yaml && diff -q src/groundx/templates/_helpers/app/summary-inference.tpl helm/templates/_helpers/app/summary-inference.tpl
+
+- [x] 3.6 Add three cases to `inference_test.yaml` and update `docs/upgrades.md` and the `inference-gpu-rollout-strategy` spec for the sizing rule
+  check: t=$(mktemp -d) && cp -r src/groundx "$t/groundx" && (cd "$t/groundx" && helm unittest -f tests/inference_test.yaml .) && grep -q 'summary-gpu-sizing' docs/upgrades.md && grep -q 'room for a surge pod' openspec/specs/inference-gpu-rollout-strategy/spec.md
+
 ## 4. Gate
 
 - [ ] 4.1 Run the push gate `.build/bin/validate-helm.sh`
