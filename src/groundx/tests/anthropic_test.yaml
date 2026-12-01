@@ -813,7 +813,7 @@ tests:
           pattern: 'service="anthropic"'
       - notMatchRegex:
           path: stringData["config.py"]
-          pattern: 'model_id="google/gemma-3-4b-it"'
+          pattern: 'model_id='
 
   - it: "extract Anthropic without a provider key does not inherit the GroundX admin key"
     templates:
@@ -930,7 +930,7 @@ tests:
           pattern: 'api_base="http://summary-api.eyelevel.svc.cluster.local"'
       - notMatchRegex:
           path: stringData["config.py"]
-          pattern: 'model_id="google/gemma-3-4b-it"'
+          pattern: 'model_id='
       - matchRegex:
           path: stringData["config.py"]
           pattern: 'service="custom-provider"'
