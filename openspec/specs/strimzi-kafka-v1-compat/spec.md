@@ -210,4 +210,3 @@ Polarity: reject the unsupported pinned values (`v0.48.0` operator image, `clust
 #### Scenario: the Chainguard cluster version is unset, matching the greenfield default, in both the source and the mirror
 - **WHEN** `src/groundx/values/chainguard/values.strimzi.cluster.yaml` and its `helm/` mirror are read
 - **THEN** neither file sets a `cluster.version` value, and `4.1.0` does not appear in either file
-

@@ -173,4 +173,3 @@ Polarity: finalize success (every placed pod is Ready on the labelled worker) / 
 #### Scenario: The saved evidence matches the shipped files (reject before state)
 - **WHEN** `seeds.sha256` is checked against the worktree
 - **THEN** every listed file matches, so the evidence was produced by the files under review
-
