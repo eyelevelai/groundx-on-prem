@@ -1,0 +1,172 @@
+## ADDED Requirements
+
+### Requirement: Shipped backing-service settings schedule on a node labelled eyelevel_node or node
+
+Each of these settings files, in `src/groundx/values/` and in `helm/values/`, SHALL place its pods with a required node affinity of exactly two `nodeSelectorTerms`, the first matching `node In [<value>]` and the second matching `eyelevel_node In [<value>]`, the shape `groundx.renderAffinity` renders (`src/groundx/templates/_helpers/elements/affinity.tpl`). `<value>` is `eyelevel-cpu-only`, except `eyelevel-cpu` in the three Chainguard files. No `nodeSelector` mapping in these files SHALL remain.
+
+| File | Field the pinned chart reads | Pinned chart checked |
+|---|---|---|
+| `percona/values.operator.yaml` | `affinity` | `pxc-operator` 1.20.1 |
+| `percona/values.cluster.yaml` | `pxc.affinity.advanced`, `haproxy.affinity.advanced`, `proxysql.affinity.advanced` | `pxc-db` 1.20.0 |
+| `opensearch/values.yaml` | `nodeAffinity` | `opensearch` 3.11.0 and 2.23.1 |
+| `aistor/values.operator.yaml` | `operators.adminjob.affinity`, `operators.object-store.affinity` | `aistor-operator` 6.0.0 |
+| `aistor/values.objectstore.yaml`, `aistor/values.objectstore.upgrade.yaml` | `objectStore.pools[0].affinity` | `aistor-objectstore` 1.1.0 |
+| `s4/values.yaml` | `affinity` | S4 `charts/s4` at `v0.3.2` |
+| `strimzi/values.yaml` | `affinity` | `strimzi-kafka-operator` 1.3.1 |
+| `chainguard/values.minio.operator.yaml` | `operator.affinity` | MinIO `operator` 7.1.1 |
+| `chainguard/values.minio.tenant.yaml` | `tenant.pools[0].affinity` | MinIO `tenant` 7.1.1 |
+| `chainguard/values.strimzi.operator.yaml` | `affinity` | `strimzi-kafka-operator` 0.50.1 |
+
+Where the new `affinity` value replaces a default pod anti-affinity the chart or operator would otherwise apply, the file SHALL carry that anti-affinity itself: a required `kubernetes.io/hostname` anti-affinity on `app.kubernetes.io/component: <pxc|haproxy|proxysql>` and `app.kubernetes.io/name: percona-xtradb-cluster` for each Percona component, and on `aistor.min.io/name In [<adminjob|object-store>-operator]` for each AIStor operator. Every other key these files set today SHALL keep its value. Validated by `yq` on each file and by `helm template` (helm v3.19.0) of each pinned chart, reading named fields only and never printing the render.
+
+Polarity: accept and enqueue (a node carrying either label with the shipped value is eligible) / reject before state (a node carrying neither label is never eligible, so the change widens no placement beyond the two labels).
+
+#### Scenario: Each settings file carries the two-term rule and no node selector (accept and enqueue)
+- **GIVEN** each file in the table, in both `src/groundx/values/` and `helm/values/`
+- **WHEN** `yq` reads the field the table names
+- **THEN** its `nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms` lists exactly `node=<value>` then `eyelevel_node=<value>`, one key per term
+- **AND** no mapping anywhere in the file has a `nodeSelector` key
+
+#### Scenario: Replaced anti-affinity is carried over (finalize success)
+- **WHEN** `yq` reads `pxc`, `haproxy` and `proxysql` `affinity.advanced` in `percona/values.cluster.yaml` and `operators.adminjob` and `operators.object-store` `affinity` in `aistor/values.operator.yaml`
+- **THEN** each carries a required `podAntiAffinity` term with `topologyKey: kubernetes.io/hostname` that selects that component's own pods
+
+#### Scenario: The pinned charts render the rule into the pod spec or custom resource (finalize success)
+- **GIVEN** each file rendered by `helm template` against the pinned chart in the table, written to a file
+- **WHEN** a script reads only placement fields from the render
+- **THEN** every `Deployment`, `StatefulSet`, `PerconaXtraDBCluster` component, `ObjectStore` pool and `Tenant` pool the file places carries the two terms `[node]` and `[eyelevel_node]`
+- **AND** no rendered object carries a `nodeSelector` with key `node`
+- **AND** the AIStor operator Deployments, the MinIO operator Deployment and the OpenSearch StatefulSet still carry their `podAntiAffinity`
+
+#### Scenario: Backward compatibility, a node labelled only node stays eligible (accept and enqueue)
+- **GIVEN** a node labelled `node=eyelevel-cpu-only` and not `eyelevel_node`
+- **WHEN** a pod placed by any file in the table is scheduled
+- **THEN** the first term matches that node, so a cluster labelled before groundx-on-prem#34 keeps scheduling these pods after an upgrade
+
+#### Scenario: A node with neither label is not eligible (reject before state)
+- **GIVEN** a node with neither label
+- **WHEN** a pod placed by any file in the table is scheduled
+- **THEN** neither term matches and the scheduler does not place the pod there
+
+### Requirement: Placement keys the pinned charts never read are removed, not converted
+
+`percona/values.cluster.yaml` SHALL drop its top-level `nodeSelector`, `backup.nodeSelector`, `logcollector.nodeSelector` and `pmm.nodeSelector`, and `chainguard/values.minio.tenant.yaml` SHALL drop `tenant.nodeSelector`, in both trees. `pxc-db` 1.20.0 reads `nodeSelector` only under `pxc`, `haproxy` and `proxysql` (`templates/cluster.yaml` L210-L211, L346-L347, L470-L471), and MinIO `tenant` 7.1.1 reads `tenant.nodeSelector` only inside the KES block (`templates/tenant.yaml` L183-L184), which these settings never enable.
+
+Polarity: skip unrelated repair path (removing a key the chart never reads changes no rendered object, so nothing else is reconfigured).
+
+#### Scenario: Removing the unread keys leaves the render unchanged apart from placement (finalize success)
+- **GIVEN** `pxc-db` 1.20.0 and MinIO `tenant` 7.1.1 rendered with the old and the new files
+- **WHEN** the placement fields are read from both renders
+- **THEN** the only placement change is the `pxc`/`haproxy` and pool `nodeSelector` replaced by the two-term affinity, and the tenant render contains no KES block in either case
+
+### Requirement: The Kafka prerequisite chart schedules on either label and tolerates a taint on either key
+
+`prereqs/kafka-cluster/templates/cluster.yaml`, in `src/groundx/` and in its byte-identical `helm/` mirror, SHALL render `spec.kafka.template.pod.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms` as two terms, `node In [<.Values.node>]` then `eyelevel_node In [<.Values.node>]`, and `spec.kafka.template.pod.tolerations` as two entries, key `node` then key `eyelevel_node`, each with value `<.Values.node>` and effect `NoSchedule`, the order `groundx.renderTolerations` uses. `values.yaml` keeps `node: eyelevel-cpu-only`, so `--set node=<value>` keeps working. Validated by a case in the existing `src/groundx/prereqs/kafka-cluster/tests/cluster_test.yaml` (helm-unittest 1.1.2, helm v3.19.0).
+
+Polarity: accept and enqueue (both terms and both tolerations take the chart's `node` value) / reject before state (no term or toleration hard-codes a value other than `.Values.node`).
+
+#### Scenario: A non-default node value reaches both terms and both tolerations (accept and enqueue)
+- **GIVEN** the chart rendered with `node: eyelevel-cpu-memory`
+- **WHEN** the helm-unittest case reads the `Kafka` resource
+- **THEN** `nodeSelectorTerms` equals exactly `[{node In [eyelevel-cpu-memory]}, {eyelevel_node In [eyelevel-cpu-memory]}]`
+- **AND** `tolerations` equals exactly the `node` and `eyelevel_node` entries with value `eyelevel-cpu-memory` and effect `NoSchedule`
+
+#### Scenario: Backward compatibility, an install on node-labelled nodes keeps working (accept and enqueue)
+- **GIVEN** a cluster whose nodes carry only `node=eyelevel-cpu-only`, as the existing `live-strimzi-kind` and `strimzi-migration-kind` CI jobs label them
+- **WHEN** chart 0.2.8 is installed, or a 0.1.1 or 0.2.7 install is upgraded to it
+- **THEN** the first term matches and the Kafka pods schedule as before
+
+### Requirement: The Helm check rejects a shipped setting or Kafka render that places pods by node alone
+
+`.build/bin/validate-helm.sh` SHALL carry one check section, an inline stdlib-Python heredoc that parses YAML with `yq -o=json`, which inspects every `*.yaml` under `src/groundx/values/` and `helm/values/` and the default `helm template` render of both `prereqs/kafka-cluster` copies, and exits non-zero when any of these holds:
+
+- a `nodeSelector` mapping anywhere in a document has the key `node`, with or without `eyelevel_node` beside it, because `nodeSelector` keys are all required;
+- a `nodeSelectorTerms` list has a term using key `node` and no term that uses `eyelevel_node` without also using `node`, because a term's expressions are all required;
+- either values tree holds zero `*.yaml` files, a file or render does not parse, `helm template` fails, or a render contains no `Kafka` resource.
+
+It SHALL ignore keys that are not node selection: a top-level `node:` value key such as the Kafka chart's, and `tolerations` entries. Before the real scan it SHALL run its classifier over fixtures it builds at check time (never files under a shipped path) and stop the gate if a known-bad fixture is accepted, a must-not-block fixture is rejected, or an empty values tree is not reported. Its non-zero exit SHALL stop `validate-helm.sh` (`set -euo pipefail`, no `|| true`).
+
+Polarity: reject before state (a node-only setting stops the gate before anything is pushed) / accept and enqueue (the either-label shape and unrelated `node` keys pass).
+
+Invariant: a shipped backing-service setting or Kafka chart render may restrict pod placement by node label only in a form that a node labelled only `eyelevel_node: <value>` satisfies.
+
+#### Scenario: Catches, one term that requires both labels (reject before state)
+- **GIVEN** a `nodeSelectorTerms` list with a single term whose expressions are `node In [x]` and `eyelevel_node In [x]`
+- **WHEN** the check classifies it
+- **THEN** it reports a violation, because the token `eyelevel_node` is present but a node labelled only `eyelevel_node` does not match the term
+
+#### Scenario: Catches, a nodeSelector naming both keys (reject before state)
+- **GIVEN** `nodeSelector: {node: x, eyelevel_node: x}`
+- **WHEN** the check classifies it
+- **THEN** it reports a violation
+
+#### Scenario: Must not block, the either-label terms and unrelated node keys (accept and enqueue)
+- **GIVEN** a two-term list `[node]`, `[eyelevel_node]`, a top-level `node: eyelevel-cpu` value key, a `tolerations` entry with key `node`, and `nodeSelector: {eyelevel_node: x}`
+- **WHEN** the check classifies them
+- **THEN** it reports no violation and the gate continues
+
+#### Scenario: Positive control on the unfixed files (reject before state)
+- **GIVEN** the check's Python extracted from `validate-helm.sh` and run with helm v3.19.0 against a `git archive` of `git merge-base HEAD origin/0.3.0` (the files before this change)
+- **WHEN** it runs
+- **THEN** it exits non-zero and lists 38 violations: 18 settings sites in each values tree and one default render of each Kafka chart copy
+
+#### Scenario: Fail closed on an empty values tree (reject before state)
+- **GIVEN** a root whose `src/groundx/values/` and `helm/values/` hold no `*.yaml` file
+- **WHEN** the check runs
+- **THEN** it exits non-zero and reports `inspected 0 values files` for each tree
+
+#### Scenario: The fixed tree passes (finalize success)
+- **WHEN** the check runs against the worktree after the change
+- **THEN** it exits zero and reports the number of values files inspected and both Kafka renders
+
+### Requirement: Mirrored copies stay byte-identical
+
+Every settings file this change edits under `src/groundx/values/` SHALL be byte-identical to its `helm/values/` copy, and `src/groundx/prereqs/kafka-cluster/` SHALL match `helm/prereqs/kafka-cluster/` file for file apart from `tests/`, which exists only in the source tree.
+
+Polarity: reject before state (a one-sided edit fails the check before review).
+
+#### Scenario: Both trees match after the change (finalize success)
+- **WHEN** `cmp` compares each edited settings file pair and `diff -r -x tests` compares the two Kafka chart directories
+- **THEN** there is no difference
+
+### Requirement: Install and upgrade text states the label rule and the safe upgrade
+
+`README.md` SHALL carry a `#### Bundled Service Node Labels` section, listed in the table of contents, directly after `#### Node Groups`. It SHALL state these facts: the shipped settings for Percona, OpenSearch, AIStor, S4, Strimzi and the Kafka chart from 0.2.8 schedule on a node labelled `eyelevel_node` or `node` with the shipped value; clusters whose nodes still carry `node` need no action; anyone re-applying a setting pins `--version` to the chart version `helm list -n <namespace>` shows, upgrades with the settings file and never with `--reuse-values`, which keeps an old `nodeSelector.node` that Kubernetes ANDs with the new rule; each of these services runs one replica, so it is unavailable while its pod restarts; and a cluster whose nodes carry only `eyelevel_node` and whose services were installed from earlier settings either re-applies the new settings or also labels its nodes `node=<value>` with a `kubectl label nodes` command. The section SHALL require the facts, and SHALL NOT repeat the README's existing install commands.
+
+`prereqs/kafka-cluster/README.md` (both copies) SHALL replace the Strimzi operator upgrade's `--set nodeSelector.node=eyelevel-cpu-only` with `-f helm/values/strimzi/values.yaml`, and its values table SHALL say the Kafka pods run on nodes labelled `eyelevel_node` or `node` with the `node` value. `docs/storage/minio-migration.md` SHALL say, beside its comparison with `helm/values/aistor/values.objectstore.upgrade.yaml`, that the example's pool placement accepts either label and may differ from the generated file.
+
+Polarity: reject before state (the README forbids `--reuse-values` before an operator runs it) / accept and enqueue (a node-labelled cluster is told it needs no action).
+
+#### Scenario: The README section states each fact (finalize success)
+- **WHEN** the `#### Bundled Service Node Labels` section is extracted from `README.md`
+- **THEN** it is non-empty and names `eyelevel_node`, `--reuse-values`, `helm list -n`, `--version`, `kubectl label nodes`, a restart unavailability statement and `groundx-strimzi-kafka-cluster`
+- **AND** the table of contents links `#bundled-service-node-labels`
+
+#### Scenario: No operator instruction selects by node alone (reject before state)
+- **WHEN** `README.md`, `docs/` and both `prereqs/kafka-cluster/README.md` copies are searched for `nodeSelector.node`
+- **THEN** there is no match
+
+### Requirement: A live kind run proves both label schemes
+
+Before the change is marked done, one local kind cluster definition (one control plane, two workers, one worker labelled) SHALL be run twice. Run 1 labels the worker only `eyelevel_node=eyelevel-cpu-only`; run 2 labels it only `node=eyelevel-cpu-only`. Each run installs, from this branch, the Percona operator and cluster, OpenSearch, the Strimzi operator and the Kafka chart 0.2.8, and waits until every pod is Ready. Run 1 first installs the Strimzi operator from the unfixed settings file and observes it stay Pending, then upgrades that release with the fixed file. Run 2 first installs the four services from the unfixed settings and the 0.2.7 chart, waits for Ready, then upgrades each release with the fixed settings and chart 0.2.8 the way the README says. The commands, exit codes, pod status, pod node names and pod placement keys SHALL be saved under the workspace `.sdd-state/GX-194/live-proof/`, outside the service repo, with a `summary.json` and a `seeds.sha256` of every settings file and chart file the runs used. Rendered manifests and secrets SHALL never be written or printed. AIStor and the Chainguard MinIO files are proven by render and cited chart source only (licence and private registry).
+
+Polarity: finalize success (every placed pod is Ready on the labelled worker) / finalize failure (the unfixed control stays Pending, so the run can fail).
+
+#### Scenario: Run 1, a node labelled only eyelevel_node (finalize success)
+- **GIVEN** the worker labelled only `eyelevel_node=eyelevel-cpu-only`
+- **WHEN** the four services are installed from the fixed settings
+- **THEN** every pod is Ready, and every pod whose spec carries a required node affinity runs on the labelled worker
+
+#### Scenario: Run 1 control, the unfixed settings stay Pending (finalize failure)
+- **GIVEN** the same worker and the Strimzi operator installed from the unfixed `strimzi/values.yaml`
+- **WHEN** the run waits
+- **THEN** the operator pod stays Pending with a `FailedScheduling` event naming node affinity or selector, and becomes Ready only after the release is upgraded with the fixed file
+
+#### Scenario: Run 2, a legacy node-labelled cluster upgraded to the fixed settings (finalize success)
+- **GIVEN** the worker labelled only `node=eyelevel-cpu-only` and the four services installed from the unfixed settings and chart 0.2.7, all Ready
+- **WHEN** each release is upgraded with `--version` pinned, the fixed settings file or chart 0.2.8, and no `--reuse-values`
+- **THEN** every placed pod is re-created, becomes Ready, and runs on the labelled worker
+
+#### Scenario: The saved evidence matches the shipped files (reject before state)
+- **WHEN** `seeds.sha256` is checked against the worktree
+- **THEN** every listed file matches, so the evidence was produced by the files under review
