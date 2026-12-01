@@ -106,7 +106,7 @@ PVC_FIXTURES: typing.Dict[str, PvcFixtureSpec] = {
             r"- ReadWriteMany",
             r'name:\s+"layout-model"',
             r'name:\s+"ranker-model"',
-            r'name:\s+"summary-model"',
+            r'name:\s+"summary-model-g4e4b"',
         ),
     },
     "aws-rwo": {
@@ -115,7 +115,7 @@ PVC_FIXTURES: typing.Dict[str, PvcFixtureSpec] = {
             r"storageClassName:\s+ebs-gp3-rwo",
             r"- ReadWriteOnce",
             r'name:\s+"layout-model"',
-            r'name:\s+"summary-model"',
+            r'name:\s+"summary-model-g4e4b"',
         ),
     },
     "workspace-local-rwo": {
@@ -501,7 +501,7 @@ def verify_app_render(rendered: str, driver: str, access: str) -> None:
     require(rendered, r'name:\s+"?workspace-data"?', f"{driver} workspace PVC")
     require(rendered, r'name:\s+"layout-model"', f"{driver} layout PVC")
     require(rendered, r'name:\s+"ranker-model"', f"{driver} ranker PVC")
-    require(rendered, r'name:\s+"summary-model"', f"{driver} summary PVC")
+    require(rendered, r'name:\s+"summary-model-g4e4b"', f"{driver} summary PVC")
     require(rendered, r"storageClassName:\s+eyelevel-pv", f"{driver} PVC class")
     require(rendered, rf"- {access}", f"{driver} PVC access")
     reject(rendered, r"emptyDir:\s+\{\}\n\s+name:\s+workspace-data", f"{driver} workspace emptyDir cache volume")

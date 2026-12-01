@@ -654,7 +654,7 @@ tests:
           pattern: 'service="bedrock"'
       - notMatchRegex:
           path: stringData["config.py"]
-          pattern: 'model_id="google/gemma-3-4b-it"'
+          pattern: 'model_id='
   - it: "bedrock extract config without a provider key does not inherit the GroundX admin key"
     templates:
       - ../templates/app/celery.yaml

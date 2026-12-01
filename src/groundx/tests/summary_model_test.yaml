@@ -1,0 +1,89 @@
+suite: "summary inference model"
+chart:
+  appVersion: 0.1.0
+  version: 0.1.0
+
+set:
+  search:
+    password: fixture-app-credential
+    privilegedPassword: fixture-admin-credential
+
+tests:
+  - it: "defaults to Gemma 4 E4B"
+    templates:
+      - ../templates/resources/config-models.yaml
+    values:
+      - ../values.yaml
+    asserts:
+      - matchRegex:
+          path: data["config_models.py"]
+          pattern: 'name = "google/gemma-4-E4B-it"'
+  - it: "fails on a Gemma 3 model when summary inference is deployed"
+    templates:
+      - ../templates/resources/config-models.yaml
+    values:
+      - ../values.yaml
+    set:
+      summary.inference.model.name: google/gemma-3-4b-it
+    asserts:
+      - failedTemplate:
+          errorMessage: "summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start. Set it to google/gemma-4-E4B-it, or remove it to use the default."
+  - it: "fails on an ungated Gemma 3 copy in any case"
+    templates:
+      - ../templates/resources/config-models.yaml
+    values:
+      - ../values.yaml
+    set:
+      summary.inference.model.name: unsloth/Gemma-3-4B-it
+    asserts:
+      - failedTemplate:
+          errorMessage: "summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start. Set it to google/gemma-4-E4B-it, or remove it to use the default."
+  - it: "does not check the model without self-hosted summary inference"
+    templates:
+      - ../templates/resources/config-models.yaml
+    values:
+      - ../values.yaml
+    set:
+      summary.inference.enabled: false
+      summary.inference.model.name: google/gemma-3-4b-it
+    asserts:
+      - notFailedTemplate: {}
+
+  - it: "downloads the Gemma 4 archive into a 40Gi summary-model-g4e4b claim"
+    templates:
+      - ../templates/app/inference.yaml
+    values:
+      - ../values.yaml
+    asserts:
+      - isKind:
+          of: PersistentVolumeClaim
+        documentSelector:
+          path: metadata.name
+          value: summary-model-g4e4b
+      - matchRegex:
+          path: spec.resources.requests.storage
+          pattern: '^40Gi$'
+        documentSelector:
+          path: metadata.name
+          value: summary-model-g4e4b
+      - matchRegex:
+          path: spec.template.spec.initContainers[?(@.name == "download-model")].command[2]
+          pattern: 'summary/model/current/g4e4b-120126\.tar\.gz\.part'
+        documentSelector:
+          path: metadata.name
+          value: summary-inference
+
+  - it: "keeps 20Gi on a claim name the user set"
+    templates:
+      - ../templates/app/inference.yaml
+    values:
+      - ../values.yaml
+    set:
+      summary.inference.pvc.name: summary-model
+    asserts:
+      - matchRegex:
+          path: spec.resources.requests.storage
+          pattern: '^20Gi$'
+        documentSelector:
+          path: metadata.name
+          value: summary-model

@@ -33,7 +33,7 @@ resource "helm_release" "summary_inference_service" {
       pv                  = {
         access            = var.summary_internal.inference.pv.access
         capacity          = var.summary_internal.inference.pv.capacity
-        name              = "${var.summary_internal.service}-model"
+        name              = "${var.summary_internal.service}-model-g4e4b"
         storage           = var.cluster.pv.name
       }
       replicas            = {

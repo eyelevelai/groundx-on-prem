@@ -146,7 +146,15 @@ true
 {{- $b := .Values.summary | default dict -}}
 {{- $in := dig "inference" dict $b -}}
 {{- $md := dig "model" dict $in -}}
-{{ (dig "name" "google/gemma-3-4b-it" $md) }}
+{{ (dig "name" "google/gemma-4-E4B-it" $md) }}
+{{- end }}
+
+{{- define "groundx.summary.inference.model.validate" -}}
+{{- if eq (include "groundx.summary.inference.create" . | trim) "true" -}}
+{{- if contains "gemma-3" (lower (include "groundx.summary.inference.model.name" . | trim)) -}}
+  {{- fail "summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start. Set it to google/gemma-4-E4B-it, or remove it to use the default." -}}
+{{- end -}}
+{{- end -}}
 {{- end }}
 
 {{- define "groundx.summary.inference.model.reasoningEffort" -}}
@@ -170,9 +178,9 @@ true
 
 {{- $defaults := dict
   "access"   (include "groundx.pvAccessMode" .)
-  "capacity" "20Gi"
+  "capacity" (ternary "20Gi" "40Gi" (hasKey $pvc "name"))
   "class"    (include "groundx.pvClass" .)
-  "name"     (printf "%s-model" (include "groundx.summary.serviceName" .))
+  "name"     (printf "%s-model-g4e4b" (include "groundx.summary.serviceName" .))
 -}}
 
 {{ mergeOverwrite $defaults $pvc | toYaml }}
@@ -280,8 +288,8 @@ true
   "cfg"            (printf "%s-config-py-map" $svc)
   "image"          (include "groundx.summary.inference.image" .)
   "mapPrefix"      ("summary")
-  "modelParts"     ("00 01 02 03 04")
-  "modelVersion"   ("g34b-092526")
+  "modelParts"     ("00 01 02")
+  "modelVersion"   ("g4e4b-120126")
   "name"           (include "groundx.summary.inference.serviceName" .)
   "node"           (include "groundx.summary.inference.node" .)
   "port"           (include "groundx.summary.inference.containerPort" .)
