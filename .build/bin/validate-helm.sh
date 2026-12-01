@@ -26,7 +26,7 @@ Runs the GroundX Helm production chart gate from one stable entrypoint:
   - snapshot label guard
   - workspace chart contract verifier
   - storage chart, generated AWS values, and template-mirror contract verifier
-  - backing-service settings and kafka-cluster render node-placement guard (rejects placement by the node label alone)
+  - backing-service settings and kafka-cluster render node-placement guard (rejects placement a node labelled only eyelevel_node or only node cannot satisfy)
   - probe-mirror-drift guard (renders src/groundx and helm/ and compares the API-pod probe timing)
   - targeted render checks for both chart surfaces
   - git whitespace check
@@ -523,7 +523,7 @@ python .build/bin/verify-workspace-chart.py
 echo "==> Verifying storage contract"
 python .build/bin/verify-storage-contract.py
 
-echo "==> Verifying backing-service settings and kafka-cluster renders accept the eyelevel_node label"
+echo "==> Verifying backing-service settings and kafka-cluster renders accept the eyelevel_node and node labels"
 "${PY}" - . <<'NODE_PLACEMENT'
 import json
 import subprocess
@@ -533,6 +533,7 @@ from pathlib import Path
 
 VALUES_DIRS = ("src/groundx/values", "helm/values")
 KAFKA_CHARTS = ("src/groundx/prereqs/kafka-cluster", "helm/prereqs/kafka-cluster")
+LABEL_KEYS = {"node", "eyelevel_node"}
 
 
 def parse(text, label):
@@ -551,12 +552,13 @@ def violations(node, location, path=""):
     if isinstance(node, dict):
         for key, value in node.items():
             child = f"{path}.{key}"
-            if key == "nodeSelector" and isinstance(value, dict) and "node" in value:
-                found.append(f"{location}: {child} requires the node label")
+            if key == "nodeSelector" and isinstance(value, dict) and set(value) & LABEL_KEYS:
+                found.append(f"{location}: {child} requires the {' and '.join(sorted(set(value) & LABEL_KEYS))} label")
             if key == "nodeSelectorTerms" and isinstance(value, list):
-                terms = [keys_of(term) for term in value]
-                if any("node" in term for term in terms) and not any("eyelevel_node" in term and "node" not in term for term in terms):
-                    found.append(f"{location}: {child} has no term a node labelled only eyelevel_node satisfies")
+                terms = [keys_of(term) & LABEL_KEYS for term in value]
+                missing = [label for label in ("eyelevel_node", "node") if {label} not in terms]
+                if any(terms) and missing:
+                    found.append(f"{location}: {child} has no term a node labelled only {' or only '.join(missing)} satisfies")
             found.extend(violations(value, location, child))
     elif isinstance(node, list):
         for index, value in enumerate(node):
@@ -604,14 +606,16 @@ def terms(*items):
 rejected = {
     "node-only nodeSelector in a pool": {"objectStore": {"pools": [{"nodeSelector": {"node": "eyelevel-cpu-only"}}]}},
     "nodeSelector naming both keys": {"nodeSelector": {"node": "eyelevel-cpu-only", "eyelevel_node": "eyelevel-cpu-only"}},
+    "eyelevel_node-only nodeSelector": {"nodeSelector": {"eyelevel_node": "eyelevel-cpu-only"}},
     "single node term": terms(term("node")),
+    "single eyelevel_node term": terms(term("eyelevel_node")),
     "one term requiring both labels": terms(term("node", "eyelevel_node")),
 }
 accepted = {
     "either-label terms": terms(term("node"), term("eyelevel_node")),
-    "Kafka chart node value key, node toleration and eyelevel_node selector": {
+    "Kafka chart node value key, node toleration and a nodeSelector on another label": {
         "node": "eyelevel-cpu",
-        "nodeSelector": {"eyelevel_node": "eyelevel-cpu-only"},
+        "nodeSelector": {"kubernetes.io/arch": "amd64"},
         "tolerations": [{"key": "node", "value": "eyelevel-cpu-only", "effect": "NoSchedule"}],
     },
 }
@@ -634,7 +638,7 @@ if failures:
     for failure in failures:
         print(f"- {failure}", file=sys.stderr)
     raise SystemExit(1)
-print(f"Node placement: {inspected} values files and {len(KAFKA_CHARTS)} kafka-cluster renders accept the eyelevel_node label")
+print(f"Node placement: {inspected} values files and {len(KAFKA_CHARTS)} kafka-cluster renders accept the eyelevel_node and node labels")
 NODE_PLACEMENT
 
 echo "==> Verifying src/groundx and helm/ probe-timing mirror stay in sync"

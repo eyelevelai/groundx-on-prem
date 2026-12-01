@@ -4,7 +4,7 @@ The why and the scope are in `proposal.md`. This document records how the settin
 
 **Goals:**
 - Every shipped backing-service setting, and the Kafka prerequisite chart, schedules on a node labelled `eyelevel_node: <value>` and still on a node labelled `node: <value>`.
-- `validate-helm.sh` fails when a shipped setting or a Kafka chart render places pods by `node` alone.
+- `validate-helm.sh` fails when a shipped setting or a Kafka chart render places pods in a form that a node labelled only `eyelevel_node` or a node labelled only `node` does not satisfy.
 - The README and the Kafka chart README tell operators what to do on new, legacy and stuck clusters.
 - A local kind run shows Percona, OpenSearch, Strimzi and Kafka Ready on each label scheme.
 
@@ -17,7 +17,7 @@ The why and the scope are in `proposal.md`. This document records how the settin
 
 ## Decisions
 
-**Invariant.** A shipped backing-service setting or Kafka chart render may restrict pod placement by node label only in a form that a node labelled only `eyelevel_node: <value>` satisfies, and every form it uses must also accept a node labelled only `node: <value>`. The Helm check tests this meaning, not the presence of the string `eyelevel_node`: a single term that requires both labels, or a `nodeSelector` naming both keys, contains the token and still fails the invariant.
+**Invariant.** A shipped backing-service setting or Kafka chart render may restrict pod placement by node label only in a form that a node labelled only `eyelevel_node: <value>` satisfies and a node labelled only `node: <value>` also satisfies. The Helm check tests both halves of this meaning, not the presence of either string: a single term that requires both labels, or a `nodeSelector` on either key, names a label key and still fails the invariant.
 
 ### 1. One shape everywhere: required node affinity with two terms
 
@@ -60,10 +60,10 @@ Both copies of `prereqs/kafka-cluster/templates/cluster.yaml` gain the `eyelevel
 Following the approved plan, the check is a single section of `.build/bin/validate-helm.sh`, not a separate script with its own test file: `"${PY}" - . <<'NODE_PLACEMENT'` followed by a stdlib-Python body that parses with `yq ea -o=json '[.]'`, the pattern the script already uses for its other inline checks (L227, L468 @834e84fa). The section's position is after "Verifying storage contract", and `usage()` gains one line for it.
 
 The inline form meets every requirement the guard must satisfy, so no separate script is needed. A prototype of the body was run on 2026-12-01 with helm v3.19.0 and yq v4.53.2:
-- **Rules.** A `nodeSelector` mapping with key `node` fails; a `nodeSelectorTerms` list with a `node` term and no term that uses `eyelevel_node` without `node` fails. Top-level `node:` keys and `tolerations` are not node selection and pass.
+- **Rules.** A `nodeSelector` mapping with key `node` or key `eyelevel_node` fails, because every `nodeSelector` key is required. A `nodeSelectorTerms` list that uses either label key fails unless it has a term whose only label key is `eyelevel_node` and a term whose only label key is `node`. Top-level `node:` keys, `tolerations` and a `nodeSelector` on another label are not node-label placement and pass.
 - **Both trees and both renders.** It reads every `*.yaml` under `src/groundx/values/` and `helm/values/` (46 files on the fixed prototype tree) and the default `helm template` of both `prereqs/kafka-cluster` copies.
 - **Fail closed.** Zero `*.yaml` files in either tree, a parse error, a `helm template` failure, a missing `helm` or `yq`, or a render with no `Kafka` resource all exit non-zero with the reason. A bare command line under the script's `set -euo pipefail` stops the gate.
-- **Known-bad and must-not-block cases, every run.** Before the real scan the body classifies fixtures it builds in memory or in a `tempfile` directory: four that must be rejected (a node-only pool `nodeSelector`, a `nodeSelector` naming both keys, a single `node` term, one term requiring both labels), two that must pass (the either-label terms; a top-level `node:` key with a `node` toleration and an `eyelevel_node` selector), and an empty values tree that must be reported. A classifier regression stops the gate before the scan. In the prototype, deleting the "without `node`" condition made the self-test stop with "one term requiring both labels must be rejected". No fixture file is added under a shipped path.
+- **Known-bad and must-not-block cases, every run.** Before the real scan the body classifies fixtures it builds in memory or in a `tempfile` directory: six that must be rejected (a node-only pool `nodeSelector`, a `nodeSelector` naming both keys, an `eyelevel_node`-only `nodeSelector`, a single `node` term, a single `eyelevel_node` term, one term requiring both labels), two that must pass (the either-label terms; a top-level `node:` key with a `node` toleration and a `nodeSelector` on `kubernetes.io/arch`), and an empty values tree that must be reported. A classifier regression stops the gate before the scan. In the prototype, deleting the "without `node`" condition made the self-test stop with "one term requiring both labels must be rejected". No fixture file is added under a shipped path.
 - **Positive control on the unfixed files.** The body takes the repository root as its first argument, so a task check extracts it from `validate-helm.sh` with `sed` between the `<<'NODE_PLACEMENT'` line and the closing `NODE_PLACEMENT` line, and runs it against a `git archive` of `git merge-base HEAD origin/0.3.0`. The prototype reported exactly 38 violations there (18 settings sites per tree, one per Kafka render) and exited 1; on the prototype fixed tree it exited 0.
 
 The repository's own convention for new chart checks (`.build/bin/<name>.py` plus `.build/tests/test_<name>.py`, `openspec/config.yaml` GX-22 notes) was weighed and not used: the plan chose the smaller inline form for guard-surface proportionality, and the in-section self-test gives the same known-bad and must-not-block coverage on every gate run.

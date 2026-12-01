@@ -76,19 +76,19 @@ Polarity: accept and enqueue (both terms and both tolerations take the chart's `
 - **WHEN** chart 0.2.8 is installed, or a 0.1.1 or 0.2.7 install is upgraded to it
 - **THEN** the first term matches and the Kafka pods schedule as before
 
-### Requirement: The Helm check rejects a shipped setting or Kafka render that places pods by node alone
+### Requirement: The Helm check rejects a shipped setting or Kafka render that does not accept both node labels
 
 `.build/bin/validate-helm.sh` SHALL carry one check section, an inline stdlib-Python heredoc that parses YAML with `yq -o=json`, which inspects every `*.yaml` under `src/groundx/values/` and `helm/values/` and the default `helm template` render of both `prereqs/kafka-cluster` copies, and exits non-zero when any of these holds:
 
-- a `nodeSelector` mapping anywhere in a document has the key `node`, with or without `eyelevel_node` beside it, because `nodeSelector` keys are all required;
-- a `nodeSelectorTerms` list has a term using key `node` and no term that uses `eyelevel_node` without also using `node`, because a term's expressions are all required;
+- a `nodeSelector` mapping anywhere in a document has the key `node` or the key `eyelevel_node`, because `nodeSelector` keys are all required;
+- a `nodeSelectorTerms` list uses either label key and lacks a term whose only label key is `eyelevel_node` or lacks a term whose only label key is `node`, because a term's expressions are all required;
 - either values tree holds zero `*.yaml` files, a file or render does not parse, `helm template` fails, or a render contains no `Kafka` resource.
 
-It SHALL ignore keys that are not node selection: a top-level `node:` value key such as the Kafka chart's, and `tolerations` entries. Before the real scan it SHALL run its classifier over fixtures it builds at check time (never files under a shipped path) and stop the gate if a known-bad fixture is accepted, a must-not-block fixture is rejected, or an empty values tree is not reported. Its non-zero exit SHALL stop `validate-helm.sh` (`set -euo pipefail`, no `|| true`).
+It SHALL ignore keys that are not node-label selection: a top-level `node:` value key such as the Kafka chart's, `tolerations` entries, and a `nodeSelector` on another label. Before the real scan it SHALL run its classifier over fixtures it builds at check time (never files under a shipped path) and stop the gate if a known-bad fixture is accepted, a must-not-block fixture is rejected, or an empty values tree is not reported. Its non-zero exit SHALL stop `validate-helm.sh` (`set -euo pipefail`, no `|| true`).
 
-Polarity: reject before state (a node-only setting stops the gate before anything is pushed) / accept and enqueue (the either-label shape and unrelated `node` keys pass).
+Polarity: reject before state (a setting that accepts only one of the two labels stops the gate before anything is pushed) / accept and enqueue (the either-label shape and unrelated `node` keys pass).
 
-Invariant: a shipped backing-service setting or Kafka chart render may restrict pod placement by node label only in a form that a node labelled only `eyelevel_node: <value>` satisfies.
+Invariant: a shipped backing-service setting or Kafka chart render may restrict pod placement by node label only in a form that a node labelled only `eyelevel_node: <value>` satisfies and a node labelled only `node: <value>` also satisfies.
 
 #### Scenario: Catches, one term that requires both labels (reject before state)
 - **GIVEN** a `nodeSelectorTerms` list with a single term whose expressions are `node In [x]` and `eyelevel_node In [x]`
@@ -100,8 +100,13 @@ Invariant: a shipped backing-service setting or Kafka chart render may restrict 
 - **WHEN** the check classifies it
 - **THEN** it reports a violation
 
+#### Scenario: Catches, placement only a node labelled eyelevel_node satisfies (reject before state)
+- **GIVEN** a `nodeSelectorTerms` list whose only term is `eyelevel_node In [x]`, or `nodeSelector: {eyelevel_node: x}`
+- **WHEN** the check classifies each
+- **THEN** it reports a violation for each, because a node labelled only `node`, as clusters labelled before groundx-on-prem#34 are, does not match
+
 #### Scenario: Must not block, the either-label terms and unrelated node keys (accept and enqueue)
-- **GIVEN** a two-term list `[node]`, `[eyelevel_node]`, a top-level `node: eyelevel-cpu` value key, a `tolerations` entry with key `node`, and `nodeSelector: {eyelevel_node: x}`
+- **GIVEN** a two-term list `[node]`, `[eyelevel_node]`, a top-level `node: eyelevel-cpu` value key, a `tolerations` entry with key `node`, and `nodeSelector: {kubernetes.io/arch: amd64}`
 - **WHEN** the check classifies them
 - **THEN** it reports no violation and the gate continues
 

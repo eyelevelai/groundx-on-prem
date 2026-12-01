@@ -163,18 +163,18 @@ eyelevel-gpu-summary
 The settings files in `helm/values/` for Percona, OpenSearch, AIStor, S4 and the Strimzi operator, and the `groundx-strimzi-kafka-cluster` chart from version 0.2.8, run their pods on nodes labelled either `eyelevel_node` or `node` with the value in the file (`eyelevel-cpu-only` by default). Earlier settings files and Kafka chart versions accept only the older `node` label.
 
 - **Nodes still labelled `node`:** no action is needed. Running services keep working, and the new settings also run on these nodes.
-- **Re-applying a settings file to a running service:** run `helm list -n <namespace>` and note the version in the chart column. Upgrade with that version, and pass every values file and `--set` option you installed the release with, replacing only the old settings file with the new one:
+- **Re-applying a settings file to a running service:** run `helm list -n <namespace>` and note the version in the chart column. Upgrade with that version. Pass the new settings file in place of the old one. On a Chainguard install, also pass the new Chainguard settings file in place of the old one, after the standard file. Then pass your own values files from the install:
 
   ```bash
-  helm upgrade <release> <chart> --version <chart version> -n <namespace> -f <new settings file> -f <each other values file from the install>
+  helm upgrade <release> <chart> --version <chart version> -n <namespace> -f <new settings file> -f <new Chainguard settings file, Chainguard installs only> -f <each of your own values files from the install>
   ```
 
-  A Helm upgrade without `--reuse-values` drops every value you do not pass again. Keep `-f opensearch-admin.values.yaml` for OpenSearch, or OpenSearch stops with "No custom admin password found". Keep the file that sets your Percona passwords, or the upgrade writes the settings file's sample passwords back into the Percona password Secret. Keep any extra Chainguard settings file you installed with.
+  A Helm upgrade without `--reuse-values` drops every value you do not pass again. Keep `-f opensearch-admin.values.yaml` for OpenSearch, or OpenSearch stops with "No custom admin password found". Keep the file that sets your Percona passwords, or the upgrade writes the settings file's sample passwords back into the Percona password Secret. Do not pass an old settings file, and drop any `--set` option or values file of your own that sets a `nodeSelector` on the `node` label. Kubernetes applies that rule as well as the new one, so the pods would still need the `node` label.
 
   For Kafka, upgrade the `groundx-strimzi-kafka-cluster` release to chart version 0.2.8 or later instead of re-applying a settings file.
 
   Do not use `--reuse-values`. It keeps the old rule that requires the `node` label, and Kubernetes applies both rules, so the pods still need that label. Each of these services runs one pod, so the service is unavailable while its pod restarts.
-- **Nodes labelled only `eyelevel_node`, with services installed from earlier settings:** those pods stay Pending. Re-apply the new settings as above, or also give each node the `node` label with the value the earlier settings file uses: `eyelevel-cpu-only`, or `eyelevel-cpu` for the Chainguard settings files. Use that value even if your `eyelevel_node` label has a different one.
+- **Nodes labelled only `eyelevel_node`, with services installed from earlier settings:** those pods stay Pending. Re-apply the new settings as above, or also give each node the `node` label with the value the earlier settings file uses: `eyelevel-cpu-only`, or `eyelevel-cpu` for the Chainguard settings files. Use that value even if your `eyelevel_node` label has a different one. On a Chainguard install from settings files of release 0.2.9 or earlier, the `node` label cannot work on a single CPU node: the standard Percona and OpenSearch settings require `node=eyelevel-cpu-only` and the Chainguard Strimzi settings require `node=eyelevel-cpu`, and a node can carry only one `node` value. Re-apply the new settings there. They accept either label, so one node labelled `eyelevel_node=eyelevel-cpu-only` and `node=eyelevel-cpu` runs both.
 
   ```bash
   kubectl label nodes <node name> node=eyelevel-cpu-only
