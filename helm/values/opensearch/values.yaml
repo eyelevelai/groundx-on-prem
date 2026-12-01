@@ -6,8 +6,19 @@ image:
   tag: latest
 majorVersion: 2.16.0
 nodeGroup: master
-nodeSelector:
-  node: eyelevel-cpu-only
+nodeAffinity:
+  requiredDuringSchedulingIgnoredDuringExecution:
+    nodeSelectorTerms:
+      - matchExpressions:
+          - key: node
+            operator: In
+            values:
+              - eyelevel-cpu-only
+      - matchExpressions:
+          - key: eyelevel_node
+            operator: In
+            values:
+              - eyelevel-cpu-only
 persistence:
   enabled: true
   enableInitChown: false
