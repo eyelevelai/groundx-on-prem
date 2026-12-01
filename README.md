@@ -11,6 +11,7 @@
 - [Cluster Requirements](#cluster-requirements)
   - [Background](#background)
     - [Node Groups](#node-groups)
+    - [Bundled Service Node Labels](#bundled-service-node-labels)
     - [Required Compute Resources](#required-compute-resources)
       - [Chip Architecture](#chip-architecture)
       - [Supported GPUs](#supported-gpus)
@@ -156,6 +157,28 @@ eyelevel-gpu-layout
 eyelevel-gpu-ranker
 eyelevel-gpu-summary
 ```
+
+#### Bundled Service Node Labels
+
+The settings files in `helm/values/` for Percona, OpenSearch, AIStor, S4 and the Strimzi operator, and the `groundx-strimzi-kafka-cluster` chart from version 0.2.8, run their pods on nodes labelled either `eyelevel_node` or `node` with the value in the file (`eyelevel-cpu-only` by default). Earlier settings files and Kafka chart versions accept only the older `node` label.
+
+- **Nodes still labelled `node`:** no action is needed. Running services keep working, and the new settings also run on these nodes.
+- **Re-applying a settings file to a running service:** run `helm list -n <namespace>` and note the version in the chart column. Upgrade with that version, and pass every values file and `--set` option you installed the release with, replacing only the old settings file with the new one:
+
+  ```bash
+  helm upgrade <release> <chart> --version <chart version> -n <namespace> -f <new settings file> -f <each other values file from the install>
+  ```
+
+  A Helm upgrade without `--reuse-values` drops every value you do not pass again. Keep `-f opensearch-admin.values.yaml` for OpenSearch, or OpenSearch stops with "No custom admin password found". Keep the file that sets your Percona passwords, or the upgrade writes the settings file's sample passwords back into the Percona password Secret. Keep any extra Chainguard settings file you installed with.
+
+  For Kafka, upgrade the `groundx-strimzi-kafka-cluster` release to chart version 0.2.8 or later instead of re-applying a settings file.
+
+  Do not use `--reuse-values`. It keeps the old rule that requires the `node` label, and Kubernetes applies both rules, so the pods still need that label. Each of these services runs one pod, so the service is unavailable while its pod restarts.
+- **Nodes labelled only `eyelevel_node`, with services installed from earlier settings:** those pods stay Pending. Re-apply the new settings as above, or also give each node the `node` label with the value the earlier settings file uses: `eyelevel-cpu-only`, or `eyelevel-cpu` for the Chainguard settings files. Use that value even if your `eyelevel_node` label has a different one.
+
+  ```bash
+  kubectl label nodes <node name> node=eyelevel-cpu-only
+  ```
 
 #### Required Compute Resources
 

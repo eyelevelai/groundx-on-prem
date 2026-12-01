@@ -26,6 +26,7 @@ Runs the GroundX Helm production chart gate from one stable entrypoint:
   - snapshot label guard
   - workspace chart contract verifier
   - storage chart, generated AWS values, and template-mirror contract verifier
+  - backing-service settings and kafka-cluster render node-placement guard (rejects placement by the node label alone)
   - probe-mirror-drift guard (renders src/groundx and helm/ and compares the API-pod probe timing)
   - targeted render checks for both chart surfaces
   - git whitespace check
@@ -521,6 +522,120 @@ python .build/bin/verify-workspace-chart.py
 
 echo "==> Verifying storage contract"
 python .build/bin/verify-storage-contract.py
+
+echo "==> Verifying backing-service settings and kafka-cluster renders accept the eyelevel_node label"
+"${PY}" - . <<'NODE_PLACEMENT'
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+VALUES_DIRS = ("src/groundx/values", "helm/values")
+KAFKA_CHARTS = ("src/groundx/prereqs/kafka-cluster", "helm/prereqs/kafka-cluster")
+
+
+def parse(text, label):
+    result = subprocess.run(["yq", "ea", "-o=json", "-I=0", "[.]", "-"], input=text, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(f"{label}: yq could not parse it: {result.stderr.strip()}")
+    return [document for document in json.loads(result.stdout) if document is not None]
+
+
+def keys_of(term):
+    return {item.get("key") for item in (term or {}).get("matchExpressions") or [] if isinstance(item, dict)}
+
+
+def violations(node, location, path=""):
+    found = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            child = f"{path}.{key}"
+            if key == "nodeSelector" and isinstance(value, dict) and "node" in value:
+                found.append(f"{location}: {child} requires the node label")
+            if key == "nodeSelectorTerms" and isinstance(value, list):
+                terms = [keys_of(term) for term in value]
+                if any("node" in term for term in terms) and not any("eyelevel_node" in term and "node" not in term for term in terms):
+                    found.append(f"{location}: {child} has no term a node labelled only eyelevel_node satisfies")
+            found.extend(violations(value, location, child))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            found.extend(violations(value, location, f"{path}[{index}]"))
+    return found
+
+
+def scan(root):
+    failures, inspected = [], 0
+    for directory in VALUES_DIRS:
+        files = sorted((root / directory).rglob("*.yaml"))
+        if not files:
+            failures.append(f"{directory}: inspected 0 values files")
+        for path in files:
+            inspected += 1
+            location = str(path.relative_to(root))
+            try:
+                for document in parse(path.read_text(encoding="utf-8"), location):
+                    failures.extend(violations(document, location))
+            except (OSError, RuntimeError, ValueError) as exc:
+                failures.append(str(exc))
+    for chart in KAFKA_CHARTS:
+        try:
+            result = subprocess.run(["helm", "template", "node-placement", str(root / chart)], capture_output=True, text=True)
+            if result.returncode:
+                raise RuntimeError(f"{chart}: helm template failed: {result.stderr.strip()}")
+            documents = parse(result.stdout, f"{chart} render")
+            if not any(isinstance(document, dict) and document.get("kind") == "Kafka" for document in documents):
+                raise RuntimeError(f"{chart}: render contains no Kafka resource")
+            for document in documents:
+                failures.extend(violations(document, f"{chart} default render"))
+        except (OSError, RuntimeError, ValueError) as exc:
+            failures.append(str(exc))
+    return inspected, failures
+
+
+def term(*keys):
+    return {"matchExpressions": [{"key": key, "operator": "In", "values": ["eyelevel-cpu-only"]} for key in keys]}
+
+
+def terms(*items):
+    return {"affinity": {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": {"nodeSelectorTerms": list(items)}}}}
+
+
+rejected = {
+    "node-only nodeSelector in a pool": {"objectStore": {"pools": [{"nodeSelector": {"node": "eyelevel-cpu-only"}}]}},
+    "nodeSelector naming both keys": {"nodeSelector": {"node": "eyelevel-cpu-only", "eyelevel_node": "eyelevel-cpu-only"}},
+    "single node term": terms(term("node")),
+    "one term requiring both labels": terms(term("node", "eyelevel_node")),
+}
+accepted = {
+    "either-label terms": terms(term("node"), term("eyelevel_node")),
+    "Kafka chart node value key, node toleration and eyelevel_node selector": {
+        "node": "eyelevel-cpu",
+        "nodeSelector": {"eyelevel_node": "eyelevel-cpu-only"},
+        "tolerations": [{"key": "node", "value": "eyelevel-cpu-only", "effect": "NoSchedule"}],
+    },
+}
+for name, document in rejected.items():
+    if len(violations(parse(json.dumps(document), name)[0], name)) != 1:
+        raise SystemExit(f"node placement self-test: {name} must be rejected")
+for name, document in accepted.items():
+    if violations(parse(json.dumps(document), name)[0], name):
+        raise SystemExit(f"node placement self-test: {name} must be accepted")
+with tempfile.TemporaryDirectory() as empty:
+    for directory in VALUES_DIRS:
+        (Path(empty) / directory).mkdir(parents=True)
+    _, empty_failures = scan(Path(empty))
+    if not any("inspected 0 values files" in failure for failure in empty_failures):
+        raise SystemExit("node placement self-test: an empty values tree must fail")
+
+inspected, failures = scan(Path(sys.argv[1]))
+if failures:
+    print("Node placement verification failed.", file=sys.stderr)
+    for failure in failures:
+        print(f"- {failure}", file=sys.stderr)
+    raise SystemExit(1)
+print(f"Node placement: {inspected} values files and {len(KAFKA_CHARTS)} kafka-cluster renders accept the eyelevel_node label")
+NODE_PLACEMENT
 
 echo "==> Verifying src/groundx and helm/ probe-timing mirror stay in sync"
 bash src/groundx/tests/files/verify-probe-mirror-drift.sh
