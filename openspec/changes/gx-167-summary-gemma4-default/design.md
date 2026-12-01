@@ -6,6 +6,7 @@
 - **Check only when `groundx.summary.inference.create` is true.** Without the self-hosted summary inference, the name is not loaded by any pod here.
 - **Match `gemma-3` case-insensitively**, which covers `google/gemma-3-*` and ungated copies such as `unsloth/gemma-3-4b-it`.
 - **The unused operator vLLM chart stays as is.** `terraform/groundx-operator/modules/summary/inference/vllm` is not referenced by any Terraform and runs its own `vllm:latest` server, so changing only its model would leave it inconsistent.
+- **New model archive, not an online download.** summary-inference keeps `HF_HUB_OFFLINE=1` so air-gapped installs keep working. The chart points at a new archive name, `g4e4b-120126`, and the Gemma 3 archives stay where they are, so a running install on an older chart is unaffected. The operator's summary chart moves too, because its default engine is now Gemma 4 E4B. The unused operator vLLM chart still names `g34b`, for the reason below.
 - **No sizing change.** The spike measured the default shape (2 × 0.48 on a 48 GB L40S) at 43.7 GB. The 24 GB block was tested on an A10G with Gemma 3 only. Re-run on a `g5.2xlarge` with Gemma 4 E4B (engineering-context#248, `evidence/a10g-gemma4/`), one copy at 0.9 loaded on the first attempt and used 19.9 of 23 GB, so its values stay and only its tested scope changes.
 
 ## Risks

@@ -11,13 +11,14 @@ In a GPU spike (engineering-context#248, `evidence/spike-gemma4/`), two Gemma 4 
   - in the operator's default engine (`operator/variables.tf`).
 - Extraction's local engine follows, since it reads the same value.
 - When the self-hosted summary inference is deployed and `summary.inference.model.name` names a Gemma 3 model, rendering fails with a message that says what to set instead. Without the guard, the upgrade would deploy and summary-inference would crash-loop.
-- `docs/upgrades.md` adds an upgrade note for existing values that set Gemma 3, and the GPU memory difference.
+- The summary `download-model` init container, and the operator's summary chart, download a new Gemma 4 E4B archive, `g4e4b-120126` (parts `00` to `02`), instead of the Gemma 3 archive. summary-inference runs offline (`HF_HUB_OFFLINE=1`), so without it the pod cannot load the new default. The archive is built in the same layout as the Gemma 3 one: one `.tar.gz` per large Hugging Face cache file, then the rest.
+- `docs/upgrades.md` adds an upgrade note for existing values that set Gemma 3, and the GPU memory difference. The air-gapped seeding steps name the new archive.
 - The 24 GB section is re-checked on an A10G (`g5.2xlarge`) with Gemma 4 E4B before it changes.
 
 Backward compatibility and rollback:
 - Installs that leave the model unset get Gemma 4 E4B on upgrade; the model downloads once on first start.
 - Installs that set a Gemma 3 model stop at render time until they change it.
-- The chart default needs a summary-inference image carrying the ai-server change.
+- The chart default needs a summary-inference image carrying the ai-server change, and the `g4e4b-120126` archive published on `upload.groundx.ai`.
 - Rollback: the previous chart with the previous image.
 
 ## Capabilities

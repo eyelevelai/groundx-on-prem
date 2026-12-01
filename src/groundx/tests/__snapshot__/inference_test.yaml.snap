@@ -772,7 +772,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -815,8 +815,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -829,7 +829,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -1692,7 +1692,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -1735,8 +1735,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -1749,7 +1749,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -2611,7 +2611,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -2654,8 +2654,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -2668,7 +2668,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -3531,7 +3531,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -3574,8 +3574,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -3588,7 +3588,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -4800,7 +4800,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -4843,8 +4843,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -4857,7 +4857,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -5430,7 +5430,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -5473,8 +5473,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -5487,7 +5487,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -6650,7 +6650,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -6693,8 +6693,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/myapp.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/myapp/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/myapp/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] myapp.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/myapp.tar.gz.part.$PART $URL && { echo "Downloaded myapp.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -6707,7 +6707,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping myapp.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/myapp.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip myapp.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping myapp.tar.gz.part.$part complete..."
@@ -7426,7 +7426,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -7469,8 +7469,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -7483,7 +7483,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -8181,7 +8181,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -8224,8 +8224,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -8238,7 +8238,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -8939,7 +8939,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -8982,8 +8982,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -8996,7 +8996,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."

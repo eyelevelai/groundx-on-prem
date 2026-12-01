@@ -11,6 +11,20 @@ longer starts Gemma 3.
 - **WHEN** the chart is rendered with the default values
 - **THEN** `config_models.py` sets `name = "google/gemma-4-E4B-it"`, and the local engine's `engineID` is `google/gemma-4-E4B-it`
 
+### Requirement: The summary model archive carries the default model
+The summary `download-model` init container SHALL download the Gemma 4 E4B archive
+`g4e4b-120126` (parts `00` to `02`) from `upload.groundx.ai/summary/model/current/`, and the
+operator's summary chart SHALL download the same archive. The archive SHALL hold the
+Hugging Face cache of `google/gemma-4-E4B-it`, because summary-inference runs with
+`HF_HUB_OFFLINE=1` and can only load a model that is already in its cache.
+
+**Contract polarity: finalize success**: a fresh install, or an upgrade that writes a new
+completion marker, finds Gemma 4 E4B in the cache and loads it without network access.
+
+#### Scenario: Download container fetches the Gemma 4 archive
+- **WHEN** the chart is rendered with the default values
+- **THEN** the summary `download-model` init container fetches `g4e4b-120126.tar.gz.part.00`, `01` and `02` and writes `complete.g4e4b-120126`
+
 ### Requirement: Rendering fails on a Gemma 3 summary model
 When the self-hosted summary inference is deployed, the chart SHALL fail to render if
 `summary.inference.model.name` contains `gemma-3` (ignoring case). The message SHALL name the

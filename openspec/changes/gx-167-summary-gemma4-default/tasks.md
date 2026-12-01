@@ -7,6 +7,11 @@
 - [x] 1.3 The chart's helm mirror matches `src/groundx` for the changed helper
   check: diff src/groundx/templates/_helpers/app/summary-inference.tpl helm/templates/_helpers/app/summary-inference.tpl && grep -q 'gemma-4-E4B-it' helm/templates/_helpers/app/summary-inference.tpl
 
+- [x] 1.4 Download the Gemma 4 E4B archive `g4e4b-120126` (parts `00` to `02`) in the summary `download-model` init container (`src/groundx`, `helm/`) and the operator's summary chart
+  check: grep -q '"modelVersion"   ("g4e4b-120126")' src/groundx/templates/_helpers/app/summary-inference.tpl && grep -q '"modelParts"     ("00 01 02")' helm/templates/_helpers/app/summary-inference.tpl && grep -q 'complete.g4e4b-120126' terraform/groundx-operator/modules/summary/inference/helm_chart/templates/deployment.yaml
+- [ ] 1.5 Publish the archive on `upload.groundx.ai`
+  check: for p in 00 01 02; do curl -sfI "https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$p" >/dev/null || exit 1; done
+
 ## 2. Docs
 
 - [x] 2.1 Add the Gemma 4 upgrade note to `docs/upgrades.md`

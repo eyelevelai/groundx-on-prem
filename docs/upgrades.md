@@ -188,7 +188,7 @@ The self-hosted summary model is `google/gemma-4-E4B-it` by default. Earlier cha
 
 Before upgrading, check `summary.inference.model.name` in your values file:
 
-- **Not set:** nothing to do. The summary pods download Gemma 4 E4B the first time they start after the upgrade (see [Inference model downloads](#inference-model-downloads)).
+- **Not set:** nothing to do. The summary pods download Gemma 4 E4B (archive `g4e4b-120126`) the first time they start after the upgrade (see [Inference model downloads](#inference-model-downloads)). On an air-gapped cluster, seed that archive before upgrading.
 - **Set to a Gemma 3 model:** change it to `google/gemma-4-E4B-it`, or remove it to use the default. Otherwise the upgrade stops before anything is deployed, with the error `summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start.`
 
 The local engine used for summaries and extraction takes the same model, so its engine ID becomes `google/gemma-4-E4B-it` too.
@@ -262,7 +262,7 @@ Old and new pods use different locks, so they must not download into the same vo
 
 1. On a machine with internet access, download the model files:
    - `ranker`: `https://upload.groundx.ai/ranker/model/current/model.tar.gz.part.<NN>`, parts `00` to `02`.
-   - `summary`: `https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.<NN>`, parts `00` to `04`.
+   - `summary`: `https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.<NN>`, parts `00` to `02`.
    - `layout`: `fg_faster_rcnn_R_50_FPN_3x.101424.pth`, `fg_faster_rcnn_R_50_FPN_3x_config.101424.yaml`, `tb_faster_rcnn_R_101_FPN_3x.101624.pth` and `tb_faster_rcnn_R_101_FPN_3x_config.101624.yaml`, each from `https://upload.groundx.ai/layout/model/current/`.
 
    The ranker and summary `download-model` init containers list the same URLs and parts.
@@ -276,10 +276,10 @@ Old and new pods use different locks, so they must not download into the same vo
    ```bash
    kubectl run -n eyelevel model-seed --restart=Never --image=<your busybox image> --overrides='{"spec":{"securityContext":{"runAsUser":1001,"runAsGroup":1001,"fsGroup":1001},"containers":[{"name":"model-seed","image":"<your busybox image>","command":["sleep","86400"],"volumeMounts":[{"name":"model","mountPath":"/model"}]}],"volumes":[{"name":"model","persistentVolumeClaim":{"claimName":"summary-model"}}]}}'
    kubectl wait -n eyelevel --for=condition=Ready pod/model-seed --timeout=5m
-   kubectl cp g34b-092526.tar.gz.part.00 eyelevel/model-seed:/model/
-   kubectl exec -n eyelevel model-seed -- sh -c 'cd /model && tar -xzf g34b-092526.tar.gz.part.00 && rm g34b-092526.tar.gz.part.00'
+   kubectl cp g4e4b-120126.tar.gz.part.00 eyelevel/model-seed:/model/
+   kubectl exec -n eyelevel model-seed -- sh -c 'cd /model && tar -xzf g4e4b-120126.tar.gz.part.00 && rm g4e4b-120126.tar.gz.part.00'
    # repeat cp and exec for each part in order, then:
-   kubectl exec -n eyelevel model-seed -- touch /model/complete.g34b-092526
+   kubectl exec -n eyelevel model-seed -- touch /model/complete.g4e4b-120126
    kubectl delete pod -n eyelevel model-seed
    ```
 
