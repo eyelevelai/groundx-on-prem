@@ -16,10 +16,21 @@ The summary `download-model` init container SHALL download the Gemma 4 E4B archi
 `g4e4b-120126` (parts `00` to `02`) from `upload.groundx.ai/summary/model/current/`, and the
 operator's summary chart SHALL download the same archive. The archive SHALL hold the
 Hugging Face cache of `google/gemma-4-E4B-it`, because summary-inference runs with
-`HF_HUB_OFFLINE=1` and can only load a model that is already in its cache.
+`HF_HUB_OFFLINE=1` and can only load a model that is already in its cache. The default summary
+model claim SHALL be `summary-model-g4e4b` with `40Gi`, because the download needs about 29 GB while
+it unpacks. A claim name the user sets SHALL keep the `20Gi` default unless they also set a
+capacity.
 
 **Contract polarity: finalize success**: a fresh install, or an upgrade that writes a new
 completion marker, finds Gemma 4 E4B in the cache and loads it without network access.
+
+#### Scenario: Default claim holds the download
+- **WHEN** the chart is rendered with the default values
+- **THEN** the summary model claim is `summary-model-g4e4b` with `40Gi`, and the summary pods mount it
+
+#### Scenario: A claim name the user set keeps its size
+- **WHEN** the chart is rendered with `summary.inference.pvc.name` set and `summary.inference.pvc.capacity` unset
+- **THEN** that claim requests `20Gi`, as before, so an upgrade does not resize an existing claim
 
 #### Scenario: Download container fetches the Gemma 4 archive
 - **WHEN** the chart is rendered with the default values

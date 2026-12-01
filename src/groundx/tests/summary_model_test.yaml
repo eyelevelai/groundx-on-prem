@@ -48,3 +48,42 @@ tests:
       summary.inference.model.name: google/gemma-3-4b-it
     asserts:
       - notFailedTemplate: {}
+
+  - it: "downloads the Gemma 4 archive into a 40Gi summary-model-g4e4b claim"
+    templates:
+      - ../templates/app/inference.yaml
+    values:
+      - ../values.yaml
+    asserts:
+      - isKind:
+          of: PersistentVolumeClaim
+        documentSelector:
+          path: metadata.name
+          value: summary-model-g4e4b
+      - matchRegex:
+          path: spec.resources.requests.storage
+          pattern: '^40Gi$'
+        documentSelector:
+          path: metadata.name
+          value: summary-model-g4e4b
+      - matchRegex:
+          path: spec.template.spec.initContainers[?(@.name == "download-model")].command[2]
+          pattern: 'summary/model/current/g4e4b-120126\.tar\.gz\.part'
+        documentSelector:
+          path: metadata.name
+          value: summary-inference
+
+  - it: "keeps 20Gi on a claim name the user set"
+    templates:
+      - ../templates/app/inference.yaml
+    values:
+      - ../values.yaml
+    set:
+      summary.inference.pvc.name: summary-model
+    asserts:
+      - matchRegex:
+          path: spec.resources.requests.storage
+          pattern: '^20Gi$'
+        documentSelector:
+          path: metadata.name
+          value: summary-model

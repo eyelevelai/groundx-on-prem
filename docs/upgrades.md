@@ -188,10 +188,12 @@ The self-hosted summary model is `google/gemma-4-E4B-it` by default. Earlier cha
 
 Before upgrading, check `summary.inference.model.name` in your values file:
 
-- **Not set:** nothing to do. The summary pods download Gemma 4 E4B (archive `g4e4b-120126`) the first time they start after the upgrade (see [Inference model downloads](#inference-model-downloads)). On an air-gapped cluster, seed that archive before upgrading.
+- **Not set:** nothing to do. The summary pods download Gemma 4 E4B (archive `g4e4b-120126`) the first time they start after the upgrade (see [Inference model downloads](#inference-model-downloads)). On an air-gapped cluster the pods cannot download it: after the upgrade creates the new claim (below), seed it with the steps in [Inference model downloads](#inference-model-downloads). Summary is unavailable until then.
 - **Set to a Gemma 3 model:** change it to `google/gemma-4-E4B-it`, or remove it to use the default. Otherwise the upgrade stops before anything is deployed, with the error `summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start.`
 
 The local engine used for summaries and extraction takes the same model, so its engine ID becomes `google/gemma-4-E4B-it` too.
+
+The summary model volume claim also changes, from `summary-model` (20Gi) to `summary-model-g4e4b` (40Gi). Downloading the Gemma 4 E4B archive needs about 29 GB while it unpacks, which does not fit in 20Gi on storage that enforces the claim size. On upgrade, Helm creates the new claim, the summary pods download the model into it, and Helm removes the old claim and its Gemma 3 files. If you set `summary.inference.pvc.name`, the chart keeps your claim and its 20Gi default, so the upgrade does not try to resize it. On storage that enforces the claim size, set a new `summary.inference.pvc.name` and `summary.inference.pvc.capacity: 40Gi` or more.
 
 Gemma 4 E4B uses about 2.6 GB more GPU memory per copy than Gemma 3 4B and leaves less room for long requests. The default sizing below still fits one 48 GB GPU: in testing, two copies used 43.7 GB of an NVIDIA L40S.
 
@@ -229,7 +231,7 @@ Each pod then has a GPU to itself, so on 24 GB GPUs use the `summary.inference.w
 
 With a GPU request, keep `updateStrategy: Recreate` unless a spare GPU is free, because a rolling update's new pod waits Pending for the GPU the old pod holds. Every summary pod mounts the same model volume claim, so pods on more than one node need ReadWriteMany storage for that claim.
 
-The claim inherits `cluster.pvAccessMode` and `cluster.pvClass`; if that is not already ReadWriteMany on a storage class that supports it, set `summary.inference.pvc.access: ReadWriteMany` and such a class in `summary.inference.pvc.class` (see [Persistent storage](#persistent-storage)). Kubernetes does not let a claim that already exists change its access mode, so on an existing install also set a new `summary.inference.pvc.name` (the default is `summary-model`): the upgrade creates a new claim, the summary pods download the model into it again, and Helm removes the old claim because the chart no longer renders it.
+The claim inherits `cluster.pvAccessMode` and `cluster.pvClass`; if that is not already ReadWriteMany on a storage class that supports it, set `summary.inference.pvc.access: ReadWriteMany` and such a class in `summary.inference.pvc.class` (see [Persistent storage](#persistent-storage)). Kubernetes does not let a claim that already exists change its access mode, so on an existing install also set a new `summary.inference.pvc.name` (the default is `summary-model-g4e4b`): the upgrade creates a new claim, the summary pods download the model into it again, and Helm removes the old claim because the chart no longer renders it.
 
 With ReadWriteOnce storage the volume can be mounted by one node only, so a pod scheduled to a second node cannot start; keep summary on one node instead.
 
@@ -267,14 +269,14 @@ Old and new pods use different locks, so they must not download into the same vo
 
    The ranker and summary `download-model` init containers list the same URLs and parts.
 2. Scale the service's inference deployment to 0 and wait until its pods are gone, as above.
-3. Start a short-lived pod that mounts the service's model volume (claim `layout-model`, `ranker-model` or `summary-model`, unless you set `<service>.inference.pvc.name`) and runs as user and group `1001`, like the inference pods.
+3. Start a short-lived pod that mounts the service's model volume (claim `layout-model`, `ranker-model` or `summary-model-g4e4b`, unless you set `<service>.inference.pvc.name`) and runs as user and group `1001`, like the inference pods.
    - **Ranker and summary:** copy the parts in, extract each one in part order into the root of the volume, delete the parts, then create `complete.<model>` last, so an interrupted copy never looks complete.
    - **Layout:** copy the four files into the root of the volume under the same names. `init-layout` skips a file that already exists, so make sure each copy finished before you scale up.
 
    Delete the pod.
 
    ```bash
-   kubectl run -n eyelevel model-seed --restart=Never --image=<your busybox image> --overrides='{"spec":{"securityContext":{"runAsUser":1001,"runAsGroup":1001,"fsGroup":1001},"containers":[{"name":"model-seed","image":"<your busybox image>","command":["sleep","86400"],"volumeMounts":[{"name":"model","mountPath":"/model"}]}],"volumes":[{"name":"model","persistentVolumeClaim":{"claimName":"summary-model"}}]}}'
+   kubectl run -n eyelevel model-seed --restart=Never --image=<your busybox image> --overrides='{"spec":{"securityContext":{"runAsUser":1001,"runAsGroup":1001,"fsGroup":1001},"containers":[{"name":"model-seed","image":"<your busybox image>","command":["sleep","86400"],"volumeMounts":[{"name":"model","mountPath":"/model"}]}],"volumes":[{"name":"model","persistentVolumeClaim":{"claimName":"summary-model-g4e4b"}}]}}'
    kubectl wait -n eyelevel --for=condition=Ready pod/model-seed --timeout=5m
    kubectl cp g4e4b-120126.tar.gz.part.00 eyelevel/model-seed:/model/
    kubectl exec -n eyelevel model-seed -- sh -c 'cd /model && tar -xzf g4e4b-120126.tar.gz.part.00 && rm g4e4b-120126.tar.gz.part.00'

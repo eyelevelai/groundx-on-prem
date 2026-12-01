@@ -1017,7 +1017,7 @@ variable "summary_internal" {
       }
       pv            = {
         access      = "ReadWriteOnce"
-        capacity    = "20Gi"
+        capacity    = "40Gi"
         mount       = "/mnt/summary-model"
       }
       queues        = "summary_inference_queue"

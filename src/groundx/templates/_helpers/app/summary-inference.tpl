@@ -178,9 +178,9 @@ true
 
 {{- $defaults := dict
   "access"   (include "groundx.pvAccessMode" .)
-  "capacity" "20Gi"
+  "capacity" (ternary "20Gi" "40Gi" (hasKey $pvc "name"))
   "class"    (include "groundx.pvClass" .)
-  "name"     (printf "%s-model" (include "groundx.summary.serviceName" .))
+  "name"     (printf "%s-model-g4e4b" (include "groundx.summary.serviceName" .))
 -}}
 
 {{ mergeOverwrite $defaults $pvc | toYaml }}
