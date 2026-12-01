@@ -160,24 +160,24 @@ eyelevel-gpu-summary
 
 #### Bundled Service Node Labels
 
-The settings files in `helm/values/` for Percona, OpenSearch, AIStor, S4 and the Strimzi operator, and the `groundx-strimzi-kafka-cluster` chart from version 0.2.8, run their pods on nodes labelled either `eyelevel_node` or `node` with the value in the file. Earlier settings files, and Kafka chart 0.2.7 and earlier, accept only the `node` label.
+The settings files in `helm/values/` for Percona, OpenSearch, AIStor, S4 and the Strimzi operator, and the `groundx-strimzi-kafka-cluster` chart from version 0.2.8, run their pods on nodes labelled either `eyelevel_node` or `node` with the value in the file. Earlier settings files, and Kafka chart 0.2.7 and earlier, accept only the `node` label. Chart 0.2.7 fixes the label name in its template, so no values file or `--set` option changes it.
 
-- **Nodes still labelled `node`:** no action is needed. Running services keep working, and the new settings also run on these nodes.
-- **Pods Pending on nodes labelled only `eyelevel_node`:** a service installed from earlier settings needs the `node` label. Keep the `eyelevel_node` label and add `node` with the value that release selects. Find it with `helm get values <release> -n <namespace>`, in the namespace the release was installed in: it is the value of the `node` entry, for example under `nodeSelector`. If the output has no `node` entry, add `--all` to see the chart's default. Then label each node the pods may use:
+- **New installs:** use the settings files in `helm/values/` and Kafka chart 0.2.8 or later.
+- **Nodes already labelled `node`:** no action is needed. Running services keep working, and the new settings also run on these nodes.
+- **Pods Pending on nodes labelled only `eyelevel_node`:** the service was installed from earlier settings and needs the `node` label. Keep the `eyelevel_node` label and add `node` with the value that release selects. Read the release's values in the namespace it was installed in:
+
+  ```bash
+  helm get values <release> -n <namespace> --all
+  ```
+
+  The value is the `node` entry: under `nodeSelector` for a settings file, and at the top level for the Kafka chart. Then label each node the pods may use:
 
   ```bash
   kubectl label nodes <node name> node=<value>
   ```
 
-  If a node already has a `node` label, kubectl refuses to change it. When the value already matches, nothing more is needed. When it differs, `--overwrite` replaces it, and pods of other releases that select the old value can no longer start on that node after they restart. In that case move the releases to the new settings instead.
-- **Moving to the new settings:** run `helm list -n <namespace>` in the release's namespace and take the version from the end of the CHART column, for example `6.0.0` from `aistor-operator-6.0.0`. Then upgrade in that namespace:
-
-  ```bash
-  helm upgrade <release> <chart> --version <chart version> -n <namespace> -f <new settings file> -f <new Chainguard settings file, Chainguard installs only> -f <each of your other install values files>
-  ```
-
-  Copy every change you made to the old settings file into the new one first: S4 access and secret keys, or `s3.existingSecret` (see [S4](docs/storage/s4.md)), object store credentials, storage sizes, and a changed `node` value, which goes in both `values` lists of the new placement rule. A Helm upgrade drops every value you do not pass again, so pass your other install values files too: `opensearch-admin.values.yaml` for OpenSearch, or OpenSearch stops with "No custom admin password found", and the file that sets your Percona passwords, or the upgrade writes the settings file's sample passwords back into the Percona password Secret. Do not pass an old settings file, and drop any `--set` option or values file of your own that sets a `nodeSelector` on `node`. Never use `--reuse-values`, which keeps the old rule. Kubernetes applies an old `node` rule as well as the new one, so the pods would still need the `node` label. Each of these services runs one pod, so the service is unavailable while its pod restarts.
-- **Kafka:** in chart 0.2.7 the Kafka pods require `node=<the release's node value>`. The chart's template fixes the label name, so no values file or `--set` option changes it. Label the nodes as above, or upgrade the `groundx-strimzi-kafka-cluster` release with `--version 0.2.8`, which accepts either label, passing the same values files and `--set node=` option you installed it with.
+  If a node already has a `node` label with that value, nothing more is needed. If it has a different value, kubectl refuses to change it unless you add `--overwrite`. Overwriting removes the old value, so pods of any release that selects the old value can no longer start on that node after they restart.
+- **Chainguard installs from settings files of release 0.2.9 or earlier:** these releases select two different `node` values, and a node carries only one `node` label, so adding the label cannot let one node run them all. Move those releases to the new settings files with the normal [upgrade process](docs/upgrades.md).
 
 #### Required Compute Resources
 
