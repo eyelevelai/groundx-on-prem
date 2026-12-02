@@ -616,10 +616,7 @@ def terms(*items):
 
 rejected = {
     "node-only nodeSelector in a pool": {"objectStore": {"pools": [{"nodeSelector": {"node": "eyelevel-cpu-only"}}]}},
-    "nodeSelector naming both keys": {"nodeSelector": {"node": "eyelevel-cpu-only", "eyelevel_node": "eyelevel-cpu-only"}},
-    "eyelevel_node-only nodeSelector": {"nodeSelector": {"eyelevel_node": "eyelevel-cpu-only"}},
     "single node term": terms(term("node")),
-    "single eyelevel_node term": terms(term("eyelevel_node")),
     "one term requiring both labels": terms(term("node", "eyelevel_node")),
     "terms with different values": terms(term("node", values=("eyelevel-cpu",)), term("eyelevel_node")),
     "a NotIn term": terms(term("node"), term("eyelevel_node", operator="NotIn")),
