@@ -25,7 +25,10 @@ haproxy:
           - labelSelector:
               matchLabels:
                 app.kubernetes.io/component: haproxy
+                app.kubernetes.io/instance: db-cluster
+                app.kubernetes.io/managed-by: percona-xtradb-cluster-operator
                 app.kubernetes.io/name: percona-xtradb-cluster
+                app.kubernetes.io/part-of: percona-xtradb-cluster
             topologyKey: kubernetes.io/hostname
   resources:
     requests:
@@ -61,7 +64,10 @@ proxysql:
           - labelSelector:
               matchLabels:
                 app.kubernetes.io/component: proxysql
+                app.kubernetes.io/instance: db-cluster
+                app.kubernetes.io/managed-by: percona-xtradb-cluster-operator
                 app.kubernetes.io/name: percona-xtradb-cluster
+                app.kubernetes.io/part-of: percona-xtradb-cluster
             topologyKey: kubernetes.io/hostname
 
 pxc:
@@ -85,7 +91,10 @@ pxc:
           - labelSelector:
               matchLabels:
                 app.kubernetes.io/component: pxc
+                app.kubernetes.io/instance: db-cluster
+                app.kubernetes.io/managed-by: percona-xtradb-cluster-operator
                 app.kubernetes.io/name: percona-xtradb-cluster
+                app.kubernetes.io/part-of: percona-xtradb-cluster
             topologyKey: kubernetes.io/hostname
   persistence:
     size: 20Gi
