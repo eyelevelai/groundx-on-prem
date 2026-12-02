@@ -133,7 +133,8 @@ Ranges:
 Which internet addresses may manage this cluster?
 
 Your cluster has a control address that tools like kubectl and helm use to manage it.
-Only the addresses you list here can reach it. Everyone else is refused.
+From the internet, only the addresses you list here can reach it. Machines inside the
+cluster's own AWS network (its VPC), such as its nodes, can still reach it privately.
 
 Include the public address of THIS computer, because this script and the GroundX
 install that follows manage the cluster from here. If you leave it out, this computer
@@ -152,12 +153,14 @@ Buckets:
 ```
 Which S3 buckets will GroundX store files in?
 
-GroundX can read and write only the buckets you list here. List every bucket this
-install uses: the main file bucket and, if document extraction uses its own bucket,
-that bucket too. Type bucket names only, for example groundx-files, separated by commas.
+The AWS role GroundX runs as can read and write only the buckets you list here. AWS
+access keys set in your GroundX Helm values are not limited by this list. List every
+bucket this install uses: the main file bucket and, if document extraction uses its own
+bucket, that bucket too. Type bucket names only, for example groundx-files, separated
+by commas.
 
 Press Enter without typing anything if this install keeps its files inside the cluster
-(the GroundX default) and uses no S3 bucket. GroundX then gets no S3 access.
+(the GroundX default) and uses no S3 bucket. The role then gets no S3 access.
 
 In your GroundX Helm values these are file.bucketName and, if set, extract.file.bucketName.
 This answer is saved as app_irsa_s3_buckets in terraform/aws/env.tfvars.
@@ -170,13 +173,14 @@ Queues:
 ```
 Which SQS queues will GroundX use?
 
-GroundX can use only the queues you list here. List every queue this install has
-turned on, including the post-process queue and the large-file queue if you use them.
-Type queue names only, for example file-process, separated by commas. The queues must
-be in this AWS account and in the region you choose next.
+The AWS role GroundX runs as can use only the queues you list here. AWS access keys
+set in your GroundX Helm values are not limited by this list. List every queue this
+install has turned on, including the post-process queue and the large-file queue if you
+use them. Type queue names only, for example file-process, separated by commas. The
+queues must be in this AWS account and in the region you choose next.
 
 Press Enter without typing anything if this install uses the built-in Kafka queues
-(the GroundX default) and no SQS queue. GroundX then gets no SQS access.
+(the GroundX default) and no SQS queue. The role then gets no SQS access.
 
 In your GroundX Helm values each queue is the last part of a stream.topics.<name>.url
 whose type is sqs. This answer is saved as app_irsa_sqs_queues in terraform/aws/env.tfvars.
@@ -343,11 +347,11 @@ PR review found that the named-ranges run asserted only `local.cluster_endpoint_
 
 ### 2026-11-30: on-cluster verification, run 2
 
-Decision 8's check ran in full on a second throwaway cluster that `setup-eks` built from branch head `d918c5de` in ap-south-1, with the requester's authorization for each AWS-changing step; the validation EKS cluster was not used. This entry replaces the round 6 sentence "The tagged copy has not been re-run on a cluster with the added action." Two departures from decision 8: the runner was the requester's computer, not an EC2 runner, and its two egress addresses were both listed (the second added through `env.tfvars` with a plan, then an apply that changed only the cluster); an EC2 machine outside the list made the refusal check.
+Decision 8's check ran on a second throwaway cluster that `setup-eks` built from branch head `d918c5de` in ap-south-1, with the requester's authorization for each AWS-changing step; the validation EKS cluster was not used. This entry replaces the round 6 sentence "The tagged copy has not been re-run on a cluster with the added action." Two departures from decision 8: the runner was the requester's computer, not an EC2 runner, and its two egress addresses were both listed (the second added through `env.tfvars` with a plan, then an apply that changed only the cluster); an EC2 machine outside the list made the refusal check.
 
 - AC6: both applies completed with all five node groups; the applied endpoint listed only the two ranges, with private access on; the outside machine's requests to the API timed out 3 of 3 times; the GroundX Helm install from `src/groundx` completed from the listed computer.
 - AC7: a pod using `eyelevel:s3-sqs-worker` ran as the install role with no static keys. On the named bucket it made a tagged put, read the tags, copied the tagged object (now allowed by `s3:GetObjectTagging`), read, listed, uploaded 20 MB by multipart and fetched a presigned GET; it read a named queue's attributes; it was refused on the unlisted bucket and queue and on listing all buckets or queues. Through GroundX, the SDK uploaded two real PDFs by signed upload, both finished processing through all five named queues (CloudWatch shows every message received and deleted, none in the dead-letter queue), and a GroundX document copy to a second bucket completed.
-- Not exercised through GroundX: its 6.2 MB copy was a single-part server-side copy, no extraction workflow was configured for a tagged trace write, and GroundX signed links need `fileAccess`; the install role showed each of these instead.
+- AC7 is partly met. A multipart upload, a tagged trace write and a signed download were not run through GroundX: its 6.2 MB copy was a single-part server-side copy, no extraction workflow was configured for a tagged trace write, and GroundX signed links need `fileAccess`; the install role showed each of these instead.
 - The README's SQS example and `docs/eks-access-scoping.md` (service account, `rolearn`, no static keys) matched the values the run used, so no operator doc changed.
 
 To get GroundX running, the run changed the bundled backing services, outside this change: the EFS class was made the default, the CPU nodes were labelled for the bundled Percona and OpenSearch values, GroundX used a plain MySQL 8.0 through `db.existing` (Percona cannot run on EFS, and the GroundX 0.2.9 migration needs `GET_LOCK` and `LOCK=NONE`, which Percona's strict mode refuses), OpenSearch served plain HTTP (GroundX 0.2.9 verifies certificates and refuses the demo certificate), and the credentials Secret gained `WORKSPACE_RUNNER_TOKEN` with `cluster.secrets` listing it. These are unrelated findings. Evidence: the engineering-context record's `evidence/runs/on-cluster-2026-11-30/` and `verify.json`; raw run files are kept outside the repo in the workspace's `.sdd-state/GX-184/cluster-test/spike-20261130-151444-13431/`.
@@ -357,3 +361,9 @@ To get GroundX running, the run changed the bundled backing services, outside th
 The repository owner asked for the README additions to move: `README.md` is public-facing, and the Terraform path is kept for older installs and internal use. `README.md` is now unchanged by this change, and `docs/eks-access-scoping.md` is the only page that describes the settings, linked from the `eks` component in `bin/README.md` and printed by `setup-eks` for an existing install. The page stays in `docs/` because `setup-eks` prints its path (`terraform/aws/setup-eks:132`), `bin/tests/setup-eks-access-test` checks that path, and the groundx-studio-harness skill names it. The `bin/README.md` bullet now names the settings and links the page without repeating it.
 
 The round 8 correction of the README's "Using AWS SQS" section, and the matching notes in `AGENTS.md` and `ARCHITECTURE_NOTES.md`, are not needed for the settings and moved to a separate pull request. Tasks 4.2, 4.3, 4.4 and 4.7 and both copies of the spec's documentation requirement now say this.
+
+### 2026-12-02: setup-eks prompt limits, the wiring check's comment rule, AC7 status (PR review)
+
+- The address prompt said only the listed addresses can reach the control API and everyone else is refused. The list limits only the public endpoint; the private endpoint stays on, so machines inside the cluster's VPC still reach the API. The prompt now says so. The bucket and queue prompts said GroundX can use only the listed buckets and queues; the lists limit the AWS role GroundX runs as, and AWS keys set in the Helm values are not limited. Those prompts now say so too. The final prompt text above is updated to match `setup-eks`.
+- The named-ranges run rejected a `/*` anywhere in `eks.tf`, so an unrelated block comment outside the module failed the test. The run now rejects `/*` only inside the `eyelevel_eks` module block. On Terraform 1.9.8 and 1.14.0 a block comment outside the module passes, and every edit listed in the round 9 entry still fails 1 run; a block comment inside the module block still fails (`.sdd-state/GX-184/evidence/fix11/wiring-check-variants.log` in the workspace).
+- AC7 is partly met, as the run 2 entry now says: a multipart upload, a tagged trace write and a signed download were shown from the install role, not through GroundX. Running them through GroundX needs a cluster with GroundX multipart copies, an extraction workflow and `fileAccess`; until then AC7 stays partly met unless its wording is revised.

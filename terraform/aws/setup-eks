@@ -50,7 +50,8 @@ enter_region=$(prompt_text "What AWS region do you want to deploy to?")
 enter_access_cidrs=$(prompt_text "Which internet addresses may manage this cluster?
 
 Your cluster has a control address that tools like kubectl and helm use to manage it.
-Only the addresses you list here can reach it. Everyone else is refused.
+From the internet, only the addresses you list here can reach it. Machines inside the
+cluster's own AWS network (its VPC), such as its nodes, can still reach it privately.
 
 Include the public address of THIS computer, because this script and the GroundX
 install that follows manage the cluster from here. If you leave it out, this computer
@@ -62,24 +63,27 @@ office network, use its range, for example 203.0.113.0/24. Separate several with
 This answer is saved as cluster_endpoint_public_access_cidrs in terraform/aws/env.tfvars.")
 enter_s3_buckets=$(prompt_text "Which S3 buckets will GroundX store files in?
 
-GroundX can read and write only the buckets you list here. List every bucket this
-install uses: the main file bucket and, if document extraction uses its own bucket,
-that bucket too. Type bucket names only, for example groundx-files, separated by commas.
+The AWS role GroundX runs as can read and write only the buckets you list here. AWS
+access keys set in your GroundX Helm values are not limited by this list. List every
+bucket this install uses: the main file bucket and, if document extraction uses its own
+bucket, that bucket too. Type bucket names only, for example groundx-files, separated
+by commas.
 
 Press Enter without typing anything if this install keeps its files inside the cluster
-(the GroundX default) and uses no S3 bucket. GroundX then gets no S3 access.
+(the GroundX default) and uses no S3 bucket. The role then gets no S3 access.
 
 In your GroundX Helm values these are file.bucketName and, if set, extract.file.bucketName.
 This answer is saved as app_irsa_s3_buckets in terraform/aws/env.tfvars.")
 enter_sqs_queues=$(prompt_text "Which SQS queues will GroundX use?
 
-GroundX can use only the queues you list here. List every queue this install has
-turned on, including the post-process queue and the large-file queue if you use them.
-Type queue names only, for example file-process, separated by commas. The queues must
-be in this AWS account and in the region you choose next.
+The AWS role GroundX runs as can use only the queues you list here. AWS access keys
+set in your GroundX Helm values are not limited by this list. List every queue this
+install has turned on, including the post-process queue and the large-file queue if you
+use them. Type queue names only, for example file-process, separated by commas. The
+queues must be in this AWS account and in the region you choose next.
 
 Press Enter without typing anything if this install uses the built-in Kafka queues
-(the GroundX default) and no SQS queue. GroundX then gets no SQS access.
+(the GroundX default) and no SQS queue. The role then gets no SQS access.
 
 In your GroundX Helm values each queue is the last part of a stream.topics.<name>.url
 whose type is sqs. This answer is saved as app_irsa_sqs_queues in terraform/aws/env.tfvars.")
