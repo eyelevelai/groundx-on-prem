@@ -164,13 +164,13 @@ The settings files in `helm/values/` for Percona, OpenSearch, AIStor, S4 and the
 
 - **New installs:** use the settings files in `helm/values/` and Kafka chart 0.2.8 or later.
 - **Nodes already labelled `node`:** no action is needed. Running services keep working, and the new settings also run on these nodes.
-- **Pods Pending on nodes labelled only `eyelevel_node`:** the service was installed from earlier settings and needs the `node` label. Keep the `eyelevel_node` label and add `node` with the value that release selects. Read the release's values in the namespace it was installed in:
+- **Pods Pending on nodes labelled only `eyelevel_node`:** the service was installed from earlier settings and needs the `node` label. Keep the `eyelevel_node` label and add `node` with the value the Pending pod asks for. Read it from the pod's scheduling settings:
 
   ```bash
-  helm get values <release> -n <namespace> --all
+  kubectl get pod <pod> -n <namespace> -o jsonpath='{.spec.nodeSelector}{"\n"}{.spec.affinity.nodeAffinity}'
   ```
 
-  The value is the `node` entry: under `nodeSelector` for a settings file, and at the top level for the Kafka chart. Then label each node the pods may use:
+  Use the value shown for `node`. Then label each node the pods may use:
 
   ```bash
   kubectl label nodes <node name> node=<value>

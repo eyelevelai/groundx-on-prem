@@ -17,7 +17,7 @@ Each of these settings files, in `src/groundx/values/` and in `helm/values/`, SH
 | `chainguard/values.minio.tenant.yaml` | `tenant.pools[0].affinity` | MinIO `tenant` 7.1.1 |
 | `chainguard/values.strimzi.operator.yaml` | `affinity` | `strimzi-kafka-operator` 0.50.1 |
 
-Where the new `affinity` value replaces a default pod anti-affinity the chart or operator would otherwise apply, the file SHALL carry that anti-affinity itself: a required `kubernetes.io/hostname` anti-affinity on `app.kubernetes.io/component: <pxc|haproxy|proxysql>` and `app.kubernetes.io/name: percona-xtradb-cluster` for each Percona component, and on `aistor.min.io/name In [<adminjob|object-store>-operator]` for each AIStor operator. Every other key these files set today SHALL keep its value. Validated by `yq` on each file and by `helm template` (helm v3.19.0) of each pinned chart, reading named fields only and never printing the render.
+Where the new `affinity` value replaces a default pod anti-affinity the chart or operator would otherwise apply, the file SHALL carry that anti-affinity itself: a required `kubernetes.io/hostname` anti-affinity for each Percona component on the operator's default selector for the documented `db-cluster` install (`app.kubernetes.io/component: <pxc|haproxy|proxysql>`, `app.kubernetes.io/instance: db-cluster`, `app.kubernetes.io/managed-by: percona-xtradb-cluster-operator`, `app.kubernetes.io/name: percona-xtradb-cluster`, `app.kubernetes.io/part-of: percona-xtradb-cluster`), and on `aistor.min.io/name In [<adminjob|object-store>-operator]` for each AIStor operator. Every other key these files set today SHALL keep its value. Validated by `yq` on each file and by `helm template` (helm v3.19.0) of each pinned chart, reading named fields only and never printing the render.
 
 Polarity: accept and enqueue (a node carrying either label with the shipped value is eligible) / reject before state (a node carrying neither label is never eligible, so the change widens no placement beyond the two labels).
 
@@ -30,6 +30,7 @@ Polarity: accept and enqueue (a node carrying either label with the shipped valu
 #### Scenario: Replaced anti-affinity is carried over (finalize success)
 - **WHEN** `yq` reads `pxc`, `haproxy` and `proxysql` `affinity.advanced` in `percona/values.cluster.yaml` and `operators.adminjob` and `operators.object-store` `affinity` in `aistor/values.operator.yaml`
 - **THEN** each carries a required `podAntiAffinity` term with `topologyKey: kubernetes.io/hostname` that selects that component's own pods
+- **AND** each Percona term's `matchLabels` equal the operator v1.20.0 default for the `db-cluster` install: `component`, `instance: db-cluster`, `managed-by`, `name` and `part-of`
 
 #### Scenario: The pinned charts render the rule into the pod spec or custom resource (finalize success)
 - **GIVEN** each file rendered by `helm template` against the pinned chart in the table, written to a file
@@ -81,7 +82,7 @@ Polarity: accept and enqueue (both terms and both tolerations take the chart's `
 `.build/bin/validate-helm.sh` SHALL carry one check section, an inline stdlib-Python heredoc that parses YAML with `yq -o=json`, which inspects every `*.yaml` under `src/groundx/values/` and `helm/values/` and the default `helm template` render of both `prereqs/kafka-cluster` copies, and exits non-zero when any of these holds:
 
 - a `nodeSelector` mapping anywhere in a document has the key `node` or the key `eyelevel_node`, because `nodeSelector` keys are all required;
-- a `nodeSelectorTerms` list uses either label key and lacks a term whose only label key is `eyelevel_node` or lacks a term whose only label key is `node`, because a term's expressions are all required;
+- a `nodeSelectorTerms` list uses either label key and lacks a pair of terms, one whose only expression is `eyelevel_node In` and one whose only expression is `node In`, with the same non-empty value set, because a term's expressions are all required and a node labelled only one key with the shipped value must match;
 - either values tree holds zero `*.yaml` files, a file or render does not parse, `helm template` fails, or a render contains no `Kafka` resource.
 
 It SHALL ignore keys that are not node-label selection: a top-level `node:` value key such as the Kafka chart's, `tolerations` entries, and a `nodeSelector` on another label. Before the real scan it SHALL run its classifier over fixtures it builds at check time (never files under a shipped path) and stop the gate if a known-bad fixture is accepted, a must-not-block fixture is rejected, or an empty values tree is not reported. Its non-zero exit SHALL stop `validate-helm.sh` (`set -euo pipefail`, no `|| true`).
@@ -94,6 +95,11 @@ Invariant: a shipped backing-service setting or Kafka chart render may restrict 
 - **GIVEN** a `nodeSelectorTerms` list with a single term whose expressions are `node In [x]` and `eyelevel_node In [x]`
 - **WHEN** the check classifies it
 - **THEN** it reports a violation, because the token `eyelevel_node` is present but a node labelled only `eyelevel_node` does not match the term
+
+#### Scenario: Catches, terms with different values or a NotIn term (reject before state)
+- **GIVEN** a `nodeSelectorTerms` list with `node In [eyelevel-cpu]` and `eyelevel_node In [eyelevel-cpu-only]`, or with `node In [x]` and `eyelevel_node NotIn [x]`
+- **WHEN** the check classifies it
+- **THEN** it reports a violation, because both label keys are present but a node labelled only one of them with the shipped value does not match both terms
 
 #### Scenario: Catches, a nodeSelector naming both keys (reject before state)
 - **GIVEN** `nodeSelector: {node: x, eyelevel_node: x}`
@@ -136,7 +142,7 @@ Polarity: reject before state (a one-sided edit fails the check before review).
 
 ### Requirement: Install text states the label rule and the label fix for Pending pods
 
-`README.md` SHALL carry a `#### Bundled Service Node Labels` section, listed in the table of contents, directly after `#### Node Groups`. It SHALL state these facts: the shipped settings for Percona, OpenSearch, AIStor, S4, Strimzi and the Kafka chart from 0.2.8 schedule on a node labelled `eyelevel_node` or `node` with the value in the file; earlier settings and Kafka chart 0.2.7 accept only `node`, and chart 0.2.7 fixes that label name in its template; new installs use the shipped settings files and Kafka chart 0.2.8; clusters whose nodes still carry `node` need no action; and pods Pending on nodes labelled only `eyelevel_node` are fixed by keeping `eyelevel_node` and also labelling the nodes `node=<value>` with a `kubectl label nodes` command, in the release's namespace. `<value>` SHALL be the value the installed release selects, read with `helm get values <release> -n <namespace> --all`; the section SHALL NOT name a fixed label pair. It SHALL say `--overwrite` is needed only when a node already carries a different `node` value, and that overwriting stops pods of releases selecting the old value from starting on that node. It SHALL say that a Chainguard install from settings files of release 0.2.9 or earlier selects two different `node` values, so one node cannot satisfy both with the label, and that those releases move to the new settings through the normal upgrade guide, linking `docs/upgrades.md`. The section SHALL NOT document moving running releases to the new settings files (no `helm upgrade` command, no `helm list` version lookup, no carry-over list, no `--reuse-values` text), and SHALL NOT repeat the README's existing install commands. The section SHALL require the facts, not wording.
+`README.md` SHALL carry a `#### Bundled Service Node Labels` section, listed in the table of contents, directly after `#### Node Groups`. It SHALL state these facts: the shipped settings for Percona, OpenSearch, AIStor, S4, Strimzi and the Kafka chart from 0.2.8 schedule on a node labelled `eyelevel_node` or `node` with the value in the file; earlier settings and Kafka chart 0.2.7 accept only `node`, and chart 0.2.7 fixes that label name in its template; new installs use the shipped settings files and Kafka chart 0.2.8; clusters whose nodes still carry `node` need no action; and pods Pending on nodes labelled only `eyelevel_node` are fixed by keeping `eyelevel_node` and also labelling the nodes `node=<value>` with a `kubectl label nodes` command, in the release's namespace. `<value>` SHALL be the `node` value the Pending pod selects, read from that pod's scheduling fields only with `kubectl get pod <pod> -n <namespace> -o jsonpath='{.spec.nodeSelector}{"\n"}{.spec.affinity.nodeAffinity}'`; the section SHALL NOT use `helm get values`, which prints every computed value of the release, including database passwords and storage keys, and SHALL NOT name a fixed label pair. It SHALL say `--overwrite` is needed only when a node already carries a different `node` value, and that overwriting stops pods of releases selecting the old value from starting on that node. It SHALL say that a Chainguard install from settings files of release 0.2.9 or earlier selects two different `node` values, so one node cannot satisfy both with the label, and that those releases move to the new settings through the normal upgrade guide, linking `docs/upgrades.md`. The section SHALL NOT document moving running releases to the new settings files (no `helm upgrade` command, no `helm list` version lookup, no carry-over list, no `--reuse-values` text), and SHALL NOT repeat the README's existing install commands. The section SHALL require the facts, not wording.
 
 `prereqs/kafka-cluster/README.md` (both copies) SHALL replace the Strimzi operator upgrade's `--set nodeSelector.node=eyelevel-cpu-only` with `-f helm/values/strimzi/values.yaml`, and its values table SHALL say the Kafka pods run on nodes labelled `eyelevel_node` or `node` with the `node` value. `docs/storage/minio-migration.md` SHALL say, beside its comparison with `helm/values/aistor/values.objectstore.upgrade.yaml`, that the example's pool placement accepts either label and may differ from the generated file.
 
@@ -144,13 +150,13 @@ Polarity: accept and enqueue (a node-labelled cluster is told it needs no action
 
 #### Scenario: The README section states each fact (finalize success)
 - **WHEN** the `#### Bundled Service Node Labels` section is extracted from `README.md`
-- **THEN** it is non-empty and names `eyelevel_node`, `helm get values`, `--all`, `kubectl label nodes`, `--overwrite`, `groundx-strimzi-kafka-cluster`, Chainguard and a link to `docs/upgrades.md`
+- **THEN** it is non-empty and names `eyelevel_node`, `kubectl get pod`, `.spec.nodeSelector`, `.spec.affinity.nodeAffinity`, `kubectl label nodes`, `--overwrite`, `groundx-strimzi-kafka-cluster`, Chainguard and a link to `docs/upgrades.md`
 - **AND** it contains no fixed `node=eyelevel-cpu` label value
 - **AND** the table of contents links `#bundled-service-node-labels`
 
 #### Scenario: The README section carries no move procedure (reject before state)
 - **WHEN** the same section is searched
-- **THEN** it contains none of `Moving to the new settings`, `helm upgrade`, `helm list`, `--reuse-values` or a line starting `helm install`
+- **THEN** it contains none of `helm get values`, `Moving to the new settings`, `helm upgrade`, `helm list`, `--reuse-values` or a line starting `helm install`
 
 #### Scenario: No operator instruction selects by node alone (reject before state)
 - **WHEN** `README.md`, `docs/` and both `prereqs/kafka-cluster/README.md` copies are searched for `nodeSelector.node`

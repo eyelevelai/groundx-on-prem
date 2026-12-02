@@ -547,6 +547,17 @@ def keys_of(term):
     return {item.get("key") for item in (term or {}).get("matchExpressions") or [] if isinstance(item, dict)}
 
 
+def label_term(term):
+    expressions = (term or {}).get("matchExpressions") or []
+    if len(expressions) != 1 or not isinstance(expressions[0], dict):
+        return None
+    expression = expressions[0]
+    values = expression.get("values")
+    if expression.get("key") not in LABEL_KEYS or expression.get("operator") != "In" or not isinstance(values, list) or not values:
+        return None
+    return expression["key"], frozenset(map(str, values))
+
+
 def violations(node, location, path=""):
     found = []
     if isinstance(node, dict):
@@ -555,10 +566,10 @@ def violations(node, location, path=""):
             if key == "nodeSelector" and isinstance(value, dict) and set(value) & LABEL_KEYS:
                 found.append(f"{location}: {child} requires the {' and '.join(sorted(set(value) & LABEL_KEYS))} label")
             if key == "nodeSelectorTerms" and isinstance(value, list):
-                terms = [keys_of(term) & LABEL_KEYS for term in value]
-                missing = [label for label in ("eyelevel_node", "node") if {label} not in terms]
-                if any(terms) and missing:
-                    found.append(f"{location}: {child} has no term a node labelled only {' or only '.join(missing)} satisfies")
+                if any(keys_of(term) & LABEL_KEYS for term in value):
+                    pairs = {label_term(term) for term in value} - {None}
+                    if not any(("node", values) in pairs for label, values in pairs if label == "eyelevel_node"):
+                        found.append(f"{location}: {child} has no eyelevel_node In term and node In term with the same values, each naming only that label")
             found.extend(violations(value, location, child))
     elif isinstance(node, list):
         for index, value in enumerate(node):
@@ -595,8 +606,8 @@ def scan(root):
     return inspected, failures
 
 
-def term(*keys):
-    return {"matchExpressions": [{"key": key, "operator": "In", "values": ["eyelevel-cpu-only"]} for key in keys]}
+def term(*keys, operator="In", values=("eyelevel-cpu-only",)):
+    return {"matchExpressions": [{"key": key, "operator": operator, "values": list(values)} for key in keys]}
 
 
 def terms(*items):
@@ -610,6 +621,8 @@ rejected = {
     "single node term": terms(term("node")),
     "single eyelevel_node term": terms(term("eyelevel_node")),
     "one term requiring both labels": terms(term("node", "eyelevel_node")),
+    "terms with different values": terms(term("node", values=("eyelevel-cpu",)), term("eyelevel_node")),
+    "a NotIn term": terms(term("node"), term("eyelevel_node", operator="NotIn")),
 }
 accepted = {
     "either-label terms": terms(term("node"), term("eyelevel_node")),
