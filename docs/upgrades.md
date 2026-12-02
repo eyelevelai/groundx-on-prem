@@ -7,6 +7,7 @@ Before a GroundX application upgrade, follow the [database migration requirement
 - [Redis TLS upgrades](#redis-tls-upgrades)
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
 - [OpenSearch installation and credentials](#opensearch)
+- [Bundled service node labels](#bundled-service-node-labels)
 - [Persistent storage](#persistent-storage)
 - [Summary GPU sizing](#summary-gpu-sizing)
 - [Inference model downloads](#inference-model-downloads)
@@ -139,6 +140,27 @@ Earlier chart versions defaulted both OpenSearch passwords to a public value. An
    - Then set `search.privilegedPassword` to the new admin password and upgrade. Confirm the rotation from inside the pod with `curl -k -u admin https://localhost:9200/_plugins/_security/authinfo`, which prompts for the password: the new password must succeed and the old one must be rejected.
 
 If `search.privilegedPassword` does not match the real admin password, the GroundX API crash-loops with an unauthorized error when it has to create or update its OpenSearch user: on a first install, or after `search.password` changes. On an existing install the mismatch is otherwise silent, so run the check above. If you deploy a Terraform `search` object with `cluster.search = true`, `password` and `root_password` must be non-empty and not an angle-bracket placeholder; an ingest-only install (`cluster.search = false`) needs neither. The operator module now requires Terraform 1.9 or later.
+
+## Bundled service node labels
+
+The settings files in `helm/values/` for Percona, OpenSearch, AIStor, S4 and the Strimzi operator, and the `groundx-strimzi-kafka-cluster` chart from version 0.2.8, run their pods on nodes labelled either `eyelevel_node` or `node` with the value in the file. Earlier settings files, and Kafka chart 0.2.7 and earlier, accept only the `node` label. Chart 0.2.7 fixes the label name in its template, so no values file or `--set` option changes it.
+
+- **New installs:** use the settings files in `helm/values/` and Kafka chart 0.2.8 or later.
+- **Nodes already labelled `node`:** no action is needed. Running services keep working, and the new settings also run on these nodes.
+- **Pods Pending on nodes labelled only `eyelevel_node`:** the service was installed from earlier settings and needs the `node` label. Keep the `eyelevel_node` label and add `node` with the value the Pending pod asks for. Read it from the pod's scheduling settings:
+
+  ```bash
+  kubectl get pod <pod> -n <namespace> -o jsonpath='{.spec.nodeSelector}{"\n"}{.spec.affinity.nodeAffinity}'
+  ```
+
+  Use the value shown for `node`. Then label each node the pods may use:
+
+  ```bash
+  kubectl label nodes <node name> node=<value>
+  ```
+
+  If a node already has a `node` label with that value, nothing more is needed. If it has a different value, kubectl refuses to change it unless you add `--overwrite`. Overwriting removes the old value, so pods of any release that selects the old value can no longer start on that node after they restart.
+- **Chainguard installs from settings files of release 0.2.9 or earlier:** these releases select two different `node` values, and a node carries only one `node` label, so adding the label cannot let one node run them all. Move those releases to the new settings files when you next upgrade them.
 
 ## Persistent storage
 
