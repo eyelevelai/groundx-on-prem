@@ -17,7 +17,7 @@ Each of these settings files, in `src/groundx/values/` and in `helm/values/`, SH
 | `chainguard/values.minio.tenant.yaml` | `tenant.pools[0].affinity` | MinIO `tenant` 7.1.1 |
 | `chainguard/values.strimzi.operator.yaml` | `affinity` | `strimzi-kafka-operator` 0.50.1 |
 
-Where the new `affinity` value replaces a default pod anti-affinity the chart or operator would otherwise apply, the file SHALL carry that anti-affinity itself: a required `kubernetes.io/hostname` anti-affinity for each Percona component on the operator's default selector for the documented `db-cluster` install (`app.kubernetes.io/component: <pxc|haproxy|proxysql>`, `app.kubernetes.io/instance: db-cluster`, `app.kubernetes.io/managed-by: percona-xtradb-cluster-operator`, `app.kubernetes.io/name: percona-xtradb-cluster`, `app.kubernetes.io/part-of: percona-xtradb-cluster`), and on `aistor.min.io/name In [<adminjob|object-store>-operator]` for each AIStor operator. Every other key these files set today SHALL keep its value. Validated by `yq` on each file and by `helm template` (helm v3.19.0) of each pinned chart, reading named fields only and never printing the render.
+Where the new `affinity` value replaces a default pod anti-affinity the chart or operator would otherwise apply, the file SHALL carry that anti-affinity itself: a required `kubernetes.io/hostname` anti-affinity for each Percona component on the operator's default selector (`app.kubernetes.io/component: <pxc|haproxy|proxysql>`, `app.kubernetes.io/managed-by: percona-xtradb-cluster-operator`, `app.kubernetes.io/name: percona-xtradb-cluster`, `app.kubernetes.io/part-of: percona-xtradb-cluster`) with `matchLabelKeys: [app.kubernetes.io/instance]`, so the term selects only the pod's own cluster whatever the release is named, and on `aistor.min.io/name In [<adminjob|object-store>-operator]` for each AIStor operator. Every other key these files set today SHALL keep its value. Validated by `yq` on each file and by `helm template` (helm v3.19.0) of each pinned chart, reading named fields only and never printing the render.
 
 Polarity: accept and enqueue (a node carrying either label with the shipped value is eligible) / reject before state (a node carrying neither label is never eligible, so the change widens no placement beyond the two labels).
 
@@ -30,7 +30,7 @@ Polarity: accept and enqueue (a node carrying either label with the shipped valu
 #### Scenario: Replaced anti-affinity is carried over (finalize success)
 - **WHEN** `yq` reads `pxc`, `haproxy` and `proxysql` `affinity.advanced` in `percona/values.cluster.yaml` and `operators.adminjob` and `operators.object-store` `affinity` in `aistor/values.operator.yaml`
 - **THEN** each carries a required `podAntiAffinity` term with `topologyKey: kubernetes.io/hostname` that selects that component's own pods
-- **AND** each Percona term's `matchLabels` equal the operator v1.20.0 default for the `db-cluster` install: `component`, `instance: db-cluster`, `managed-by`, `name` and `part-of`
+- **AND** each Percona term's `matchLabels` are the operator v1.20.0 default `component`, `managed-by`, `name` and `part-of`, with no fixed `instance`, and its `matchLabelKeys` is `[app.kubernetes.io/instance]`
 
 #### Scenario: The pinned charts render the rule into the pod spec or custom resource (finalize success)
 - **GIVEN** each file rendered by `helm template` against the pinned chart in the table, written to a file
@@ -82,7 +82,7 @@ Polarity: accept and enqueue (both terms and both tolerations take the chart's `
 `.build/bin/validate-helm.sh` SHALL carry one check section, an inline stdlib-Python heredoc that parses YAML with `yq -o=json`, which inspects every `*.yaml` under `src/groundx/values/` and `helm/values/` and the default `helm template` render of both `prereqs/kafka-cluster` copies, and exits non-zero when any of these holds:
 
 - a `nodeSelector` mapping anywhere in a document has the key `node` or the key `eyelevel_node`, because `nodeSelector` keys are all required;
-- a `nodeSelectorTerms` list uses either label key and lacks a pair of terms, one whose only expression is `eyelevel_node In` and one whose only expression is `node In`, with the same non-empty value set, because a term's expressions are all required and a node labelled only one key with the shipped value must match;
+- a `nodeSelectorTerms` list uses either label key and lacks a pair of terms, one whose only expression is `eyelevel_node In` and one whose only expression is `node In`, with the same non-empty value set and no `matchFields`, because a term's expressions are all required and a node labelled only one key with the shipped value must match;
 - either values tree holds zero `*.yaml` files, a file or render does not parse, `helm template` fails, or a render contains no `Kafka` resource.
 
 It SHALL ignore keys that are not node-label selection: a top-level `node:` value key such as the Kafka chart's, `tolerations` entries, and a `nodeSelector` on another label. Before the real scan it SHALL run its classifier over fixtures it builds at check time (never files under a shipped path) and stop the gate if a known-bad fixture is accepted, a must-not-block fixture is rejected, or an empty values tree is not reported. Its non-zero exit SHALL stop `validate-helm.sh` (`set -euo pipefail`, no `|| true`).

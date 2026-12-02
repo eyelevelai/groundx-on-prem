@@ -549,7 +549,7 @@ def keys_of(term):
 
 def label_term(term):
     expressions = (term or {}).get("matchExpressions") or []
-    if len(expressions) != 1 or not isinstance(expressions[0], dict):
+    if (term or {}).get("matchFields") or len(expressions) != 1 or not isinstance(expressions[0], dict):
         return None
     expression = expressions[0]
     values = expression.get("values")
@@ -623,6 +623,10 @@ rejected = {
     "one term requiring both labels": terms(term("node", "eyelevel_node")),
     "terms with different values": terms(term("node", values=("eyelevel-cpu",)), term("eyelevel_node")),
     "a NotIn term": terms(term("node"), term("eyelevel_node", operator="NotIn")),
+    "an eyelevel_node term that also has matchFields": terms(
+        term("node"),
+        {**term("eyelevel_node"), "matchFields": [{"key": "metadata.name", "operator": "In", "values": ["x"]}]},
+    ),
 }
 accepted = {
     "either-label terms": terms(term("node"), term("eyelevel_node")),
