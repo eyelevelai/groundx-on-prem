@@ -242,12 +242,13 @@ When `terraform/aws/env.tfvars` already exists when `setup-eks` starts, the scri
 
 ### Requirement: Operator documentation for the settings
 
-The repository SHALL document, in `docs/eks-access-scoping.md` linked from the README's Terraform section: the three settings and their states; that direct Terraform runs (`bin/environment eks`) keep today's access unless the settings are added; how an existing install opts in (add the settings, review `terraform -chdir=terraform/aws/eks plan`, then apply); that the `eyelevel:s3-sqs-worker` service account must carry this install's own role ARN; how to recover from a cluster API lockout with `aws eks update-cluster-config ... --resources-vpc-config endpointPublicAccess=true,publicAccessCidrs=...,endpointPrivateAccess=true` and then bring `env.tfvars` in line; and how to return to an older release whose code has no `count` on the policy.
+The repository SHALL document, in `docs/eks-access-scoping.md` linked from the `eks` component in `bin/README.md`: the three settings and their states; that direct Terraform runs (`bin/environment eks`) keep today's access unless the settings are added; how an existing install opts in (add the settings, review `terraform -chdir=terraform/aws/eks plan`, then apply); that the `eyelevel:s3-sqs-worker` service account must carry this install's own role ARN; how to recover from a cluster API lockout with `aws eks update-cluster-config ... --resources-vpc-config endpointPublicAccess=true,publicAccessCidrs=...,endpointPrivateAccess=true` and then bring `env.tfvars` in line; and how to return to an older release whose code has no `count` on the policy.
 
 #### Scenario: Documentation carries the operator steps
 
 - **GIVEN** the repository at this change
 - **WHEN** a reader opens `docs/eks-access-scoping.md`
 - **THEN** it names all three settings, the opt-in steps, the service-account role binding, the lockout recovery command and the older-release step
-- **AND** the README's Terraform section links to it
+- **AND** the `eks` component in `bin/README.md` links to it
+- **AND** `README.md` carries none of this text
 

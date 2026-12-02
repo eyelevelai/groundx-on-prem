@@ -15,7 +15,7 @@ A GroundX install created with the bundled AWS Terraform gets two unsafe default
 - **`setup-eks` on an existing install:** when `env.tfvars` already exists, `setup-eks` shows what will change for the role's S3/SQS access and the API endpoint and requires the operator to type `yes` before it checks AWS access (`setup-eks:51`) or looks up the cluster version (`setup-eks:125`). Any other answer stops with no Terraform or AWS call and leaves `env.tfvars` untouched.
 - **`bin/shared/cli-input`:** a new answer type that keeps the operator's text as typed, because `prompt_input` lowercases every answer (`bin/shared/cli-input:58`).
 - **Tests:** new runs in the existing `terraform/aws/eks/tests/node_diagnostics.tftest.hcl`, which CI already runs (`helm-tests.yml:40`), and one behavioral script under `bin/tests/` reusing `fake-terraform` and `fake-aws`. No new CI workflow.
-- **Docs:** the README Terraform/EKS sections and a new `docs/` page in the style of `docs/eks-node-diagnostics.md`, covering the settings, the opt-in for existing installs, and recovery from a cluster API lockout.
+- **Docs:** a new `docs/` page in the style of `docs/eks-node-diagnostics.md`, covering the settings, the opt-in for existing installs, and recovery from a cluster API lockout, linked from `bin/README.md`. `README.md` is public-facing and is not changed.
 - No breaking change: an `env.tfvars` without the new settings keeps today's policy and endpoint.
 
 ## Capabilities
@@ -51,7 +51,7 @@ None. The requester settled the behavior in the approved brainstorm (address ent
 
 - **Code:** `terraform/aws/variables.tf`, `terraform/aws/eks/irsa.tf`, `terraform/aws/eks/eks.tf`, `terraform/aws/setup-eks`, `bin/shared/cli-input`.
 - **Tests:** `terraform/aws/eks/tests/node_diagnostics.tftest.hcl` (new runs), a new script in `bin/tests/`.
-- **Docs and specs:** `README.md`, a new `docs/` page, a new `eks-access-scoping` capability spec.
+- **Docs and specs:** `bin/README.md`, a new `docs/` page, a new `eks-access-scoping` capability spec.
 - **Unchanged:** the Helm chart (`src/groundx/`), the `helm/` mirror, `values.schema.json`, CI workflows, and the service-account prerequisite chart.
 - **Consumers of the new settings:**
   - `groundx-studio-harness`: its `groundx-on-prem` skill guides document the settings, the opt-in, the service-account role binding and lockout recovery. That is the next change in this feature, built after this one and merged only once a groundx-on-prem release declares the settings.
