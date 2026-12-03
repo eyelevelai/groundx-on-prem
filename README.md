@@ -534,7 +534,7 @@ If you wish to use an existing Kafka cluster, you must configure the `stream.exi
 
 #### Using AWS SQS
 
-If you wish to use existing AWS SQS queues, you must configure the `stream.existing` parameters in your `values.yaml` **and** set `stream.existing.serviceType` to `sqs`.
+To use existing AWS SQS queues instead of Kafka, give each queue under `stream.topics` in your `values.yaml` `type: sqs` and the queue's `url`, set `stream.region` to the queues' AWS region (a queue can set its own `region`), set `stream.enabled` to `false`, and leave `stream.existing` empty. `src/groundx/values/values.aws.services.yaml` shows the five queues GroundX uses.
 
 #### Deploying a Dedicated Kafka Cluster
 
