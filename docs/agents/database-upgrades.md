@@ -162,7 +162,8 @@ The commands use the README's release name `db-cluster` and namespace
    ```
 
    Edit `my.cnf` and add `pxc_strict_mode=MASTER` under `[mysqld]`. Check that
-   `grep pxc_strict_mode my.cnf` prints only that line, then write the file back:
+   `grep -iE 'pxc.strict.mode' my.cnf` prints only that line (mysqld also reads
+   `pxc-strict-mode` and `loose-` prefixed spellings), then write the file back:
 
    ```sh
    kubectl create secret generic db-cluster-pxc -n eyelevel --from-file=my.cnf \
@@ -233,8 +234,10 @@ described under [First install and upgrade](#first-install-and-upgrade):
 `MASTER` allows the lock, but Percona still refuses `LOCK=NONE`. GroundX 0.2.8
 and 0.2.9 images stop on Percona with `Error 1845`.
 
-To switch back, repeat steps 4 to 7 with `ENFORCING`. The pod is replaced
-again, and GroundX 0.2.7 and later then stop at startup again.
+To switch back, repeat steps 4 to 7 with `ENFORCING`. On an install that keeps
+its options in the `<cluster>-pxc` Secret, change the line in that Secret
+instead and restart the cluster, as in step 3. The pod is replaced again, and
+GroundX 0.2.7 and later then stop at startup again.
 
 ## Failure and rollback
 
