@@ -188,6 +188,9 @@ The commands use the README's release name `db-cluster` and namespace
    kubectl get pxc db-cluster -n eyelevel -o jsonpath='{.status.state}{"\n"}'
    ```
 
+   Right after step 5, the state can show `error` for a few seconds before it
+   changes to `initializing`. This clears on its own and needs no action.
+
 7. Confirm the mode. This passes the root password from the cluster's Secret
    to the MySQL client without printing it:
 
