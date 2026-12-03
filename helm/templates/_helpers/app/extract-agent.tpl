@@ -327,6 +327,11 @@ GROUNDX_AGENT_API_KEY
   "EXTRACT_AGENT_MAX_REQUEST_IMAGES" (include "groundx.extract.agent.maxRequestImages" .)
   "EXTRACTION_TERMINAL_AGENT_TRACE_ENABLED" (include "groundx.extract.terminalAgentTraceEnabled" (dict "root" . "pod" "agent"))
 -}}
+{{- $capacity := dig "capacityScheduling" dict $in -}}
+{{- if dig "enabled" false $capacity -}}
+{{- $_ := set $env "EXTRACTION_AGENT_ADMISSION_ENABLED" "1" -}}
+{{- $_ := set $env "EXTRACTION_AGENT_ADMISSION_QUEUE_WAIT_SECONDS" (dig "queueWaitSeconds" 1800 $capacity | toString) -}}
+{{- end -}}
 {{- $cfg := dict
   "celery"       ("celery_agents")
   "dependencies" $dpnd

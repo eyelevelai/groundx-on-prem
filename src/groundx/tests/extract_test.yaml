@@ -954,3 +954,39 @@ tests:
       - matchRegex:
           path: stringData["config.py"]
           pattern: 'url="https://downloads.example.com/eyelevel/"'
+  - it: "starts the agent capacity dispatcher when enabled"
+    templates:
+      - ../templates/resources/extract-supervisord-conf.yaml
+    values:
+      - ../values/extract/values.yaml
+    set:
+      extract.agent.capacityScheduling.enabled: true
+    documentSelector:
+      path: metadata.name
+      value: extract-agent-supervisord-conf-map
+    asserts:
+      - matchRegex:
+          path: data["supervisord.conf"]
+          pattern: "command=python -m scripts.dispatch_agent_capacity"
+  - it: "passes the queue deadline to enabled agent workers"
+    templates:
+      - ../templates/app/celery.yaml
+    values:
+      - ../values/extract/values.yaml
+    set:
+      extract.agent.capacityScheduling.enabled: true
+      extract.agent.capacityScheduling.queueWaitSeconds: 2400
+    documentSelector:
+      path: metadata.name
+      value: extract-agent
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: EXTRACTION_AGENT_ADMISSION_ENABLED
+            value: "1"
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: EXTRACTION_AGENT_ADMISSION_QUEUE_WAIT_SECONDS
+            value: "2400"

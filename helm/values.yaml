@@ -620,6 +620,9 @@ extract:
     disruptionBudget:
       enabled: false
     maxTasksPerChild: 1
+    capacityScheduling:
+      enabled: false
+      queueWaitSeconds: 1800
     imageTransport: data_url
     targetLongEdgePx: 1000
     minLongEdgePx: 900

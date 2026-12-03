@@ -29,6 +29,19 @@ data:
     logfile=/dev/null
     {{ printf "" }}
 
+    {{- if and (eq $entry "extract.agent") (dig "agent" "capacityScheduling" "enabled" false $.Values.extract) }}
+    [program:agent_capacity_dispatcher]
+    command=python -m scripts.dispatch_agent_capacity
+    directory=/app
+    priority=900
+    autostart=true
+    autorestart=true
+    stdout_logfile=/dev/stdout
+    stdout_logfile_maxbytes=0
+    stderr_logfile=/dev/stderr
+    stderr_logfile_maxbytes=0
+    {{ end }}
+
     {{- range $i, $_ := until $workers }}
     [program:celery_worker_{{ add $i 1 }}]
     command=celery -A celery_agents.app worker -n %(ENV_POD_NAME)s-w{{ add $i 1 }} --loglevel={{ include "groundx.logLevel" $ | upper }} --concurrency={{ $threads }} --queues={{ join "," $queue }}{{ include "groundx.celery.options" $ }} --prefetch-multiplier=1 --max-tasks-per-child={{ $maxTasksPerChild }}

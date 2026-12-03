@@ -2726,6 +2726,14 @@
             },
             "serviceType": { "type": "string" },
             "maxTasksPerChild": { "type": "integer" },
+            "capacityScheduling": {
+              "type": "object",
+              "properties": {
+                "enabled": { "type": "boolean" },
+                "queueWaitSeconds": { "type": "integer", "minimum": 1 }
+              },
+              "additionalProperties": false
+            },
             "imageTransport": {
               "type": "string",
               "enum": ["pil", "data_url", "remote_url"]
