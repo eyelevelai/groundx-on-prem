@@ -43,7 +43,7 @@ The documented procedure:
 
 1. Find the installed chart version: `helm list -n <namespace> --filter '^db-cluster$'`. The CHART column reads, for example, `pxc-db-1.19.1`.
 2. Check whether the install already sets `pxc.configuration`, printing only that key: `helm get values db-cluster -n <namespace> -o yaml | yq '.pxc.configuration'`.
-3. Check whether a `<cluster>-pxc` Secret exists: `kubectl get secret <cluster>-pxc -n <namespace>`, with the cluster name from `kubectl get pxc -n <namespace>`. If it does, add the line to that Secret instead of steps 4 and 5 and restart the cluster as Percona's operator documentation describes.
+3. Check whether a `<cluster>-pxc` Secret exists: `kubectl get secret <cluster>-pxc -n <namespace>`, with the cluster name from `kubectl get pxc -n <namespace>`. If it does, then instead of steps 4 and 5, decode the Secret's `my.cnf` key to a file, add the line under `[mysqld]`, check with `grep -iE 'pxc.strict.mode'` that no other spelling of the option remains, write the file back, and restart the cluster through Percona's restart or pause page. The guide marks this path as untested.
 4. Write a values file that holds only `pxc.configuration`, keeping any existing lines and adding `pxc_strict_mode=MASTER` under `[mysqld]`.
 5. Run `helm upgrade db-cluster percona/pxc-db -n <namespace> --version <installed> --reuse-values -f <that file>`.
 6. Wait until `kubectl get pxc <cluster>` reports `.status.state` back at `ready` after `initializing`. In the K2 run on 2026-12-03 the state read `error` for about 2 seconds right after step 5 (the operator logged `configmaps "db-cluster-pxc" already exists`), then `initializing`, then `ready`, with no action taken. The guide tells the operator to expect that brief `error`.
@@ -110,7 +110,7 @@ Alternatives considered:
 - **Index paragraph.** The paragraph at lines 36-50 is rewritten:
   - On MySQL, including managed MySQL, the hook adds the index with `ALGORITHM=INPLACE, LOCK=NONE`, and an unsupported online operation still stops the migration without a blocking fallback.
   - On Percona XtraDB Cluster, a GroundX image with the cashbot-go part of this issue builds the startup indexes and the one column change without `LOCK=NONE`, so writes to each affected table pause while its change builds.
-  - The text names which GroundX image carries the change only once cashbot-go has released it. Naming it is deferred to the release work under GX-193.
+  - The text tells Percona installs to use the GroundX image that chart 0.3.0 ships, names the four affected tables, and says GroundX 0.2.8 and 0.2.9 images stop on Percona with `Error 1845`.
 
 ### D6. No ADR
 
