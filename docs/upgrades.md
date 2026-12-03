@@ -239,7 +239,7 @@ With one GPU per pod and no spare GPU, a new layout or ranker pod stays `Pending
 Choose the strategy for each service from the capacity you have and the downtime you accept:
 
 - With one pod and no spare GPU, which is the default for layout and ranker, set `updateStrategy: Recreate` under the service, for example `layout.inference.updateStrategy: Recreate`. Kubernetes then stops the old pod first, so the service is unavailable from the old pod's drain, up to its `replicas.gracePeriod`, until the new pod has loaded its model.
-- With a spare GPU, or enough GPU memory for a second summary pod, keep the default. The old pod keeps serving while the new pod starts.
+- With a spare GPU, or enough free GPU memory for one more summary pod beside all the running ones, keep the default. The old pod keeps serving while the new pod starts.
 
 Check that an upgrade finished with `kubectl rollout status deployment/<name> -n <namespace>`, for example `layout-inference`.
 
