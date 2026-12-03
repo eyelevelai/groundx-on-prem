@@ -234,7 +234,7 @@ Changing an existing class's actual encryption requires creating a new StorageCl
 
 A `helm upgrade` that changes a layout, ranker or summary inference pod (a new image, or a values change that alters its config) replaces that pod. The chart sets no update strategy by default, so Kubernetes starts the new pod before it stops the old one.
 
-With one GPU per pod and no spare GPU, a new layout or ranker pod stays `Pending` (event `Insufficient nvidia.com/gpu`) while the old pod holds the GPU, and the rollout does not finish until you scale the Deployment to 0 and back to 1. A summary pod asks for no GPU, so its new pod can start beside the old ones and fail to load its model for lack of GPU memory (see [Summary GPU sizing](#summary-gpu-sizing)).
+With one replica, one GPU per pod and no spare GPU, a new layout or ranker pod stays `Pending` (event `Insufficient nvidia.com/gpu`) while the old pod holds the GPU, and the rollout does not finish until you scale the Deployment to 0 and back to 1. A summary pod asks for no GPU, so its new pod can start beside the old ones and fail to load its model for lack of GPU memory (see [Summary GPU sizing](#summary-gpu-sizing)).
 
 Choose the strategy for each service from the capacity you have and the downtime you accept:
 
