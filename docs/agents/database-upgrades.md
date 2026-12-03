@@ -29,9 +29,10 @@ installs require a database prepared by the GroundX migration command.
 
 For upgrades, review the target Cashbot release's database requirements and
 test against the actual database engine/version before applying. Routing
-columns use instant addition; the returned-extraction index uses online index
-creation and consumes database I/O. Migrations need authorized DDL privileges
-and may fail on metadata locks or an unsupported table configuration.
+columns use instant addition. On MySQL, the returned-extraction index uses
+online index creation and consumes database I/O. Percona XtraDB Cluster builds
+it without online creation, as described below. Migrations need authorized DDL
+privileges and may fail on metadata locks or an unsupported table configuration.
 
 Cashbot releases containing the account process lookup index require
 `training_username_status_started_idx (username, status, started_time)` on
@@ -45,10 +46,14 @@ endpoints before accepting work.
 On MySQL, including managed MySQL, the existing `-migrate-only` hook adds the
 index with `ALGORITHM=INPLACE, LOCK=NONE`. An incompatible existing index or
 unsupported online operation stops migration without a blocking fallback.
-Percona XtraDB Cluster refuses `LOCK=NONE` for this index with
-`Error 1845`. A GroundX image with the Percona index change adds it without
-`LOCK=NONE` on Percona, so writes to the table pause while the index builds.
-A GroundX image without that change stops on Percona with `Error 1845`.
+
+Percona XtraDB Cluster refuses `LOCK=NONE` with `Error 1845` in all four of
+its strict modes. On Percona, use the GroundX image that chart 0.3.0 ships. It
+builds the startup indexes and the one column change without `LOCK=NONE`, so
+writes to each affected table pause while its change builds. The affected
+tables are `nlp_model_training`, `nlp_model_training_files`,
+`file_access_source_bindings` and `file_access_source_history`. GroundX 0.2.8
+and 0.2.9 images stop on Percona with `Error 1845`.
 
 Building the index consumes database I/O and storage, and process writes maintain
 it afterward. Validate construction time, query-plan selection and status-list
@@ -150,8 +155,14 @@ The commands use the README's release name `db-cluster` and namespace
    the cluster resource, as described in its
    [configuration documentation](https://docs.percona.com/percona-operator-for-mysql/pxc/options.html).
    Add `pxc_strict_mode=MASTER` under `[mysqld]` in that Secret instead of
-   steps 4 and 5, restart the cluster as that page describes, then continue at
+   steps 4 and 5. Then restart the cluster: Percona's
+   [restart or pause page](https://docs.percona.com/percona-operator-for-mysql/pxc/pause.html)
+   stops it by setting `spec.pause` to `true` and starts it again with `false`.
+   GroundX cannot reach its database while the cluster is stopped. Continue at
    step 6.
+
+   This Secret path has not been tested. Our tests on local Kubernetes (kind)
+   clusters used steps 4 and 5.
 
 4. Write a values file, for example `percona-strict-mode.yaml`, that holds only
    `pxc.configuration`. If step 2 printed existing options, keep them and add
@@ -203,9 +214,10 @@ The commands use the README's release name `db-cluster` and namespace
 
    The output must be `MASTER`.
 
-Then upgrade GroundX. Use a GroundX image with the Percona index change
+Then upgrade GroundX with the GroundX image that chart 0.3.0 ships, as
 described under [First install and upgrade](#first-install-and-upgrade):
-`MASTER` allows the lock, but Percona still refuses `LOCK=NONE`.
+`MASTER` allows the lock, but Percona still refuses `LOCK=NONE`. GroundX 0.2.8
+and 0.2.9 images stop on Percona with `Error 1845`.
 
 To switch back, repeat steps 4 to 7 with `ENFORCING`. The pod is replaced
 again, and GroundX 0.2.7 and later then stop at startup again.

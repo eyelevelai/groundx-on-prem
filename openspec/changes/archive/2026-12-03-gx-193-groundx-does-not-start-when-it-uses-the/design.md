@@ -78,8 +78,9 @@ How the check parses:
   - Options without a value allowed.
   - No interpolation.
   - `strict=True`, so a repeated section or option fails.
-  - Option names lower-cased with `-` mapped to `_`, so `pxc-strict-mode` and `PXC_STRICT_MODE` count as the same option and a second copy fails. This is a gate rule. It can only turn a pass into a failure.
-- **Where the two readers differ, the check fails rather than passing.**
+  - Option names lower-cased with `-` mapped to `_`, and a leading `loose_` removed, so `pxc-strict-mode`, `PXC_STRICT_MODE` and `loose-pxc-strict-mode` count as the same option and a second copy fails. This is a gate rule. Folding case and `-` can only turn a pass into a failure. Removing `loose_` also lets a lone `loose-pxc-strict-mode=MASTER` pass, which matches mysqld: it applies a `loose-` option it recognizes as that option.
+- **Where the two readers differ, the check fails rather than passing.** These are the differences the check handles:
+  - mysqld treats an option written with the `loose-` prefix as the same option when it recognizes the name ([option modifiers](https://dev.mysql.com/doc/refman/8.4/en/option-modifiers.html)), so `loose-pxc-strict-mode=ENFORCING` after `pxc_strict_mode=MASTER` sets the mode to `ENFORCING`. `configparser` alone would store it as a separate option. The name rule above removes the prefix, so the second setting fails as a repeat.
   - mysqld strips leading spaces from option names, so it reads an indented line as an option. `configparser` reads it as part of the previous value. The check rejects any line that starts with whitespace.
   - mysqld accepts a `#` comment in the middle of a line and a quoted value. `configparser` keeps both in the value, so `MASTER # note` or `"MASTER"` fails the exact-value rule.
   - mysqld follows `!include` and `!includedir` lines into other files, which the check cannot read. The check rejects any line that starts with `!`.
@@ -108,7 +109,7 @@ Alternatives considered:
 - **Verify command.** The command that reads `@@pxc_strict_mode` must not print or echo a password. The kind upgrade run (K2) pins the exact command, and the guide carries what K2 ran.
 - **Index paragraph.** The paragraph at lines 36-50 is rewritten:
   - On MySQL, including managed MySQL, the hook adds the index with `ALGORITHM=INPLACE, LOCK=NONE`, and an unsupported online operation still stops the migration without a blocking fallback.
-  - On Percona XtraDB Cluster, a GroundX image with the cashbot-go part of this issue adds it without `LOCK=NONE`, so writes to the table pause while the index builds.
+  - On Percona XtraDB Cluster, a GroundX image with the cashbot-go part of this issue builds the startup indexes and the one column change without `LOCK=NONE`, so writes to each affected table pause while its change builds.
   - The text names which GroundX image carries the change only once cashbot-go has released it. Naming it is deferred to the release work under GX-193.
 
 ### D6. No ADR

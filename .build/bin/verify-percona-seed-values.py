@@ -40,8 +40,14 @@ def _reject_repeated_keys(pairs: typing.List[typing.Tuple[str, typing.Any]]) -> 
     return mapping
 
 
+LOOSE_PREFIX = "loose_"
+
+
 def _option_name(name: str) -> str:
-    return name.strip().lower().replace("-", "_")
+    option = name.strip().lower().replace("-", "_")
+    if option.startswith(LOOSE_PREFIX):
+        return option[len(LOOSE_PREFIX):]
+    return option
 
 
 def _read_yaml(path: Path, yq: str) -> typing.Any:

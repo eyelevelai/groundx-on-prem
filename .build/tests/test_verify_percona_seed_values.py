@@ -58,6 +58,26 @@ pxc:
 """,
         "pxc_strict_mode is set more than once",
     ),
+    "loose-prefixed strict mode overrides master": (
+        """\
+pxc:
+  configuration: |
+    [mysqld]
+    pxc_strict_mode=MASTER
+    loose-pxc-strict-mode=ENFORCING
+""",
+        "pxc_strict_mode is set more than once",
+    ),
+    "loose_-prefixed strict mode overrides master": (
+        """\
+pxc:
+  configuration: |
+    [mysqld]
+    pxc_strict_mode=MASTER
+    loose_pxc_strict_mode=ENFORCING
+""",
+        "pxc_strict_mode is set more than once",
+    ),
     "enforcing value": (
         """\
 pxc:

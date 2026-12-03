@@ -137,7 +137,7 @@ The guide SHALL also carry a section headed `## Bundled Percona: switch strict m
 - `MASTER` is safe only while all writes go to one database node. The seed runs one node (`pxc.size: 1`), and GroundX writes through `<serviceName>-cluster-haproxy`.
 - Link Percona's own documentation for the strict modes and for the order in which the operator reads configuration.
 
-The guide SHALL say that the migration adds indexes with `ALGORITHM=INPLACE, LOCK=NONE` on MySQL, including managed MySQL. It SHALL say that on Percona XtraDB Cluster, a GroundX image with the Percona index change builds them without `LOCK=NONE`, so writes to the table pause while the index builds. It SHALL NOT say that every index is built online on every database.
+The guide SHALL say that the migration adds indexes with `ALGORITHM=INPLACE, LOCK=NONE` on MySQL, including managed MySQL. It SHALL say that on Percona XtraDB Cluster, the GroundX image that chart 0.3.0 ships builds the startup indexes and the one column change without `LOCK=NONE`, so writes to each affected table pause while its change builds, and it SHALL name those tables. It SHALL say that GroundX 0.2.8 and 0.2.9 images stop on Percona with `Error 1845`. It SHALL NOT say that every index is built online on every database.
 
 #### Scenario: Guide states each required item
 - **WHEN** an operator reads `docs/agents/database-upgrades.md`
