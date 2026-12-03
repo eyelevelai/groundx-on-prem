@@ -44,15 +44,6 @@
 {{- $wd := get $svcData "workingDir" -}}
 
 {{- $desired := get $rp "desired" -}}
-{{- $rsd := $rs | default dict -}}
-{{- $reqs := get $rsd "requests" | default dict -}}
-{{- $lims := get $rsd "limits" | default dict -}}
-{{- $gpuReq := float64 (dig "nvidia.com/gpu" 0 $reqs) -}}
-{{- $gpuLim := float64 (dig "nvidia.com/gpu" 0 $lims) -}}
-{{- $gpuRollout := or (gt $gpuReq 0.0) (gt $gpuLim 0.0) -}}
-{{- $devType := include (printf "groundx.%s.deviceType" $entry) $ | trim -}}
-{{- $surgeFits := get $svcData "surgeFits" | default false -}}
-{{- $gpuShared := and (not $gpuRollout) (ne $devType "cpu") (empty $tsc) (not $surgeFits) -}}
 
 ---
 apiVersion: apps/v1
@@ -67,16 +58,6 @@ spec:
 {{- if and $ud (ne $ud "") }}
   strategy:
     type: {{ $ud }}
-{{- else if or $gpuRollout $gpuShared }}
-  progressDeadlineSeconds: {{ add (int (include "groundx.celeryWorker.gracePeriod" (dict "key" $entry "replicas" $rp))) 600 }}
-  strategy:
-{{- if $gpuRollout }}
-    type: RollingUpdate
-    rollingUpdate:
-      maxSurge: 0
-{{- else }}
-    type: Recreate
-{{- end }}
 {{- end }}
   selector:
     matchLabels:

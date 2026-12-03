@@ -244,15 +244,6 @@ true
 {{ dig "name" (include "groundx.serviceAccountName" .) $ex }}
 {{- end }}
 
-{{- define "groundx.summary.inference.surgeFits" -}}
-{{- $rep := include "groundx.summary.inference.replicas" . | fromYaml -}}
-{{- $hpa := eq (toString (get $rep "hpa")) "true" -}}
-{{- $pods := float64 (ternary (get $rep "max") (get $rep "desired") $hpa) -}}
-{{- $workers := float64 (include "groundx.summary.inference.workers" . | trim) -}}
-{{- $share := float64 (include "groundx.summary.inference.deviceUtilize" . | trim) -}}
-{{- le (mulf (addf $pods (ceil (mulf $pods 0.25))) (mulf $workers $share)) 1.0 -}}
-{{- end }}
-
 {{- define "groundx.summary.inference.swapSpace" -}}
 {{- $b := .Values.summary | default dict -}}
 {{- $in := dig "inference" dict $b -}}
@@ -298,7 +289,6 @@ true
   "pvc"            (include "groundx.summary.inference.pvc" . | fromYaml)
   "replicas"       ($rep)
   "supervisord"    (printf "%s-inference-supervisord-conf-map" $svc)
-  "surgeFits"      (eq (include "groundx.summary.inference.surgeFits" .) "true")
   "updateStrategy" (include "groundx.summary.inference.updateStrategy" .)
   "workingDir"     ("/workspace")
 -}}
