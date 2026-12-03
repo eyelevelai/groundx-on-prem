@@ -155,11 +155,16 @@ The commands use the README's release name `db-cluster` and namespace
    the cluster resource, as described in its
    [configuration documentation](https://docs.percona.com/percona-operator-for-mysql/pxc/options.html).
    The options are stored base64-encoded under the Secret's `my.cnf` key.
-   Instead of steps 4 and 5, decode them to a file, add
-   `pxc_strict_mode=MASTER` under `[mysqld]` in that file, and write it back:
+   Instead of steps 4 and 5, decode them to a file:
 
    ```sh
    kubectl get secret db-cluster-pxc -n eyelevel -o jsonpath='{.data.my\.cnf}' | base64 --decode > my.cnf
+   ```
+
+   Edit `my.cnf` and add `pxc_strict_mode=MASTER` under `[mysqld]`. Check that
+   `grep pxc_strict_mode my.cnf` prints only that line, then write the file back:
+
+   ```sh
    kubectl create secret generic db-cluster-pxc -n eyelevel --from-file=my.cnf \
      --dry-run=client -o yaml | kubectl apply -f -
    ```
