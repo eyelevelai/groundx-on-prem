@@ -88,6 +88,16 @@ pxc:
 """,
         "starts with whitespace",
     ),
+    "include directive the check cannot follow": (
+        """\
+pxc:
+  configuration: |
+    [mysqld]
+    pxc_strict_mode=MASTER
+    !includedir /etc/mysql/extra.d
+""",
+        "include directive",
+    ),
     "repeated pxc key": (
         """\
 pxc:

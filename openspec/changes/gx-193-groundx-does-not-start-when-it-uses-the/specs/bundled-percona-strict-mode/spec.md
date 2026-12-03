@@ -22,7 +22,7 @@
 - `yq` is missing, or a file is missing, unreadable or not valid YAML.
 - A YAML mapping in the file repeats a key.
 - `pxc.configuration` is absent, not a string or empty.
-- The option text has a line that starts with whitespace, or cannot be parsed.
+- The option text has a line that starts with whitespace, has an `!include` or `!includedir` line, or cannot be parsed.
 - `pxc_strict_mode` appears outside `[mysqld]`, more than once, or with a value other than `MASTER`. Names that differ only in letter case or in dash versus underscore count as the same option.
 
 `verify_mirrors()` SHALL list `values/percona/values.cluster.yaml` in `MIRRORED_FILES`, so a difference between the two copies fails the gate.
@@ -39,7 +39,7 @@
 - **THEN** it exits non-zero and reports the repeated option
 
 #### Scenario: Gate rejects each other malformed seed [finalize failure]
-- **GIVEN** a seed file whose strict mode is `ENFORCING`, whose `pxc_strict_mode=MASTER` sits only under `[sst]`, whose option text has an indented line, that repeats the `pxc:` key, that is not valid YAML, whose `pxc.configuration` is a number, or that does not exist
+- **GIVEN** a seed file whose strict mode is `ENFORCING`, whose `pxc_strict_mode=MASTER` sits only under `[sst]`, whose option text has an indented line, whose option text has an `!includedir` line, that repeats the `pxc:` key, that is not valid YAML, whose `pxc.configuration` is a number, or that does not exist
 - **WHEN** the check runs on it
 - **THEN** it exits non-zero for each, naming the file and the reason
 
@@ -59,7 +59,7 @@
 - **THEN** it exits 0
 
 ### Requirement: The seed setting reaches the running Percona server
-A new install that follows the README Percona commands with these seed files SHALL run Percona with `@@pxc_strict_mode` = `MASTER` and Galera replication on (`wsrep_on` = `ON`). The setting SHALL NOT replace any value the pxc-db chart sets by default. An existing install switched with the procedure in `docs/agents/database-upgrades.md` SHALL restart its Percona pod once, come back in `MASTER`, and keep its passwords and installed pxc-db chart version. This is verified on a local kind cluster with the Percona operator, and the result is kept as evidence. It is not a committed test, because it needs a running cluster.
+A new install that follows the README Percona commands with these seed files SHALL run Percona with `@@pxc_strict_mode` = `MASTER` and Galera replication on (`wsrep_on` = `ON`). The setting SHALL NOT replace any value the pxc-db chart sets by default. An existing install switched with the procedure in `docs/agents/database-upgrades.md` SHALL replace its Percona pod once (a new pod whose restart count stays 0), come back in `MASTER`, and keep its passwords and installed pxc-db chart version. This is verified on a local kind cluster with the Percona operator, and the result is kept as evidence. It is not a committed test, because it needs a running cluster.
 
 #### Scenario: Fresh install starts in MASTER [finalize success]
 - **GIVEN** a kind cluster with pxc-operator and pxc-db 1.20.0 installed with these seed files
@@ -70,5 +70,5 @@ A new install that follows the README Percona commands with these seed files SHA
 #### Scenario: Existing ENFORCING install switches once and keeps its passwords [finalize success]
 - **GIVEN** a kind cluster running pxc-db installed from the base-branch seed file, so Percona is in `ENFORCING`, with non-default passwords from an override file
 - **WHEN** the operator follows the documented procedure
-- **THEN** the Percona pod restarts once and `SELECT @@pxc_strict_mode` returns `MASTER`
+- **THEN** the Percona pod is replaced once (a new pod, restart count 0) and `SELECT @@pxc_strict_mode` returns `MASTER`
 - **AND** the pxc-db chart version, the cluster's `crVersion` and the stored passwords are unchanged, and GroundX connects with its existing credentials
