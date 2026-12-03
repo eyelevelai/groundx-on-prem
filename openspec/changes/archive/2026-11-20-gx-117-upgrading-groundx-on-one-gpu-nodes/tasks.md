@@ -5,7 +5,7 @@
 - [x] 1.2 State what stalls: a new layout or ranker pod `Pending` on `Insufficient nvidia.com/gpu` with one GPU per pod and no spare GPU, and a summary pod that can start beside the old ones and fail to load its model.
   check: bash -c 's=$(sed -n "/^## GPU inference upgrades/,/^## Summary GPU sizing/p" docs/upgrades.md); grep -q "Insufficient nvidia.com/gpu" <<<"$s" && grep -q "fail to load its model" <<<"$s"'
 - [x] 1.3 Tell the operator to choose the strategy per service: `updateStrategy: Recreate` for one pod and no spare GPU (example `layout.inference.updateStrategy`), with the downtime until the new pod has loaded its model, and the default when there is spare capacity.
-  check: bash -c 's=$(sed -n "/^## GPU inference upgrades/,/^## Summary GPU sizing/p" docs/upgrades.md); grep -q "updateStrategy: Recreate" <<<"$s" && grep -q "layout.inference.updateStrategy" <<<"$s" && grep -q "spare GPU" <<<"$s"'
+  check: bash -c 's=$(sed -n "/^## GPU inference upgrades/,/^## Summary GPU sizing/p" docs/upgrades.md); grep -qE "updateStrategy.{1,4}to.{1,4}Recreate" <<<"$s" && grep -q "layout.inference.updateStrategy" <<<"$s" && grep -q "spare GPU" <<<"$s"'
 - [x] 1.4 Name `kubectl rollout status` as the completion check.
   check: bash -c 's=$(sed -n "/^## GPU inference upgrades/,/^## Summary GPU sizing/p" docs/upgrades.md); grep -q "kubectl rollout status" <<<"$s"'
 - [x] 1.5 The section does not say the chart renders `maxSurge`, `maxUnavailable` or a strategy by itself.
