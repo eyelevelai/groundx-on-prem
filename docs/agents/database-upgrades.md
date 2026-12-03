@@ -234,7 +234,8 @@ described under [First install and upgrade](#first-install-and-upgrade):
 `MASTER` allows the lock, but Percona still refuses `LOCK=NONE`. GroundX 0.2.8
 and 0.2.9 images stop on Percona with `Error 1845`.
 
-To switch back, repeat steps 4 to 7 with `ENFORCING`. On an install that keeps
+To switch back, repeat steps 4 to 7 with `ENFORCING` in place of `MASTER`, so
+the output of step 7 must then be `ENFORCING`. On an install that keeps
 its options in the `<cluster>-pxc` Secret, change the line in that Secret
 instead and restart the cluster, as in step 3. The pod is replaced again, and
 GroundX 0.2.7 and later then stop at startup again.
