@@ -135,7 +135,7 @@ It is proven on a local kind cluster with the Percona operator (pxc-operator and
 - **K1, fresh install.** `@@pxc_strict_mode` = `MASTER` and `@@wsrep_on` = `ON`. The GroundX migration Job, using an image with the cashbot-go change, exits 0 through `db-cluster-haproxy`, and again on a rerun.
 - **K2, upgrade.** The starting install comes from the base-branch seed in `ENFORCING`, with non-default passwords from an override file, on an older pxc-db chart where practical. Following the documented commands verbatim replaces the pod once (a new pod; its restart count stays 0), and it comes back in `MASTER`. The chart version, `crVersion` and passwords are unchanged, and GroundX connects.
 
-The evidence is kept as `.txt` files under the workspace `.sdd-state/GX-193/evidence/` and is never printed with rendered manifests or secrets. If K2 shows a different number of pod replacements, a container restart, or a lost value, the procedure and this design are amended before merge.
+The evidence is kept as `.txt` files under the engineering-context `openspec/changes/archive/2026-12-03-gx-193-groundx-does-not-start-when-it-uses-the/evidence/runs/` and is never printed with rendered manifests or secrets. If K2 shows a different number of pod replacements, a container restart, or a lost value, the procedure and this design are amended before merge.
 
 ## Risks / Trade-offs
 
