@@ -154,8 +154,17 @@ The commands use the README's release name `db-cluster` and namespace
    If the Secret exists, the Percona operator reads MySQL options from it before
    the cluster resource, as described in its
    [configuration documentation](https://docs.percona.com/percona-operator-for-mysql/pxc/options.html).
-   Add `pxc_strict_mode=MASTER` under `[mysqld]` in that Secret instead of
-   steps 4 and 5. Then restart the cluster: Percona's
+   The options are stored base64-encoded under the Secret's `my.cnf` key.
+   Instead of steps 4 and 5, decode them to a file, add
+   `pxc_strict_mode=MASTER` under `[mysqld]` in that file, and write it back:
+
+   ```sh
+   kubectl get secret db-cluster-pxc -n eyelevel -o jsonpath='{.data.my\.cnf}' | base64 --decode > my.cnf
+   kubectl create secret generic db-cluster-pxc -n eyelevel --from-file=my.cnf \
+     --dry-run=client -o yaml | kubectl apply -f -
+   ```
+
+   Then restart the cluster: Percona's
    [restart or pause page](https://docs.percona.com/percona-operator-for-mysql/pxc/pause.html)
    stops it by setting `spec.pause` to `true` and starts it again with `false`.
    GroundX cannot reach its database while the cluster is stopped. Continue at
