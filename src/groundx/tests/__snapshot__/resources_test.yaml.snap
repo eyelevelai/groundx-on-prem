@@ -1112,6 +1112,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -2430,11 +2431,10 @@
                 - en
 
         engines:
-          gpt-5-mini:
-            engineID: "gpt-5-mini"
+          gpt-6.2-sol:
+            engineID: "gpt-6.2-sol"
             service: openai
             apiKey: openai-api-key
-            reasoningEffort: low
             vision: true
 
         environment: prod
@@ -2717,6 +2717,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -3765,6 +3766,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -4849,11 +4851,10 @@
                 - en
 
         engines:
-          gpt-5-mini:
-            engineID: "gpt-5-mini"
+          gpt-6.2-sol:
+            engineID: "gpt-6.2-sol"
             service: openai
             apiKey: openai-api-key
-            reasoningEffort: low
             vision: true
 
         environment: prod
@@ -7737,10 +7738,9 @@
                 - en
 
         engines:
-          gpt-5-mini:
-            engineID: "gpt-5-mini"
+          gpt-6.2-sol:
+            engineID: "gpt-6.2-sol"
             service: openai-base64
-            reasoningEffort: low
             vision: true
 
         environment: prod
@@ -7996,9 +7996,9 @@
         save_queue = "save_agents_queue"
 
         agent_settings = AgentSettings(
+            model_id="gpt-6.2-sol",
             image_transport="data_url",
             service="openai",
-            reasoning_effort="high",
         )
 
         container_settings = ContainerSettings(
@@ -8524,6 +8524,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -8831,6 +8832,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -9160,6 +9162,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -10195,6 +10198,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -11232,6 +11236,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -12271,6 +12276,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -13524,6 +13530,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
@@ -13858,6 +13865,7 @@
           aws:
             search:
               baseURL: https://opensearch-cluster-master.eyelevel.svc.cluster.local:9200
+              caFile: /var/run/groundx/search-ca/ca.crt
               index: prod-1
               languages:
                 - en
