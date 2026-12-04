@@ -174,6 +174,8 @@ The commands use the README's release name `db-cluster` and namespace
    ```
 
    Once `kubectl apply` succeeds, delete the temporary file with `rm -- "$MYCNF"`.
+   If you stop before then, delete it the same way, because it holds the
+   Secret's contents.
 
    Then restart the cluster: Percona's
    [restart or pause page](https://docs.percona.com/percona-operator-for-mysql/pxc/pause.html)
