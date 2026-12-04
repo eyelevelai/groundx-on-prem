@@ -230,6 +230,19 @@ This does not work for a class that `0.1.1` created with an explicit `encrypted:
 Changing an existing class's actual encryption requires creating a new StorageClass, because `parameters` cannot be updated in place. Pin `--version 0.1.2` when using these StorageClass behaviors, and run `helm repo update` before installing from the published repository.
 
 
+## GPU inference upgrades
+
+A `helm upgrade` that changes a layout, ranker or summary inference pod (a new image, or a values change that alters its config) replaces that pod. The chart sets no update strategy by default, so Kubernetes starts the new pod before it stops the old one.
+
+With one replica, one GPU per pod and no spare GPU, a new layout or ranker pod stays `Pending` (event `Insufficient nvidia.com/gpu`) while the old pod holds the GPU, and the rollout does not finish until you scale the Deployment to 0 and back to 1. A summary pod asks for no GPU, so its new pod can start beside the old ones and fail to load its model for lack of GPU memory (see [Summary GPU sizing](#summary-gpu-sizing)).
+
+Choose the strategy for each service from the capacity you have and the downtime you accept:
+
+- With one pod and no spare GPU, which is the default for layout and ranker, set `updateStrategy` to `Recreate` in the service's `inference` block, for example at `layout.inference.updateStrategy`. Kubernetes then stops the old pod first, so the service is unavailable from the old pod's drain, up to its `replicas.gracePeriod`, until the new pod has loaded its model.
+- With a spare GPU, or enough free GPU memory for one more summary pod beside all the running ones, keep the default. The old pod keeps serving while the new pod starts.
+
+Check that an upgrade finished with `kubectl rollout status deployment/<name> -n <namespace>`, for example `layout-inference`.
+
 ## Summary GPU sizing
 
 Pods in this node group have specific requirements on GPU, CPU, RAM, and disk drive space.
