@@ -155,27 +155,28 @@ The commands use the README's release name `db-cluster` and namespace
    the cluster resource, as described in its
    [configuration documentation](https://docs.percona.com/percona-operator-for-mysql/pxc/options.html).
    The options are stored base64-encoded under the Secret's `my.cnf` key.
-   The Secret can hold passwords, so instead of steps 4 and 5, decode them to a
-   temporary file that only you can read (`mktemp` creates it that way):
+   The Secret can hold passwords, so instead of steps 4 and 5, decode them into a
+   new directory that only you can read. `mkdir` stops if the directory already
+   exists; if an earlier attempt left it, delete it first as described below:
 
    ```sh
-   MYCNF=$(mktemp)
-   kubectl get secret db-cluster-pxc -n eyelevel -o jsonpath='{.data.my\.cnf}' | base64 --decode > "$MYCNF"
+   mkdir -m 700 "$HOME/gx-percona-mycnf"
+   kubectl get secret db-cluster-pxc -n eyelevel -o jsonpath='{.data.my\.cnf}' | base64 --decode > "$HOME/gx-percona-mycnf/my.cnf"
    ```
 
-   Edit the file named by `$MYCNF` and add `pxc_strict_mode=MASTER` under
-   `[mysqld]`. Check that `grep -iE 'pxc.strict.mode' "$MYCNF"` prints only that
-   line (mysqld also reads `pxc-strict-mode` and `loose-` prefixed spellings),
-   then write the file back under the `my.cnf` key:
+   Edit `$HOME/gx-percona-mycnf/my.cnf` and add `pxc_strict_mode=MASTER` under
+   `[mysqld]`. Check that `grep -iE 'pxc.strict.mode' "$HOME/gx-percona-mycnf/my.cnf"`
+   prints only that line (mysqld also reads `pxc-strict-mode` and `loose-`
+   prefixed spellings), then write the file back under the `my.cnf` key:
 
    ```sh
-   kubectl create secret generic db-cluster-pxc -n eyelevel --from-file=my.cnf="$MYCNF" \
+   kubectl create secret generic db-cluster-pxc -n eyelevel --from-file="$HOME/gx-percona-mycnf/my.cnf" \
      --dry-run=client -o yaml | kubectl apply -f -
    ```
 
-   Once `kubectl apply` succeeds, delete the temporary file with `rm -- "$MYCNF"`.
-   If you stop before then, delete it the same way, because it holds the
-   Secret's contents.
+   Once `kubectl apply` succeeds, delete the directory with
+   `rm -r -- "$HOME/gx-percona-mycnf"`. If you stop before then, delete it the
+   same way, because it holds the Secret's contents.
 
    Then restart the cluster: Percona's
    [restart or pause page](https://docs.percona.com/percona-operator-for-mysql/pxc/pause.html)
