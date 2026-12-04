@@ -155,20 +155,25 @@ The commands use the README's release name `db-cluster` and namespace
    the cluster resource, as described in its
    [configuration documentation](https://docs.percona.com/percona-operator-for-mysql/pxc/options.html).
    The options are stored base64-encoded under the Secret's `my.cnf` key.
-   Instead of steps 4 and 5, decode them to a file:
+   The Secret can hold passwords, so instead of steps 4 and 5, decode them to a
+   temporary file that only you can read (`mktemp` creates it that way):
 
    ```sh
-   kubectl get secret db-cluster-pxc -n eyelevel -o jsonpath='{.data.my\.cnf}' | base64 --decode > my.cnf
+   MYCNF=$(mktemp)
+   kubectl get secret db-cluster-pxc -n eyelevel -o jsonpath='{.data.my\.cnf}' | base64 --decode > "$MYCNF"
    ```
 
-   Edit `my.cnf` and add `pxc_strict_mode=MASTER` under `[mysqld]`. Check that
-   `grep -iE 'pxc.strict.mode' my.cnf` prints only that line (mysqld also reads
-   `pxc-strict-mode` and `loose-` prefixed spellings), then write the file back:
+   Edit the file named by `$MYCNF` and add `pxc_strict_mode=MASTER` under
+   `[mysqld]`. Check that `grep -iE 'pxc.strict.mode' "$MYCNF"` prints only that
+   line (mysqld also reads `pxc-strict-mode` and `loose-` prefixed spellings),
+   then write the file back under the `my.cnf` key:
 
    ```sh
-   kubectl create secret generic db-cluster-pxc -n eyelevel --from-file=my.cnf \
+   kubectl create secret generic db-cluster-pxc -n eyelevel --from-file=my.cnf="$MYCNF" \
      --dry-run=client -o yaml | kubectl apply -f -
    ```
+
+   Once `kubectl apply` succeeds, delete the temporary file with `rm -- "$MYCNF"`.
 
    Then restart the cluster: Percona's
    [restart or pause page](https://docs.percona.com/percona-operator-for-mysql/pxc/pause.html)
