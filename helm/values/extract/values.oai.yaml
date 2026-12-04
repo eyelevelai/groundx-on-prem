@@ -71,8 +71,7 @@ stream:
 
 engines:
   default:
-    engineId: gpt-5-mini
-    reasoningEffort: low
+    engineId: gpt-6.2-sol
     vision: true
 
 summary:
@@ -86,8 +85,7 @@ extract:
     enabled: true
 
     serviceType: openai
-    model:
-      reasoningEffort: high
+    modelId: gpt-6.2-sol
 
     resources:
       requests:
