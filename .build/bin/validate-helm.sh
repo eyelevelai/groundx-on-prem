@@ -26,6 +26,7 @@ Runs the GroundX Helm production chart gate from one stable entrypoint:
   - snapshot label guard
   - workspace chart contract verifier
   - storage chart, generated AWS values, and template-mirror contract verifier
+  - backing-service settings and kafka-cluster render node-placement guard (rejects placement a node labelled only eyelevel_node or only node cannot satisfy)
   - probe-mirror-drift guard (renders src/groundx and helm/ and compares the API-pod probe timing)
   - OpenSearch TLS seed values check (operator certificates only; seed mirrors byte-identical)
   - targeted render checks for both chart surfaces
@@ -523,6 +524,140 @@ python .build/bin/verify-workspace-chart.py
 
 echo "==> Verifying storage contract"
 python .build/bin/verify-storage-contract.py
+
+echo "==> Verifying backing-service settings and kafka-cluster renders accept the eyelevel_node and node labels"
+"${PY}" - . <<'NODE_PLACEMENT'
+import json
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+VALUES_DIRS = ("src/groundx/values", "helm/values")
+KAFKA_CHARTS = ("src/groundx/prereqs/kafka-cluster", "helm/prereqs/kafka-cluster")
+LABEL_KEYS = {"node", "eyelevel_node"}
+
+
+def parse(text, label):
+    result = subprocess.run(["yq", "ea", "-o=json", "-I=0", "[.]", "-"], input=text, capture_output=True, text=True)
+    if result.returncode:
+        raise RuntimeError(f"{label}: yq could not parse it: {result.stderr.strip()}")
+    return [document for document in json.loads(result.stdout) if document is not None]
+
+
+def keys_of(term):
+    return {item.get("key") for item in (term or {}).get("matchExpressions") or [] if isinstance(item, dict)}
+
+
+def label_term(term):
+    expressions = (term or {}).get("matchExpressions") or []
+    if (term or {}).get("matchFields") or len(expressions) != 1 or not isinstance(expressions[0], dict):
+        return None
+    expression = expressions[0]
+    values = expression.get("values")
+    if expression.get("key") not in LABEL_KEYS or expression.get("operator") != "In" or not isinstance(values, list) or not values:
+        return None
+    return expression["key"], frozenset(map(str, values))
+
+
+def violations(node, location, path=""):
+    found = []
+    if isinstance(node, dict):
+        for key, value in node.items():
+            child = f"{path}.{key}"
+            if key == "nodeSelector" and isinstance(value, dict) and set(value) & LABEL_KEYS:
+                found.append(f"{location}: {child} requires the {' and '.join(sorted(set(value) & LABEL_KEYS))} label")
+            if key == "nodeSelectorTerms" and isinstance(value, list):
+                if any(keys_of(term) & LABEL_KEYS for term in value):
+                    pairs = {label_term(term) for term in value} - {None}
+                    if not any(("node", values) in pairs for label, values in pairs if label == "eyelevel_node"):
+                        found.append(f"{location}: {child} has no eyelevel_node In term and node In term with the same values, each naming only that label")
+            found.extend(violations(value, location, child))
+    elif isinstance(node, list):
+        for index, value in enumerate(node):
+            found.extend(violations(value, location, f"{path}[{index}]"))
+    return found
+
+
+def scan(root):
+    failures, inspected = [], 0
+    for directory in VALUES_DIRS:
+        files = sorted((root / directory).rglob("*.yaml"))
+        if not files:
+            failures.append(f"{directory}: inspected 0 values files")
+        for path in files:
+            inspected += 1
+            location = str(path.relative_to(root))
+            try:
+                for document in parse(path.read_text(encoding="utf-8"), location):
+                    failures.extend(violations(document, location))
+            except (OSError, RuntimeError, ValueError) as exc:
+                failures.append(str(exc))
+    for chart in KAFKA_CHARTS:
+        try:
+            result = subprocess.run(["helm", "template", "node-placement", str(root / chart)], capture_output=True, text=True)
+            if result.returncode:
+                raise RuntimeError(f"{chart}: helm template failed: {result.stderr.strip()}")
+            documents = parse(result.stdout, f"{chart} render")
+            if not any(isinstance(document, dict) and document.get("kind") == "Kafka" for document in documents):
+                raise RuntimeError(f"{chart}: render contains no Kafka resource")
+            for document in documents:
+                failures.extend(violations(document, f"{chart} default render"))
+        except (OSError, RuntimeError, ValueError) as exc:
+            failures.append(str(exc))
+    return inspected, failures
+
+
+def term(*keys, operator="In", values=("eyelevel-cpu-only",)):
+    return {"matchExpressions": [{"key": key, "operator": operator, "values": list(values)} for key in keys]}
+
+
+def terms(*items):
+    return {"affinity": {"nodeAffinity": {"requiredDuringSchedulingIgnoredDuringExecution": {"nodeSelectorTerms": list(items)}}}}
+
+
+rejected = {
+    "node-only nodeSelector in a pool": {"objectStore": {"pools": [{"nodeSelector": {"node": "eyelevel-cpu-only"}}]}},
+    "eyelevel_node-only nodeSelector": {"nodeSelector": {"eyelevel_node": "eyelevel-cpu-only"}},
+    "single node term": terms(term("node")),
+    "single eyelevel_node term": terms(term("eyelevel_node")),
+    "one term requiring both labels": terms(term("node", "eyelevel_node")),
+    "terms with different values": terms(term("node", values=("eyelevel-cpu",)), term("eyelevel_node")),
+    "a NotIn term": terms(term("node"), term("eyelevel_node", operator="NotIn")),
+    "an eyelevel_node term that also has matchFields": terms(
+        term("node"),
+        {**term("eyelevel_node"), "matchFields": [{"key": "metadata.name", "operator": "In", "values": ["x"]}]},
+    ),
+}
+accepted = {
+    "either-label terms": terms(term("node"), term("eyelevel_node")),
+    "Kafka chart node value key, node toleration and a nodeSelector on another label": {
+        "node": "eyelevel-cpu",
+        "nodeSelector": {"kubernetes.io/arch": "amd64"},
+        "tolerations": [{"key": "node", "value": "eyelevel-cpu-only", "effect": "NoSchedule"}],
+    },
+}
+for name, document in rejected.items():
+    if len(violations(parse(json.dumps(document), name)[0], name)) != 1:
+        raise SystemExit(f"node placement self-test: {name} must be rejected")
+for name, document in accepted.items():
+    if violations(parse(json.dumps(document), name)[0], name):
+        raise SystemExit(f"node placement self-test: {name} must be accepted")
+with tempfile.TemporaryDirectory() as empty:
+    for directory in VALUES_DIRS:
+        (Path(empty) / directory).mkdir(parents=True)
+    _, empty_failures = scan(Path(empty))
+    if not any("inspected 0 values files" in failure for failure in empty_failures):
+        raise SystemExit("node placement self-test: an empty values tree must fail")
+
+inspected, failures = scan(Path(sys.argv[1]))
+if failures:
+    print("Node placement verification failed.", file=sys.stderr)
+    for failure in failures:
+        print(f"- {failure}", file=sys.stderr)
+    raise SystemExit(1)
+print(f"Node placement: {inspected} values files and {len(KAFKA_CHARTS)} kafka-cluster renders accept the eyelevel_node and node labels")
+NODE_PLACEMENT
 
 echo "==> Verifying src/groundx and helm/ probe-timing mirror stay in sync"
 bash src/groundx/tests/files/verify-probe-mirror-drift.sh
