@@ -158,6 +158,23 @@ context: |
     - One narrow exception, decided by a human for GX-152 (2026-11-18): when a regeneration would reorder a snapshot file that open PRs against the same base also change, a human may approve editing only the changed values by hand to avoid merge conflicts. The task check must then prove that the diff against the merge base is exactly those values, that a fresh `-u` run on a `mktemp -d` copy equals the committed file as parsed YAML (`yq -o=json` then `jq -S`, null entries ignored), and that a run without `-u` leaves every snapshot byte-identical. Without that approval, regenerate.
     - Helm v3.19.0 reports an integer schema minimum as `at '/<path>': minimum: got N, want M`. A new key under an object with `additionalProperties: false` fails on the base chart as `additional properties '<key>' not allowed`, so a reject check matches the full `minimum` text and is paired with a valid render of the same key.
 
+  - CONVENTIONS DISCOVERED DURING GX-184 (EKS access settings):
+    - terraform/aws/env.tfvars auto-loads into `terraform test` through env.auto.tfvars, so a
+      run that asserts an optional variable's "not set" behavior sets that variable to null in
+      its own variables block; otherwise a developer's env.tfvars leaks into the run.
+    - CI runs the Terraform test file on 1.9.8 (helm-tests.yml). A claim that an expression
+      evaluates correctly there (for example a validation that must not depend on `||`
+      short-circuiting) is checked by running the test file with a 1.9.8 binary passed as
+      GX_ON_PREM_TERRAFORM, not with the local default.
+    - setup-eks behavior is tested by bin/tests/setup-eks-access-test: a mktemp copy of bin/,
+      terraform/aws/setup-eks and env.tfvars.example with fake terraform/aws on PATH and piped
+      answers. It must fail closed unless the fakes and the copied script are the ones running,
+      kill the run's process group on a watchdog (prompt_input loops at end of input), and
+      check for "unexpected ... invocation" lines because setup-eks reads tee's exit status.
+    - node_diagnostics.tftest.hcl overrides the S3/SQS policy document's JSON, so its runs assert
+      the document's rendered statements (data.aws_iam_policy_document.s3_sqs_admin[0].statement)
+      and that aws_iam_policy.s3_sqs_admin carries the overridden JSON; the attachment's
+      policy_arn is unknown at plan on Terraform 1.9.8 and is shown only by a real terraform plan.
   - CONVENTIONS DISCOVERED DURING GX-193 (Percona seed values):
     - values/percona/values.cluster.yaml is a hand-mirrored pair (src/groundx and helm). GX-193 lists it in MIRRORED_FILES and adds .build/bin/verify-percona-seed-values.py, which requires pxc.configuration to set pxc_strict_mode=MASTER exactly once, under [mysqld].
     - The pxc-db chart renders pxc.configuration through `tpl` into spec.pxc.configuration only when it is set. Its user passwords Secret comes from secrets.passwords, so re-applying the seed file to an existing install resets them. Change an existing Percona release with `helm upgrade --reuse-values --version <installed>` plus a values file holding only the changed key.
