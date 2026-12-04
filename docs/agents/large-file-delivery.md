@@ -131,7 +131,9 @@ For an externally managed SQS queue, set `type: sqs`, `url` and the deployment's
 AWS region. The chart creates no delivery Kafka topic in this mode. Prefer the
 existing workload-identity or environment-secret configuration for AWS access.
 Queue visibility, retention and dead-letter handling must allow the measured
-upload and recovery envelope. This chart does not provision SQS resources.
+upload and recovery envelope. A dead-letter queue on the delivery queue needs
+`maxReceiveCount` of 5 or more, and a message left for retry is hidden for 5
+minutes, growing to a 15 minute cap. This chart does not provision SQS resources.
 
 Both producer and consumer receive `queues.largeFile`. The chart also
 renders `largeFileRouting`, `largeFileDelivery`, and
