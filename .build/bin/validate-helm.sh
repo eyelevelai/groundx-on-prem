@@ -28,6 +28,7 @@ Runs the GroundX Helm production chart gate from one stable entrypoint:
   - storage chart, generated AWS values, and template-mirror contract verifier
   - probe-mirror-drift guard (renders src/groundx and helm/ and compares the API-pod probe timing)
   - OpenSearch TLS seed values check (operator certificates only; seed mirrors byte-identical)
+  - Percona seed values check (pxc_strict_mode=MASTER under [mysqld] in pxc.configuration)
   - targeted render checks for both chart surfaces
   - git whitespace check
 
@@ -150,6 +151,7 @@ echo "==> Running guard-script unit tests"
 "${PY}" .build/tests/test_verify_helm_unittest_plugin_version.py
 "${PY}" .build/tests/test_verify_helm_snapshot_stability.py
 "${PY}" .build/tests/test_verify_storage_contract.py
+"${PY}" .build/tests/test_verify_percona_seed_values.py
 
 echo "==> Running Helm unit tests"
 run_helm_unittest_and_verify_stability ""
@@ -532,6 +534,9 @@ bash src/groundx/tests/files/verify-opensearch-tls-values.sh
 opensearch_wrapper_values="$(mktemp)"
 yq '.operator' src/opensearch/values.yaml > "${opensearch_wrapper_values}"
 bash src/groundx/tests/files/verify-opensearch-tls-values.sh "${opensearch_wrapper_values}"
+
+echo "==> Verifying the Percona seed values run strict mode MASTER"
+"${PY}" .build/bin/verify-percona-seed-values.py
 
 echo "==> Rendering workspace chart fixtures"
 helm template workspace-contract src/groundx \
