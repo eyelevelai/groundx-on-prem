@@ -156,12 +156,13 @@ The commands use the README's release name `db-cluster` and namespace
    [configuration documentation](https://docs.percona.com/percona-operator-for-mysql/pxc/options.html).
    The options are stored base64-encoded under the Secret's `my.cnf` key.
    The Secret can hold passwords, so instead of steps 4 and 5, decode them into a
-   new directory that only you can read. `mkdir` stops if the directory already
-   exists; if an earlier attempt left it, delete it first as described below:
+   new directory that only you can read. `mkdir` fails if the directory already
+   exists, and then nothing is decoded; if an earlier attempt left it, delete it
+   first as described below:
 
    ```sh
-   mkdir -m 700 "$HOME/gx-percona-mycnf"
-   kubectl get secret db-cluster-pxc -n eyelevel -o jsonpath='{.data.my\.cnf}' | base64 --decode > "$HOME/gx-percona-mycnf/my.cnf"
+   mkdir -m 700 "$HOME/gx-percona-mycnf" && \
+     kubectl get secret db-cluster-pxc -n eyelevel -o jsonpath='{.data.my\.cnf}' | base64 --decode > "$HOME/gx-percona-mycnf/my.cnf"
    ```
 
    Edit `$HOME/gx-percona-mycnf/my.cnf` and add `pxc_strict_mode=MASTER` under
