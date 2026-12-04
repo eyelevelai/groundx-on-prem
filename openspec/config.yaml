@@ -136,6 +136,10 @@ context: |
     - A filtered `helm unittest -f <suite>` run of a suite that holds snapshots rewrote that suite's `.snap` without `-u` when some tests errored (the Google OCR fixture was missing). Put new non-snapshot cases in their own suite, and restore any `.snap` a run rewrote with `git checkout -- <file>`.
     - Extra Secrets reach the Golang pods as `envFrom` only through `cluster.secrets`, which has no default; the sample credentials Secret (`src/groundx/prereqs/secret/values.yaml`, mirrored byte-for-byte in `helm/prereqs/secret/values.yaml` outside the templates drift check) is opt-in. Keep search keys in that sample empty: a non-empty sample value would become an unvalidated working credential.
 
+  - CONVENTIONS DISCOVERED DURING GX-90 (OpenSearch TLS seed values):
+    - values/opensearch/values.yaml, values.yaml and values.schema.json are mirrored by hand and byte-compared by verify_mirrors() through MIRRORED_FILES in .build/bin/verify-storage-contract.py; src/groundx/tests/files/verify-opensearch-tls-values.sh checks the OpenSearch seed values themselves.
+    - The OpenSearch image ships an internal_users.yml whose admin password is the published default; the demo installer (DISABLE_INSTALL_DEMO_CONFIG) is what replaces it, so any install that disables the installer must supply internal_users.yml.
+
   - CONVENTIONS DISCOVERED DURING GX-140 (config.yaml render assertions):
     - Inside `stringData["config.yaml"]` of config-yaml-map, top-level keys start at column 0 and their fields are indented two spaces; a block assertion is a `matchRegex` of literal lines ending at the next key (for example `ssl: true\n\nuploadFileServer:`), with every expected value written out in the test.
     - A suite run on a `mktemp -d` copy of src/groundx needs the OCR fixture at `files/ocr/gcv-test.json` written exactly as validate-helm.sh writes it (pretty-printed, two-space indent); a one-line JSON file fails the "shared Google credentials: resources" snapshot. A run where tests only fail (not error) leaves the copy's snapshots untouched.
@@ -153,6 +157,24 @@ context: |
     - helm-unittest 1.1.2 `-u` does not reproduce the committed snapshot files byte-for-byte: on the unchanged 0.3.0 base (8f99d2ba) it re-sorted entries, changed key quoting and dropped null entries in golang_test.yaml.snap (136 changed diff lines), and a full-suite `-u` changed 8 other suites' files. The content is equal as parsed YAML once null entries are ignored. The "never hand-edit" rule above still applies.
     - One narrow exception, decided by a human for GX-152 (2026-11-18): when a regeneration would reorder a snapshot file that open PRs against the same base also change, a human may approve editing only the changed values by hand to avoid merge conflicts. The task check must then prove that the diff against the merge base is exactly those values, that a fresh `-u` run on a `mktemp -d` copy equals the committed file as parsed YAML (`yq -o=json` then `jq -S`, null entries ignored), and that a run without `-u` leaves every snapshot byte-identical. Without that approval, regenerate.
     - Helm v3.19.0 reports an integer schema minimum as `at '/<path>': minimum: got N, want M`. A new key under an object with `additionalProperties: false` fails on the base chart as `additional properties '<key>' not allowed`, so a reject check matches the full `minimum` text and is paired with a valid render of the same key.
+
+  - CONVENTIONS DISCOVERED DURING GX-184 (EKS access settings):
+    - terraform/aws/env.tfvars auto-loads into `terraform test` through env.auto.tfvars, so a
+      run that asserts an optional variable's "not set" behavior sets that variable to null in
+      its own variables block; otherwise a developer's env.tfvars leaks into the run.
+    - CI runs the Terraform test file on 1.9.8 (helm-tests.yml). A claim that an expression
+      evaluates correctly there (for example a validation that must not depend on `||`
+      short-circuiting) is checked by running the test file with a 1.9.8 binary passed as
+      GX_ON_PREM_TERRAFORM, not with the local default.
+    - setup-eks behavior is tested by bin/tests/setup-eks-access-test: a mktemp copy of bin/,
+      terraform/aws/setup-eks and env.tfvars.example with fake terraform/aws on PATH and piped
+      answers. It must fail closed unless the fakes and the copied script are the ones running,
+      kill the run's process group on a watchdog (prompt_input loops at end of input), and
+      check for "unexpected ... invocation" lines because setup-eks reads tee's exit status.
+    - node_diagnostics.tftest.hcl overrides the S3/SQS policy document's JSON, so its runs assert
+      the document's rendered statements (data.aws_iam_policy_document.s3_sqs_admin[0].statement)
+      and that aws_iam_policy.s3_sqs_admin carries the overridden JSON; the attachment's
+      policy_arn is unknown at plan on Terraform 1.9.8 and is shown only by a real terraform plan.
 
   - KNOWN GAPS / OPEN QUESTIONS:
     - helm/ <-> src/groundx duplication: no regen script (manual sync required); a drift check DOES exist (verify_mirrors() in .build/bin/verify-storage-contract.py fails the gate on mismatch) — the remaining gap is only the absence of a regen script, not the absence of a check.

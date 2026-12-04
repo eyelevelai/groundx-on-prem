@@ -223,7 +223,9 @@ supported features.
   config maps (now a mix of `Secret` and `ConfigMap` — see the credential-map note above), so editing
   `config.py`/`gunicorn_conf.py`/`supervisord.conf` forces a rollout.
 - **`existing: {}` swap-out:** every backing service (`cache`, `db`, `file`, `search`, `stream`) is
-  either deployed by the chart or attached to external infra via `existing:` + `serviceType`.
+  either deployed by the chart or attached to external infra via its `existing:` block; only `file`
+  also takes a `serviceType`. AWS SQS uses neither: it is set per queue under `stream.topics` (see
+  README "Using AWS SQS").
 - **Neo4j (`graph`)** is wired in legacy `bin/`/Terraform but absent from the current `src/groundx`
   chart — treat as legacy-Terraform-only / likely dead in the Helm path (unconfirmed).
 - The strict deployment contract is **`src/groundx/values.schema.json`** (1693 lines,
