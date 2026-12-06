@@ -20,6 +20,8 @@
 {{- $requiredUploadFields := list -}}
 {{- if .Values.fileAccess.enabled -}}{{- $requiredUploadFields = list "public_read" "storage_endpoint" -}}{{- end -}}
 {{- if $aliases -}}{{- $requiredUploadFields = append $requiredUploadFields "url_aliases" -}}{{- end -}}
+{{- $signing := get $fs "signingEndpoint" -}}
+{{- if $signing -}}{{- $requiredUploadFields = append $requiredUploadFields "signing_endpoint" -}}{{- end -}}
 {{- $svc := include "groundx.extract.serviceName" . -}}
 {{- $bucketSuffix := printf "%s/" (get $fs "bucketName") -}}
 {{- $st := include "groundx.extract.file.storageType" . -}}
@@ -50,7 +52,7 @@ stringData:
         ContainerUploadSettings,
         GroundXSettings,
     )
-    {{- if or .Values.fileAccess.enabled $aliases }}
+    {{- if or .Values.fileAccess.enabled $aliases $signing }}
     if not { {{- range $i, $field := $requiredUploadFields }}{{ if $i }}, {{ end }}{{ $field | quote }}{{ end }}}.issubset(ContainerUploadSettings.model_fields):
         raise RuntimeError({{ if .Values.fileAccess.enabled }}"private extraction storage requires a compatible GroundX SDK"{{ else }}"extraction storage aliases require a compatible GroundX SDK"{{ end }})
     {{- end }}
@@ -107,6 +109,9 @@ stringData:
         metrics_broker={{ printf "%s://%s%s:%v/0" (include "groundx.metrics.cache.scheme" .) (include "groundx.metrics.cache.userinfo" .) (include "groundx.metrics.cache.addr" .) (include "groundx.metrics.cache.port" .) | quote }},
         service={{ $svc | quote }},
         upload=ContainerUploadSettings(
+            {{- if $signing }}
+            signing_endpoint={{ $signing | quote }},
+            {{- end }}
             {{- if $aliases }}
             url_aliases={{ $aliases | toJson }},
             {{- end }}

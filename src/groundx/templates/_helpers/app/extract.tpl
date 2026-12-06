@@ -110,6 +110,11 @@ false
   {{- $_ := set $settings "port" (include "groundx.file.port" .) -}}
 {{- end -}}
 {{- $_ := set $settings "serviceType" (get $settings "storageType") -}}
+{{- if eq (include "groundx.file.sameStore" (dict "root" . "settings" $settings)) "true" -}}
+  {{- $signing := .Values.file.signingEndpoint -}}
+  {{- if eq (include "groundx.fileAccess.create" .) "true" -}}{{- $signing = .Values.fileAccess.signingEndpoint -}}{{- end -}}
+  {{- if $signing -}}{{- $_ := set $settings "signingEndpoint" $signing -}}{{- end -}}
+{{- end -}}
 {{- $settings | toYaml -}}
 {{- end }}
 

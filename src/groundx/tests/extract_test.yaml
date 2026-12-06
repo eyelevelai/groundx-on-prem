@@ -9,6 +9,19 @@ set:
     privilegedPassword: fixture-admin-credential
 
 tests:
+  - it: inherits native signing without enabling file access
+    templates:
+      - ../templates/resources/extract-config-py.yaml
+    set:
+      extract.enabled: true
+      file.signingEndpoint: https://native.example.com
+    asserts:
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'signing_endpoint="https://native.example.com"'
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: '"signing_endpoint".*issubset\(ContainerUploadSettings.model_fields\)'
   - it: "extract-agent defaults fit one worker on a two-vCPU node"
     templates:
       - ../templates/app/celery.yaml
