@@ -334,14 +334,26 @@ Old and new pods use different locks, so they must not download into the same vo
 
    The ranker and summary `download-model` init containers list the same URLs and parts.
 2. Scale the service's inference deployment to 0 and wait until its pods are gone, as above.
-3. Start a short-lived pod that mounts the service's model volume (claim `layout-model`, `ranker-model` or `summary-model-40gi`, unless you set `<service>.inference.pvc.name`) and runs as user and group `1001`, like the inference pods.
+3. Start a short-lived pod in the same namespace. Use the inference Deployment's model claim, security settings, image pull credentials and node placement settings.
    - **Ranker and summary:** copy the parts in, extract each one in part order into the root of the volume, delete the parts, then create `complete.<model>` last, so an interrupted copy never looks complete.
    - **Layout:** copy the four files into the root of the volume under the same names. `init-layout` skips a file that already exists, so make sure each copy finished before you scale up.
 
-   Delete the pod.
+   This example uses `jq` and the existing summary Deployment in the `eyelevel` namespace. Delete the seed pod when copying is complete.
 
    ```bash
-   kubectl run -n eyelevel model-seed --restart=Never --image=<your busybox image> --overrides='{"spec":{"securityContext":{"runAsUser":1001,"runAsGroup":1001,"fsGroup":1001},"containers":[{"name":"model-seed","image":"<your busybox image>","command":["sleep","86400"],"volumeMounts":[{"name":"model","mountPath":"/model"}]}],"volumes":[{"name":"model","persistentVolumeClaim":{"claimName":"summary-model-40gi"}}]}}'
+   kubectl -n eyelevel get deployment summary-inference -o json |
+     jq -e '.spec.template.spec
+       | {apiVersion:"v1", kind:"Pod", metadata:{name:"model-seed"}, spec:(
+           {serviceAccountName, imagePullSecrets, securityContext, nodeSelector, tolerations,
+            affinity:(.affinity | del(.podAffinity, .podAntiAffinity)),
+            restartPolicy:"Never",
+            volumes:[.volumes[] | select(.name == "model-volume")],
+            containers:[.initContainers[] | select(.name == "download-model")
+              | .name = "model-seed" | .command = ["sleep","86400"]
+              | (.volumeMounts[] | select(.name == "model-volume") | .mountPath) = "/model"]}
+           | with_entries(select(.value != null))
+         )}' |
+     kubectl -n eyelevel create -f -
    kubectl wait -n eyelevel --for=condition=Ready pod/model-seed --timeout=5m
    kubectl cp g4e4b-120126.tar.gz.part.00 eyelevel/model-seed:/model/
    kubectl exec -n eyelevel model-seed -- sh -c 'cd /model && tar -xzf g4e4b-120126.tar.gz.part.00 && rm g4e4b-120126.tar.gz.part.00'
