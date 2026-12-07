@@ -67,7 +67,7 @@ If a `<cluster>-pxc` Secret exists, the operator uses it instead of the cluster 
 
 ### D4. Where the gate check lives
 
-- **Content check.** One `yq -e` line in `.build/bin/validate-helm.sh`, next to the OpenSearch seed check. It fails the gate unless `pxc.configuration` in `src/groundx/values/percona/values.cluster.yaml` has a line `pxc_strict_mode=MASTER`. The seed file is ours and holds one three-line setting, so a full option-file parser is not worth its cost. CI pins yq v4.53.2 in `.github/workflows/helm-tests.yml:58-65`, and the script already uses yq.
+- **Content check.** One `yq -e` line in `.build/bin/validate-helm.sh`, next to the OpenSearch seed check. It fails the gate unless `pxc.configuration` in `src/groundx/values/percona/values.cluster.yaml` is exactly `[mysqld]` then `pxc_strict_mode=MASTER`. The seed file is ours and holds only that setting, so an exact match is enough: a strict-mode line under another section or a second strict-mode line also fails it, with no option-file parser. Adding another Percona option to the seed means updating this line. CI pins yq v4.53.2 in `.github/workflows/helm-tests.yml:58-65`, and the script already uses yq.
 - **Byte check.** `values/percona/values.cluster.yaml` is added to `MIRRORED_FILES` in `.build/bin/verify-storage-contract.py`. `verify_mirrors()` already byte-compares that list and fails on drift, so the `helm/` copy needs no content check of its own. A new test in the existing `.build/tests/test_verify_storage_contract.py` proves the new entry rejects a drifted copy.
 
 ### D5. Documentation

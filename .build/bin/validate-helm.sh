@@ -28,7 +28,7 @@ Runs the GroundX Helm production chart gate from one stable entrypoint:
   - storage chart, generated AWS values, and template-mirror contract verifier
   - probe-mirror-drift guard (renders src/groundx and helm/ and compares the API-pod probe timing)
   - OpenSearch TLS seed values check (operator certificates only; seed mirrors byte-identical)
-  - Percona seed values check (pxc.configuration sets pxc_strict_mode=MASTER)
+  - Percona seed values check (pxc.configuration is exactly [mysqld] then pxc_strict_mode=MASTER)
   - targeted render checks for both chart surfaces
   - git whitespace check
 
@@ -535,7 +535,7 @@ yq '.operator' src/opensearch/values.yaml > "${opensearch_wrapper_values}"
 bash src/groundx/tests/files/verify-opensearch-tls-values.sh "${opensearch_wrapper_values}"
 
 echo "==> Verifying the Percona seed values run strict mode MASTER"
-yq -e '.pxc.configuration | test("(?m)^pxc_strict_mode=MASTER$")' src/groundx/values/percona/values.cluster.yaml >/dev/null || { echo "src/groundx/values/percona/values.cluster.yaml: pxc.configuration must set pxc_strict_mode=MASTER" >&2; exit 1; }
+yq -e '.pxc.configuration == "[mysqld]\npxc_strict_mode=MASTER\n"' src/groundx/values/percona/values.cluster.yaml >/dev/null || { echo "src/groundx/values/percona/values.cluster.yaml: pxc.configuration must be exactly [mysqld] then pxc_strict_mode=MASTER" >&2; exit 1; }
 
 echo "==> Rendering workspace chart fixtures"
 helm template workspace-contract src/groundx \

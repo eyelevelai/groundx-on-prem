@@ -176,7 +176,7 @@ context: |
       and that aws_iam_policy.s3_sqs_admin carries the overridden JSON; the attachment's
       policy_arn is unknown at plan on Terraform 1.9.8 and is shown only by a real terraform plan.
   - CONVENTIONS DISCOVERED DURING GX-193 (Percona seed values):
-    - values/percona/values.cluster.yaml is a hand-mirrored pair (src/groundx and helm). GX-193 lists it in MIRRORED_FILES, and validate-helm.sh fails unless pxc.configuration in the src/groundx copy has a line pxc_strict_mode=MASTER (one yq check).
+    - values/percona/values.cluster.yaml is a hand-mirrored pair (src/groundx and helm). GX-193 lists it in MIRRORED_FILES, and validate-helm.sh fails unless pxc.configuration in the src/groundx copy is exactly [mysqld] then pxc_strict_mode=MASTER (one yq check; add any new option there too).
     - The pxc-db chart renders pxc.configuration through `tpl` into spec.pxc.configuration only when it is set. Its user passwords Secret comes from secrets.passwords, so re-applying the seed file to an existing install resets them. Change an existing Percona release with `helm upgrade --reuse-values --version <installed>` plus a values file holding only the changed key.
 
   - KNOWN GAPS / OPEN QUESTIONS:

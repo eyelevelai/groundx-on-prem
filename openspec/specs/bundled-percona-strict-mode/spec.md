@@ -8,7 +8,7 @@ TBD - created by archiving change gx-193-groundx-does-not-start-when-it-uses-the
 
 #### Scenario: The seed copy sets MASTER [finalize success]
 - **GIVEN** the committed `src/groundx/values/percona/values.cluster.yaml`
-- **WHEN** `yq -e '.pxc.configuration | test("(?m)^pxc_strict_mode=MASTER$")'` runs on it
+- **WHEN** `yq -e '.pxc.configuration == "[mysqld]\npxc_strict_mode=MASTER\n"'` runs on it
 - **THEN** it exits 0
 
 #### Scenario: The two copies are byte-identical [finalize success]
@@ -21,10 +21,15 @@ TBD - created by archiving change gx-193-groundx-does-not-start-when-it-uses-the
 - **THEN** they are equal, so passwords, sizes, node selectors and the HAProxy setting are what new installs got before this change
 
 ### Requirement: The chart gate fails when a seed copy loses MASTER
-`.build/bin/validate-helm.sh` SHALL fail unless `pxc.configuration` in `src/groundx/values/percona/values.cluster.yaml`, read through `yq`, has a line that is exactly `pxc_strict_mode=MASTER`. `verify_mirrors()` SHALL list `values/percona/values.cluster.yaml` in `MIRRORED_FILES`, so a difference between the two copies fails the gate.
+`.build/bin/validate-helm.sh` SHALL fail unless `pxc.configuration` in `src/groundx/values/percona/values.cluster.yaml`, read through `yq`, is exactly `[mysqld]` followed by `pxc_strict_mode=MASTER`. `verify_mirrors()` SHALL list `values/percona/values.cluster.yaml` in `MIRRORED_FILES`, so a difference between the two copies fails the gate.
 
 #### Scenario: Gate catches a seed with another strict mode [finalize failure]
 - **GIVEN** a seed file whose `pxc.configuration` sets `pxc_strict_mode=ENFORCING`
+- **WHEN** the gate's Percona check runs on it
+- **THEN** it exits non-zero
+
+#### Scenario: Gate catches MASTER that another line overrides or that sits in the wrong section [finalize failure]
+- **GIVEN** a seed file whose `pxc.configuration` adds `pxc-strict-mode=ENFORCING` after `pxc_strict_mode=MASTER`, or sets `pxc_strict_mode=MASTER` only under `[sst]`
 - **WHEN** the gate's Percona check runs on it
 - **THEN** it exits non-zero
 
