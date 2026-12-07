@@ -49,3 +49,5 @@ the selected provider is intended. `extract.agent.serviceType` is unchanged;
 without an explicit extraction service, extraction inherits the default summary
 engine. Check runtime-image compatibility and retain rollback settings for that
 deployment.
+
+As of GroundX 0.3.0, Gemma 4 E4B is the default model for self-hosted summaries. If you’re upgrading from Gemma 3, see the [summary model upgrade notes](/docs/upgrades.md#summary-model).
