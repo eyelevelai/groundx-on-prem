@@ -227,7 +227,7 @@ Pods in this node group have specific requirements on GPU, CPU, RAM, and disk dr
 
 The resource requirements for these pods are described detail in [operator/variables.tf](operator/variables.tf) and the [Total Recommended Resources](#total-recommended-resources) section above.
 
-The current configuration for this service assumes an NVIDIA GPU with 48 GB of GPU memory, 4 CPU cores, and at least 30 GB RAM. It deploys 2 pods on this node (called `workers` in `operator/variables.tf`). It does not claim the GPU via the `nvidia.com/gpu` resource provided by the [NVIDIA GPU operator](https://github.com/NVIDIA/gpu-operator) but uses 24 GB of GPU memory per worker.
+Plan for an NVIDIA GPU with 48 GB of GPU memory, 4 CPU cores, and at least 30 GB RAM for the default summary node. Summary pods share the GPU. Gemma 4 E4B used about 2.6 GiB more GPU memory per worker than Gemma 3 4B in Helm chart testing, so leave room for request cache when sizing custom deployments. The operator requests a separate 40Gi model volume by default. See the [operator summary upgrade notes](operator/app/summary/README.md#gemma-4-upgrade).
 
 If your machine has different resources than this, you will need to modify `summary_resources.inference` in your `operator/env.tfvars` using the per pod requirements described above to optimize for your node resources.
 

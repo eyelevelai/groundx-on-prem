@@ -234,18 +234,18 @@ Changing an existing class's actual encryption requires creating a new StorageCl
 
 ## Summary model
 
-The self-hosted summary model is `google/gemma-4-E4B-it` by default. Earlier charts defaulted to `google/gemma-3-4b-it`, which current summary-inference images cannot start.
+GroundX 0.3.0 defaults to `google/gemma-4-E4B-it` for self-hosted summary inference. Earlier charts defaulted to `google/gemma-3-4b-it`, which the new summary-inference image cannot start.
 
 Before upgrading, check `summary.inference.model.name` in your values file:
 
-- **Not set:** nothing to do. The summary pods download Gemma 4 E4B (archive `g4e4b-120126`) the first time they start after the upgrade (see [Inference model downloads](#inference-model-downloads)). On an air-gapped cluster the pods cannot download it: after the upgrade creates the new claim (below), seed it with the steps in [Inference model downloads](#inference-model-downloads). Summary is unavailable until then.
+- **Not set:** the chart selects Gemma 4 E4B. On a connected cluster the summary pods download archive `g4e4b-120126` on first start. On an air-gapped cluster, plan to seed the replacement claim. Follow [Inference model downloads](#inference-model-downloads).
 - **Set to a Gemma 3 model:** change it to `google/gemma-4-E4B-it`, or remove it to use the default. Otherwise the upgrade stops before anything is deployed, with the error `summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start.`
 
-The local engine used for summaries and extraction takes the same model, so its engine ID becomes `google/gemma-4-E4B-it` too.
+The local engine used for summaries and extraction takes the same model, so its engine ID becomes `google/gemma-4-E4B-it` too. If you override `summary.inference.image`, update it to the 0.3.0-compatible image that supports Gemma 4 E4B.
 
-The summary model volume claim also changes, from `summary-model` (20Gi) to `summary-model-40gi` (40Gi). Downloading the Gemma 4 E4B archive needs about 29 GB while it unpacks, which does not fit in 20Gi on storage that enforces the claim size. On upgrade, Helm creates the new claim, the summary pods download the model into it, and Helm removes the old claim and its Gemma 3 files. If you set `summary.inference.pvc.name`, the chart keeps your claim and its 20Gi default, so the upgrade does not try to resize it. On storage that enforces the claim size, set a new `summary.inference.pvc.name` and `summary.inference.pvc.capacity: 40Gi` or more.
+The summary model volume claim also changes, from `summary-model` (20Gi) to `summary-model-40gi` (40Gi). Downloading the Gemma 4 E4B archive needs about 29 GB while it unpacks, which does not fit in 20Gi on storage that enforces the claim size. On upgrade, Helm creates the new claim, the summary pods download the model into it, and Helm removes the old claim. The storage class reclaim policy determines whether its backing volume and files are deleted. A custom `summary.inference.pvc.name` without an explicit `capacity` still requests 20Gi, which avoids resizing an existing claim. On storage that enforces claim size, request 40Gi or more. If an existing custom claim is too small, set a new `summary.inference.pvc.name` and `summary.inference.pvc.capacity: 40Gi` or more.
 
-Gemma 4 E4B uses about 2.6 GB more GPU memory per copy than Gemma 3 4B and leaves less room for long requests. The default sizing below still fits one 48 GB GPU: in testing, two copies used 43.7 GB of an NVIDIA L40S.
+In testing at `deviceUtilize: 0.48`, Gemma 4 E4B used about 2.6 GiB more GPU memory per worker than Gemma 3 4B. With one worker per pod, that is about 2.6 GiB more per pod. Available request cache fell from about 9.2 GiB to 5.6 GiB per worker. Two default pods still fit on the tested 48 GB NVIDIA L40S.
 
 ## GPU inference upgrades
 
@@ -267,6 +267,8 @@ Pods in this node group have specific requirements on GPU, CPU, RAM, and disk dr
 The resource requirements for these pods are described detail in more detail in the [Total Recommended Resources](../README.md#total-recommended-resources) section above.
 
 The default configuration for this service is sized for an NVIDIA GPU with 48 GB of GPU memory, 4 CPU cores, and at least 30 GB RAM. It deploys 2 pods on this node (called `summary.inference.replicas.desired` in `values.yaml`). It does not claim the GPU via the `nvidia.com/gpu` resource provided by the [NVIDIA GPU operator](https://github.com/NVIDIA/gpu-operator), so every summary pod scheduled to a node shares that node's GPU.
+
+For the measured GPU memory increase per pod and the effect on request cache in 0.3.0, see [Summary model](#summary-model).
 
 Each summary pod runs `summary.inference.workers` workers, and each worker loads its own copy of the model and reserves `summary.inference.deviceUtilize` of the GPU's total memory (a fraction from 0 to 1). On each summary GPU node, pods x `summary.inference.workers` x `summary.inference.deviceUtilize` must be at most 1. With the defaults this is 2 x 1 x 0.48 = 0.96. Each worker's share must also hold the model and its cache: on a 24 GB GPU a share of 0.48 is too small, so the default values do not fit a 24 GB GPU.
 
@@ -294,7 +296,7 @@ Each pod then has a GPU to itself, so on 24 GB GPUs use the `summary.inference.w
 
 With a GPU request, keep `updateStrategy: Recreate` unless a spare GPU is free, because a rolling update's new pod waits Pending for the GPU the old pod holds. Every summary pod mounts the same model volume claim, so pods on more than one node need ReadWriteMany storage for that claim.
 
-The claim inherits `cluster.pvAccessMode` and `cluster.pvClass`; if that is not already ReadWriteMany on a storage class that supports it, set `summary.inference.pvc.access: ReadWriteMany` and such a class in `summary.inference.pvc.class` (see [Persistent storage](#persistent-storage)). Kubernetes does not let a claim that already exists change its access mode, so on an existing install also set a new `summary.inference.pvc.name` (the default is `summary-model-40gi`): the upgrade creates a new claim, the summary pods download the model into it again, and Helm removes the old claim because the chart no longer renders it.
+The claim inherits `cluster.pvAccessMode` and `cluster.pvClass`; if that is not already ReadWriteMany on a storage class that supports it, set `summary.inference.pvc.access: ReadWriteMany` and such a class in `summary.inference.pvc.class` (see [Persistent storage](#persistent-storage)). Kubernetes does not let a claim that already exists change its access mode, so on an existing install also set a new `summary.inference.pvc.name` and `summary.inference.pvc.capacity: 40Gi` or more (the default claim is `summary-model-40gi`): the upgrade creates a new claim, the summary pods download the model into it again, and Helm removes the old claim because the chart no longer renders it.
 
 With ReadWriteOnce storage the volume can be mounted by one node only, so a pod scheduled to a second node cannot start; keep summary on one node instead.
 
@@ -350,6 +352,6 @@ Old and new pods use different locks, so they must not download into the same vo
 
 4. Scale the deployment back up. The pod finds the model and skips the download.
 
-Seed the new model the same way before an upgrade that changes a service's model: the pods look for the new files.
+When the upgrade reuses an existing claim, seed the new weights before upgrading. For the Gemma 4 upgrade that replaces the claim, stage the archive parts before the upgrade. Keep summary inference enabled and apply the upgrade with `summary.inference.replicas.desired: 0` to create the new claim without starting summary pods. Wait for the old pods to stop and seed the replacement claim using step 3. For zonal storage, give the seed pod the summary pod's node selector and tolerations so the volume is provisioned where summary can use it. If the StorageClass uses `WaitForFirstConsumer`, run the seed pod before waiting for the claim to bind. Restore the normal replica count with Helm and verify that summary inference is ready.
 
 **Custom busybox image (`busybox.image`):** it must include `flock`. Without it, a pod that needs to download its model fails at once with a message naming `flock`.

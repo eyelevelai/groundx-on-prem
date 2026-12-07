@@ -49,3 +49,5 @@ the selected provider is intended. `extract.agent.serviceType` is unchanged;
 without an explicit extraction service, extraction inherits the default summary
 engine. Check runtime-image compatibility and retain rollback settings for that
 deployment.
+
+For the 0.3.0 self-hosted summary engine, check the [Gemma 4 upgrade notes](/docs/upgrades.md#summary-model) before reusing model, image, or storage overrides. They cover the 40Gi model volume and GPU memory headroom.
