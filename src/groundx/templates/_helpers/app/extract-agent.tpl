@@ -226,7 +226,7 @@ GROUNDX_AGENT_API_KEY
 {{- define "groundx.extract.agent.imageTransport" -}}
 {{- $b := .Values.extract | default dict -}}
 {{- $in := dig "agent" dict $b -}}
-{{- lower (dig "imageTransport" "data_url" $in | toString) | trim -}}
+{{- lower (dig "imageTransport" "remote_url" $in | toString) | trim -}}
 {{- end }}
 
 {{- define "groundx.extract.agent.imageTargetLongEdgePx" -}}
