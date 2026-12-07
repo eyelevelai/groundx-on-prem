@@ -680,7 +680,7 @@
       template:
         metadata:
           annotations:
-            config-hash: c1973ea15bd9ac85e885f12ece25ff6cbda66e125632e817e4fda068309d5cde
+            config-hash: 2fb3fe85a10dd5c417aee37652fe7ea09396fc42db82b90181e5508f447b7d7d
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -719,7 +719,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -844,7 +844,7 @@
       template:
         metadata:
           annotations:
-            config-hash: c1973ea15bd9ac85e885f12ece25ff6cbda66e125632e817e4fda068309d5cde
+            config-hash: 2fb3fe85a10dd5c417aee37652fe7ea09396fc42db82b90181e5508f447b7d7d
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -990,7 +990,7 @@
       template:
         metadata:
           annotations:
-            config-hash: c1973ea15bd9ac85e885f12ece25ff6cbda66e125632e817e4fda068309d5cde
+            config-hash: 2fb3fe85a10dd5c417aee37652fe7ea09396fc42db82b90181e5508f447b7d7d
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -3761,7 +3761,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 78308f99e67dfe2320ee3a82e39e9abed4d74a01b6cfe8fc665bec0b8ee197be
+            config-hash: 46bf9a5bfdc70fe9a5827d6b61eac33f424cd81cfd4aad8b5aa7b9976fabecd3
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -3800,7 +3800,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -3926,7 +3926,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 78308f99e67dfe2320ee3a82e39e9abed4d74a01b6cfe8fc665bec0b8ee197be
+            config-hash: 46bf9a5bfdc70fe9a5827d6b61eac33f424cd81cfd4aad8b5aa7b9976fabecd3
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -4073,7 +4073,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 78308f99e67dfe2320ee3a82e39e9abed4d74a01b6cfe8fc665bec0b8ee197be
+            config-hash: 46bf9a5bfdc70fe9a5827d6b61eac33f424cd81cfd4aad8b5aa7b9976fabecd3
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -4896,7 +4896,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 7a2eea711ddd4ae8eafd493aa4115b03bc79d4bca6c7518aa16a273f6c275beb
+            config-hash: 4506f22d42c246f5141dcabf1dbe7f649f1530591048d369f83bdf2985bcde57
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -4935,7 +4935,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -5060,7 +5060,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 7a2eea711ddd4ae8eafd493aa4115b03bc79d4bca6c7518aa16a273f6c275beb
+            config-hash: 4506f22d42c246f5141dcabf1dbe7f649f1530591048d369f83bdf2985bcde57
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -5206,7 +5206,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 7a2eea711ddd4ae8eafd493aa4115b03bc79d4bca6c7518aa16a273f6c275beb
+            config-hash: 4506f22d42c246f5141dcabf1dbe7f649f1530591048d369f83bdf2985bcde57
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -6008,7 +6008,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 3f9bdb64684b872a71f2a2ce30ceeefe1bb70ebfceb11cf7711532c96ac56db9
+            config-hash: 8d1fdef099dabea1b2373b95e756b79de0d3772b3b7792be22f3779949af62ac
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -6047,7 +6047,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -6173,7 +6173,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 3f9bdb64684b872a71f2a2ce30ceeefe1bb70ebfceb11cf7711532c96ac56db9
+            config-hash: 8d1fdef099dabea1b2373b95e756b79de0d3772b3b7792be22f3779949af62ac
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -6320,7 +6320,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 3f9bdb64684b872a71f2a2ce30ceeefe1bb70ebfceb11cf7711532c96ac56db9
+            config-hash: 8d1fdef099dabea1b2373b95e756b79de0d3772b3b7792be22f3779949af62ac
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -9027,7 +9027,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5a986c3ed73e7e9e46ac528ae84cd6853e7ec85233207e9c3983106c0d547de3
+            config-hash: e37e0a15bda891b6a0dbee9f4239fe98f23be41d6a1ae8a94dab5c8182c79939
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -9066,7 +9066,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -9187,7 +9187,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5a986c3ed73e7e9e46ac528ae84cd6853e7ec85233207e9c3983106c0d547de3
+            config-hash: e37e0a15bda891b6a0dbee9f4239fe98f23be41d6a1ae8a94dab5c8182c79939
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -9329,7 +9329,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5a986c3ed73e7e9e46ac528ae84cd6853e7ec85233207e9c3983106c0d547de3
+            config-hash: e37e0a15bda891b6a0dbee9f4239fe98f23be41d6a1ae8a94dab5c8182c79939
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save

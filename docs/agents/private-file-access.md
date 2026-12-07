@@ -39,7 +39,9 @@ service credentials and existing document authorization regardless of customer p
 With compatible SDK and worker images, authorized internal byte reads use the
 existing S3, MinIO/AIStor or S4 client. URL-based model requests use native signed
 GETs for owned public and protected images, so storage serves the image bytes.
-Existing inline/Base64 and Bedrock transports remain unchanged.
+Model image delivery defaults to links. Explicit inline/Base64 settings remain
+available; compatible workers retain mandatory Base64 and Bedrock formats and
+the existing in-memory JPEG fallback for oversized requests.
 
 For inherited extraction storage, `groundx.extract.file.settings` passes
 `fileAccess.signingEndpoint` when FileAccess is enabled, otherwise
