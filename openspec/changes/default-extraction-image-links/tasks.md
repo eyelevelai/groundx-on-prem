@@ -1,5 +1,0 @@
-- [x] Verify current values, helper, generated Python and worker provider-format selection.
-- [x] Add a default-link assertion to the existing extract render case and observe it fail on the old default.
-- [x] Change and mirror the existing default and helper fallback; preserve explicit overrides.
-- [x] Update affected default snapshots only and pass the full Helm gate and strict OpenSpec validation.
-- [ ] Verify a compatible worker and live link delivery before deployment acceptance; keep duplicate-record diagnosis independent.
