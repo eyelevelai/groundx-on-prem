@@ -1,6 +1,6 @@
 # Private file access deployment contract
 
-`fileAccess.enabled` defaults to `false`. Existing storage, worker configuration,
+`fileAccess.enabled` defaults to `false`. Default storage, worker configuration,
 workloads and ingress manifests remain unchanged while it is disabled. A set
 `caSecretName` still delivers its CA bundle, and nonempty `trustedOrigins` configures
 existing storage readers without creating a gateway (see below). Enabling
@@ -33,6 +33,30 @@ as well as generated pages/crops. Do not enable anonymous storage reads or set
 `True` to bypass a failed image check. Verify full public/protected PNG/JPG/PDF
 extraction, not only chart rendering or downloads. Internal file reads must reuse
 service credentials and existing document authorization regardless of customer policy.
+
+## Model image delivery
+
+With compatible SDK and worker images, authorized internal byte reads use the
+existing S3, MinIO/AIStor or S4 client. URL-based model requests use native signed
+GETs for owned public and protected images, so storage serves the image bytes.
+Existing inline/Base64 and Bedrock transports remain unchanged.
+
+For inherited extraction storage, `groundx.extract.file.settings` passes
+`fileAccess.signingEndpoint` when FileAccess is enabled, otherwise
+`file.signingEndpoint`, as SDK `upload.signing_endpoint`. A distinct extraction
+store does not inherit the primary store's signing endpoint. Private storage
+addresses and TLS alone do not enable model links. Without a signing endpoint,
+S3 keeps its AWS route and MinIO/S4 retain their existing fallback.
+
+The document lifetime applies, shortened by existing credential expiry.
+Go and Python reuse URLs through existing main Redis clients; metrics Redis is
+not this cache. Saved file references and storage permissions remain unchanged.
+
+The signing-endpoint field requires a compatible SDK; generated configuration
+rejects an older SDK before storage initialization. Publish the SDK and build
+compatible images before adopting the field. Verify native downloads, repeated
+URLs, unchanged dev extraction/RAG and Redis memory/connections before rollout.
+Qualify the selected storage backend independently; a render is not acceptance.
 
 ## Endpoints and secrets
 
