@@ -67,38 +67,8 @@ If a `<cluster>-pxc` Secret exists, the operator uses it instead of the cluster 
 
 ### D4. Where the gate check lives
 
-- **Content check.** A new `.build/bin/verify-percona-seed-values.py`, with unit tests in a new `.build/tests/test_verify_percona_seed_values.py`. Both are wired into `.build/bin/validate-helm.sh`: the tests in the "guard-script unit tests" block (which the gate's orphaned-test check requires), and the check as a step next to the OpenSearch seed check. This follows the repo's convention for a chart-level check (`openspec/config.yaml` context, GX-22 conventions).
-- **Byte check.** `values/percona/values.cluster.yaml` is added to `MIRRORED_FILES` in `.build/bin/verify-storage-contract.py`. `verify_mirrors()` already byte-compares that list and fails on drift. A new test in the existing `.build/tests/test_verify_storage_contract.py` proves the new entry rejects a drifted copy.
-
-How the check parses:
-- **Reading YAML.** Python's standard library has no YAML parser, PyYAML is not installed locally, and the gate's guard scripts are standard-library only. The check therefore runs `yq -o=json` on each file. CI pins yq v4.53.2 in `.github/workflows/helm-tests.yml:58-65`. It reads the JSON with a duplicate-key hook, because yq passes a repeated mapping key through to its JSON output instead of failing (observed locally with yq v4.53.2 on 2026-12-03).
-- **Reading the option text.** The check parses `pxc.configuration` with `configparser`. MySQL's option-file syntax (https://dev.mysql.com/doc/refman/8.4/en/option-files.html, "Option File Syntax") allows `#` and `;` comment lines, `[group]` lines, and `opt_name` or `opt_name=value` lines. `configparser` is set up to match:
-  - `=` as the only delimiter.
-  - Full-line `#` and `;` comments.
-  - Options without a value allowed.
-  - No interpolation.
-  - `strict=True`, so a repeated section or option fails.
-  - Option names lower-cased with `-` mapped to `_`, and a leading `loose_` removed, so `pxc-strict-mode`, `PXC_STRICT_MODE` and `loose-pxc-strict-mode` count as the same option and a second copy fails. This is a gate rule. Folding case and `-` can only turn a pass into a failure. Removing `loose_` also lets a lone `loose-pxc-strict-mode=MASTER` pass, which matches mysqld: it applies a `loose-` option it recognizes as that option.
-- **Where the two readers differ, the check fails rather than passing.** These are the differences the check handles:
-  - mysqld treats an option written with the `loose-` prefix as the same option when it recognizes the name ([option modifiers](https://dev.mysql.com/doc/refman/8.4/en/option-modifiers.html)), so `loose-pxc-strict-mode=ENFORCING` after `pxc_strict_mode=MASTER` sets the mode to `ENFORCING`. `configparser` alone would store it as a separate option. The name rule above removes the prefix, so the second setting fails as a repeat.
-  - mysqld strips leading spaces from option names, so it reads an indented line as an option. `configparser` reads it as part of the previous value. The check rejects any line that starts with whitespace.
-  - mysqld accepts a `#` comment in the middle of a line and a quoted value. `configparser` keeps both in the value, so `MASTER # note` or `"MASTER"` fails the exact-value rule.
-  - mysqld follows `!include` and `!includedir` lines into other files, which the check cannot read. The check rejects any line that starts with `!`.
-  - mysqld group names are not case-sensitive, and mysqld also reads other groups such as `[server]`. The "exactly once in the whole text" rule below catches a second setting under any group name.
-- **The rule.** `pxc_strict_mode` appears exactly once in the text, in `[mysqld]`, with the value `MASTER` exactly. The seed is ours, so requiring the exact value costs nothing.
-- **Failing closed.** A missing `yq`, a missing or unreadable file, invalid YAML, a YAML document that is not a mapping, or a missing, non-string or empty `pxc.configuration` all exit 1 with the file and the reason. With no arguments, the check verifies both seed copies.
-
-The guard rules are met:
-- (a) Every failure path exits non-zero.
-- (b) It parses with yq and `configparser`, never with a regex over the file.
-- (c) The committed tests carry the must-reject and must-not-block cases from the spec.
-- (d) The byte check reuses `verify_mirrors()`.
-- (e) The check is Python, so the shell-version rule does not apply.
-
-Alternatives considered:
-- **Extend `src/groundx/tests/files/verify-opensearch-tls-values.sh`.** Rejected. It is specific to OpenSearch, it is shell, and it sits in the chart source tree.
-- **Put the check inline in `validate-helm.sh`.** Rejected. The repo convention keeps check logic in a testable script.
-- **A second byte comparison inside the new script.** Rejected. `verify_mirrors()` already does that.
+- **Content check.** One `yq -e` line in `.build/bin/validate-helm.sh`, next to the OpenSearch seed check. It fails the gate unless `pxc.configuration` in `src/groundx/values/percona/values.cluster.yaml` has a line `pxc_strict_mode=MASTER`. The seed file is ours and holds one three-line setting, so a full option-file parser is not worth its cost. CI pins yq v4.53.2 in `.github/workflows/helm-tests.yml:58-65`, and the script already uses yq.
+- **Byte check.** `values/percona/values.cluster.yaml` is added to `MIRRORED_FILES` in `.build/bin/verify-storage-contract.py`. `verify_mirrors()` already byte-compares that list and fails on drift, so the `helm/` copy needs no content check of its own. A new test in the existing `.build/tests/test_verify_storage_contract.py` proves the new entry rejects a drifted copy.
 
 ### D5. Documentation
 
@@ -118,11 +88,9 @@ The decisions are local to this change, reversible with the same procedure, and 
 
 ## Existing mechanisms
 
-- **`.build/bin/verify-percona-seed-values.py` (new check).**
+- **Percona seed content check (new gate step).**
   - Closest existing: `src/groundx/tests/files/verify-opensearch-tls-values.sh`, a seed-values content check, and `verify_mirrors()` in `.build/bin/verify-storage-contract.py:217-244`, a byte check.
-  - Extending the OpenSearch script would mix two products' rules in one shell script without unit tests.
-  - Decision: reuse `verify_mirrors()` for the byte check by adding one `MIRRORED_FILES` entry. Add a new standard-library Python check for the content, following `.build/bin/verify-helm-snapshots.py` and `.build/tests/test_verify_helm_snapshots.py`.
-  - Both remain. The OpenSearch script owns OpenSearch seed rules, and the new script owns the Percona strict-mode rule. Neither duplicates the other.
+  - Decision: reuse `verify_mirrors()` for the byte check by adding one `MIRRORED_FILES` entry, and add one `yq` line in `validate-helm.sh` for the content. The OpenSearch script stays OpenSearch-only.
 - **`pxc.configuration` (new value in our seed files).** It is an existing pxc-db chart key (D2), not a new config key. No other mechanism in this repo sets Percona server options. Searched `git grep -n -i -E 'percona|pxc|strict.mode'`.
 - **Existing-install procedure (new doc section).** The closest is the existing-install procedure pattern in `docs/upgrades.md` (`#upgrading-existing-opensearch`). The new section follows that shape in the guide the README already links for database upgrades. Nothing else in the repo tells operators how to change a Percona setting.
 - No new class, table, CI workflow or delivery path.

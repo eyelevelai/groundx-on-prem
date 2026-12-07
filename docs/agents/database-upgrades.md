@@ -55,6 +55,12 @@ tables are `nlp_model_training`, `nlp_model_training_files`,
 `file_access_source_bindings` and `file_access_source_history`. GroundX 0.2.8
 and 0.2.9 images stop on Percona with `Error 1845`.
 
+On Percona, plan the upgrade in a maintenance window. The pause grows with
+table size, mostly `nlp_model_training_files`, and the migration Job runs
+before the new pods start, while the previous pods still serve and write to
+these tables. Size the window from the measured `-migrate-only` time described
+below.
+
 Building the index consumes database I/O and storage, and process writes maintain
 it afterward. Validate construction time, query-plan selection and status-list
 latency on the actual target engine. Keep the index when rolling application
