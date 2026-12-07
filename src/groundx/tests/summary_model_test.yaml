@@ -49,7 +49,7 @@ tests:
     asserts:
       - notFailedTemplate: {}
 
-  - it: "downloads the Gemma 4 archive into a 40Gi summary-model-g4e4b claim"
+  - it: "downloads the Gemma 4 archive into a 40Gi summary-model-40gi claim"
     templates:
       - ../templates/app/inference.yaml
     values:
@@ -59,13 +59,13 @@ tests:
           of: PersistentVolumeClaim
         documentSelector:
           path: metadata.name
-          value: summary-model-g4e4b
+          value: summary-model-40gi
       - matchRegex:
           path: spec.resources.requests.storage
           pattern: '^40Gi$'
         documentSelector:
           path: metadata.name
-          value: summary-model-g4e4b
+          value: summary-model-40gi
       - matchRegex:
           path: spec.template.spec.initContainers[?(@.name == "download-model")].command[2]
           pattern: 'summary/model/current/g4e4b-120126\.tar\.gz\.part'

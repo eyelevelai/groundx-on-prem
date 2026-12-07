@@ -904,14 +904,14 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
@@ -1823,14 +1823,14 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
@@ -2742,14 +2742,14 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
@@ -3662,14 +3662,14 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
@@ -4932,14 +4932,14 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   4: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
@@ -5561,14 +5561,14 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   4: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
@@ -7537,14 +7537,14 @@
               name: supervisord-volume
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
@@ -8286,14 +8286,14 @@
               name: supervisord-volume
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
@@ -9044,14 +9044,14 @@
               name: supervisord-volume
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model-g4e4b
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model-g4e4b
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:

@@ -17,7 +17,7 @@ The summary `download-model` init container SHALL download the Gemma 4 E4B archi
 operator's summary chart SHALL download the same archive. The archive SHALL hold the
 Hugging Face cache of `google/gemma-4-E4B-it`, because summary-inference runs with
 `HF_HUB_OFFLINE=1` and can only load a model that is already in its cache. The default summary
-model claim SHALL be `summary-model-g4e4b` with `40Gi`, because the download needs about 29 GB while
+model claim SHALL be `summary-model-40gi` with `40Gi`, because the download needs about 29 GB while
 it unpacks. A claim name the user sets SHALL keep the `20Gi` default unless they also set a
 capacity.
 
@@ -26,7 +26,7 @@ completion marker, finds Gemma 4 E4B in the cache and loads it without network a
 
 #### Scenario: Default claim holds the download
 - **WHEN** the chart is rendered with the default values
-- **THEN** the summary model claim is `summary-model-g4e4b` with `40Gi`, and the summary pods mount it
+- **THEN** the summary model claim is `summary-model-40gi` with `40Gi`, and the summary pods mount it
 
 #### Scenario: A claim name the user set keeps its size
 - **WHEN** the chart is rendered with `summary.inference.pvc.name` set and `summary.inference.pvc.capacity` unset

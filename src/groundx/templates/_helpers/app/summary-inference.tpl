@@ -175,12 +175,13 @@ true
 {{- $b := .Values.summary | default dict -}}
 {{- $in := dig "inference" dict $b -}}
 {{- $pvc := dig "pvc" dict $in -}}
+{{- $defaultCapacity := "40Gi" -}}
 
 {{- $defaults := dict
   "access"   (include "groundx.pvAccessMode" .)
-  "capacity" (ternary "20Gi" "40Gi" (hasKey $pvc "name"))
+  "capacity" (ternary "20Gi" $defaultCapacity (hasKey $pvc "name"))
   "class"    (include "groundx.pvClass" .)
-  "name"     (printf "%s-model-g4e4b" (include "groundx.summary.serviceName" .))
+  "name"     (printf "%s-model-%s" (include "groundx.summary.serviceName" .) (lower $defaultCapacity))
 -}}
 
 {{ mergeOverwrite $defaults $pvc | toYaml }}

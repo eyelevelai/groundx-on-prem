@@ -12,7 +12,7 @@ In a GPU spike (engineering-context#248, `evidence/spike-gemma4/`), two Gemma 4 
 - Extraction's local engine follows, since it reads the same value.
 - When the self-hosted summary inference is deployed and `summary.inference.model.name` names a Gemma 3 model, rendering fails with a message that says what to set instead. Without the guard, the upgrade would deploy and summary-inference would crash-loop.
 - The summary `download-model` init container, and the operator's summary chart, download a new Gemma 4 E4B archive, `g4e4b-120126` (parts `00` to `02`), instead of the Gemma 3 archive. summary-inference runs offline (`HF_HUB_OFFLINE=1`), so without it the pod cannot load the new default. The archive is built in the same layout as the Gemma 3 one: one `.tar.gz` per large Hugging Face cache file, then the rest.
-- The default summary model claim becomes `summary-model-g4e4b` at `40Gi` (operator too). The download needs about 29 GB while it unpacks, more than the old 20Gi claim. A new name avoids resizing an existing claim, which many storage classes refuse; Helm removes the old claim and its Gemma 3 files. A claim name the user set keeps `20Gi`.
+- The default summary model claim becomes `summary-model-40gi` at `40Gi` (operator too). The download needs about 29 GB while it unpacks, more than the old 20Gi claim. A new name avoids resizing an existing claim, which many storage classes refuse; Helm removes the old claim and its Gemma 3 files. A claim name the user set keeps `20Gi`.
 - `docs/upgrades.md` adds an upgrade note for existing values that set Gemma 3, and the GPU memory difference. The air-gapped seeding steps name the new archive.
 - The 24 GB section is re-checked on an A10G (`g5.2xlarge`) with Gemma 4 E4B before it changes.
 
