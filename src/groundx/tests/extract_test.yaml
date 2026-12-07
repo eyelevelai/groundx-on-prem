@@ -9,6 +9,19 @@ set:
     privilegedPassword: fixture-admin-credential
 
 tests:
+  - it: inherits native signing without enabling file access
+    templates:
+      - ../templates/resources/extract-config-py.yaml
+    set:
+      extract.enabled: true
+      file.signingEndpoint: https://native.example.com
+    asserts:
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'signing_endpoint="https://native.example.com"'
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: '"signing_endpoint".*issubset\(ContainerUploadSettings.model_fields\)'
   - it: "extract-agent defaults fit one worker on a two-vCPU node"
     templates:
       - ../templates/app/celery.yaml
@@ -63,6 +76,9 @@ tests:
       - ./files/values.extract.ingest.yaml
     asserts:
       - matchSnapshot: {}
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'image_transport="remote_url"'
   - it: "default: phoenix"
     templates:
       - ../templates/resources/extract-config-py.yaml
@@ -351,7 +367,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: EXTRACT_AGENT_IMAGE_TRANSPORT
-            value: "data_url"
+            value: "remote_url"
       - contains:
           path: spec.template.spec.containers[0].env
           content:
@@ -529,7 +545,7 @@ tests:
     asserts:
       - matchRegex:
           path: stringData["config.py"]
-          pattern: "image_transport=\"data_url\""
+          pattern: "image_transport=\"remote_url\""
   - it: "bedrock extract config renders service and preserves configured transport"
     templates:
       - ../templates/resources/extract-config-py.yaml

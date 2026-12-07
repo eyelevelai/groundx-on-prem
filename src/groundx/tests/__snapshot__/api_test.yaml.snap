@@ -448,7 +448,7 @@
       template:
         metadata:
           annotations:
-            config-hash: c1973ea15bd9ac85e885f12ece25ff6cbda66e125632e817e4fda068309d5cde
+            config-hash: 2fb3fe85a10dd5c417aee37652fe7ea09396fc42db82b90181e5508f447b7d7d
             gunicorn-conf-hash: 47b7c6d9656ddc62e2dbb077069754a96311369f49e316a80c1eda8d720d2580
           labels:
             app: extract-api
@@ -2170,7 +2170,7 @@
       template:
         metadata:
           annotations:
-            config-hash: a2f50fa449916ff9a05fdf89e527b292ba12d756bccbcfe783d957169eeb5faf
+            config-hash: cd02bedc8636d8443804fcf2e99fc991fce6206cf882169c7ca1868f0353fc27
             gunicorn-conf-hash: 47b7c6d9656ddc62e2dbb077069754a96311369f49e316a80c1eda8d720d2580
           labels:
             app: extract-api
@@ -2620,7 +2620,7 @@
       template:
         metadata:
           annotations:
-            config-hash: c07af0449449258d8699531c7509bde9c57839a03a528c1e7f712b6ca1494d09
+            config-hash: 992e93958cf46b7ad1e93aa739052480b5e5c2baa0d72b86918eeb9d9e7bfe20
             gunicorn-conf-hash: 47b7c6d9656ddc62e2dbb077069754a96311369f49e316a80c1eda8d720d2580
           labels:
             app: extract-api
@@ -3061,7 +3061,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 3f9bdb64684b872a71f2a2ce30ceeefe1bb70ebfceb11cf7711532c96ac56db9
+            config-hash: 8d1fdef099dabea1b2373b95e756b79de0d3772b3b7792be22f3779949af62ac
             gunicorn-conf-hash: 47b7c6d9656ddc62e2dbb077069754a96311369f49e316a80c1eda8d720d2580
           labels:
             app: extract-api
@@ -4588,7 +4588,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5a986c3ed73e7e9e46ac528ae84cd6853e7ec85233207e9c3983106c0d547de3
+            config-hash: e37e0a15bda891b6a0dbee9f4239fe98f23be41d6a1ae8a94dab5c8182c79939
             gunicorn-conf-hash: 47b7c6d9656ddc62e2dbb077069754a96311369f49e316a80c1eda8d720d2580
           labels:
             app: extract-api

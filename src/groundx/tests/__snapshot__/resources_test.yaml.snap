@@ -1429,7 +1429,7 @@
         save_queue = "save_agents_queue"
 
         agent_settings = AgentSettings(
-            image_transport="data_url",
+            image_transport="remote_url",
             service="openai",
         )
 
@@ -6060,7 +6060,7 @@
         agent_settings = AgentSettings(
             api_base="http://summary-api.eyelevel.svc.cluster.local",
             model_id="google/gemma-4-E4B-it",
-            image_transport="data_url",
+            image_transport="remote_url",
             service="eyelevel",
         )
 
@@ -7056,7 +7056,7 @@
         agent_settings = AgentSettings(
             api_base="http://summary-api.eyelevel.svc.cluster.local",
             model_id="google/gemma-4-E4B-it",
-            image_transport="data_url",
+            image_transport="remote_url",
             service="eyelevel",
             reasoning_effort=None,
             model_kwargs={
@@ -7997,7 +7997,7 @@
 
         agent_settings = AgentSettings(
             model_id="gpt-6.2-sol",
-            image_transport="data_url",
+            image_transport="remote_url",
             service="openai",
         )
 
@@ -12595,7 +12595,7 @@
         save_queue = "save_agents_queue"
 
         agent_settings = AgentSettings(
-            image_transport="data_url",
+            image_transport="remote_url",
             service="openai",
         )
 
