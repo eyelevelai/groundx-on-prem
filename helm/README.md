@@ -50,4 +50,4 @@ without an explicit extraction service, extraction inherits the default summary
 engine. Check runtime-image compatibility and retain rollback settings for that
 deployment.
 
-For the 0.3.0 self-hosted summary engine, check the [Gemma 4 upgrade notes](/docs/upgrades.md#summary-model) before reusing model, image, or storage overrides. They cover the 40Gi model volume and GPU memory headroom.
+As of GroundX 0.3.0, Gemma 4 E4B is the default model for self-hosted summaries. If you’re upgrading from Gemma 3, see the [summary model upgrade notes](/docs/upgrades.md#summary-model).

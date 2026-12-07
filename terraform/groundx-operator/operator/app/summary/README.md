@@ -44,9 +44,7 @@ This file defines the Helm release for the Summary Inference service. It include
 
 ## Gemma 4 upgrade
 
-With GroundX 0.3.0, the operator's default local engine is `google/gemma-4-E4B-it`. Update a Gemma 3 `engineID` in your `engines` override and use a summary-inference image that supports Gemma 4 E4B. The operator creates a 40Gi model claim called `summary-model-40gi` when the service uses its default name. If you override `summary_internal.inference.pv.capacity`, request at least 40Gi so the archive has room to unpack.
-
-Gemma 4 leaves less GPU memory for request cache. See the [GPU measurements](../../../../../docs/upgrades.md#summary-model) and check GPU headroom for your replica and worker counts.
+As of GroundX 0.3.0, Gemma 4 E4B is the default model for self-hosted summaries. If you set a Gemma 3 `engineID` in `engines`, change it to `google/gemma-4-E4B-it` and use a compatible summary-inference image. If you set `summary_internal.inference.pv.capacity`, allow at least 40Gi for the model.
 
 ## Customization
 
