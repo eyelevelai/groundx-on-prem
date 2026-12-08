@@ -368,7 +368,7 @@ tests:
           content:
             secretRef:
               name: file-store-credentials
-  - it: "summary inference main container trusts the operator CA through both SSL_CERT_FILE and REQUESTS_CA_BUNDLE (polarity: accept and enqueue; catches)"
+  - it: "summary inference main container trusts the operator CA through both SSL_CERT_FILE and REQUESTS_CA_BUNDLE"
     templates:
       - ../templates/app/inference.yaml
     values:
