@@ -441,10 +441,11 @@ false
 {{- end -}}
 {{- end }}
 
-{{- define "groundx.imageLinkCache" -}}
+{{- define "groundx.imageLinks.cache.settings" -}}
 {{- $service := get .root.Values .service | default dict -}}
 {{- $shared := dig "imageLinks" dict (.root.Values.cache | default dict) -}}
-{{- with (include "groundx.cache.external" (list $service.imageLinkCache $shared) | fromYaml) -}}
+{{- $endpoint := merge (dict "username" ($shared.username | default "") "password" ($shared.password | default "")) ($shared.existing | default dict) -}}
+{{- with (include "groundx.cache.external" (list $service.cache $endpoint) | fromYaml) -}}
 {{- dict "addr" (printf "%s:%v" .addr .port) "notCluster" (not .isCluster)
          "ssl" .ssl "username" .username "password" .password | toYaml -}}
 {{- end -}}

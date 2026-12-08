@@ -23,7 +23,7 @@ The chart SHALL configure `remote_url` when no extraction image transport is sup
 
 ### Requirement: Image cache connection selection
 
-Helm SHALL select the first endpoint with an address from the service image cache and cache.imageLinks, including that endpoint’s topology, TLS and credentials. Without an override, services SHALL use the main cache. Render the selected connection into the Go and Python configurations.
+Helm SHALL select the first endpoint with an address from the service’s `cache` block and `cache.imageLinks.existing`, with the topology, TLS and credentials of the selected cache. Without an override, services SHALL use the main cache. Render the selected connection into the Go and Python configurations.
 
 #### Scenario: Shared image cache
 

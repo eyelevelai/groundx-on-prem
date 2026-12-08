@@ -655,11 +655,13 @@ stringData:
         {{- include "groundx.stream.topic.largeFile" . | nindent 8 }}
       {{- end }}
 
-    rec:
-      {{- with (include "groundx.imageLinkCache" (dict "root" . "service" "summaryClient") | fromYaml) }}
-      imageLinkCache:
+    {{- with (include "groundx.imageLinks.cache.settings" (dict "root" . "service" "summaryClient") | fromYaml) }}
+    imageLinks:
+      session:
         {{- toYaml . | nindent 8 }}
-      {{- end }}
+    {{- end }}
+
+    rec:
       mysql: *mysql
       session:
         addr: {{ printf "%s:%v" (include "groundx.cache.addr" .) (include "groundx.cache.port" .) }}

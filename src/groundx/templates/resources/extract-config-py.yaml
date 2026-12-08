@@ -95,11 +95,11 @@ stringData:
         {{- end }}
     )
 
-    {{- with (include "groundx.imageLinkCache" (dict "root" . "service" "extract") | fromYaml) }}
-    image_link_cache = {{ include "groundx.python.literal" . }}
+    {{- with (include "groundx.imageLinks.cache.settings" (dict "root" . "service" "extract") | fromYaml) }}
+    image_link_broker = {{ include "groundx.python.literal" . }}
     {{- end }}
     {{- if eq (include "groundx.cache.isCluster" . | trim | lower) "true" }}
-    main_cache_is_cluster = True
+    broker_is_cluster = True
     {{- end }}
 
     container_settings = ContainerSettings(

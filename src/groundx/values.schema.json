@@ -174,7 +174,15 @@
     "cache": {
       "type": "object",
       "properties": {
-        "imageLinks": { "$ref": "#/properties/ranker/properties/cache" },
+        "imageLinks": {
+          "type": "object",
+          "properties": {
+            "existing": { "$ref": "#/properties/cache/properties/existing" },
+            "username": { "$ref": "#/properties/cache/properties/username" },
+            "password": { "$ref": "#/properties/cache/properties/password" }
+          },
+          "additionalProperties": false
+        },
         "affinity": { "type": "object" },
         "annotations": { "type": "object" },
         "containerPort": { "type": "integer" },
@@ -2329,7 +2337,7 @@
     "summaryClient": {
       "type": "object",
       "properties": {
-        "imageLinkCache": { "$ref": "#/properties/ranker/properties/cache" },
+        "cache": { "$ref": "#/properties/ranker/properties/cache" },
         "affinity": { "type": "object" },
         "annotations": { "type": "object" },
         "containerPort": { "type": "integer" },
@@ -2691,7 +2699,7 @@
     "extract": {
       "type": "object",
       "properties": {
-        "imageLinkCache": { "$ref": "#/properties/ranker/properties/cache" },
+        "cache": { "$ref": "#/properties/ranker/properties/cache" },
         "agent": {
           "type": "object",
           "properties": {
