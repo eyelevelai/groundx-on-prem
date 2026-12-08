@@ -20,3 +20,12 @@ The chart SHALL configure `remote_url` when no extraction image transport is sup
 - **WHEN** an operator supplies a supported image transport
 - **THEN** the generated setting retains that value
 - **AND** Bedrock and Base64-only provider requirements remain the worker's responsibility
+
+### Requirement: Image cache connection selection
+
+Helm SHALL select the first endpoint with an address from the service image cache and cache.imageLinks, including that endpoint’s topology, TLS and credentials. Without an override, services SHALL use the main cache. Render the selected connection into the Go and Python configurations.
+
+#### Scenario: Shared image cache
+
+- **WHEN** extract overrides a shared image cache and summary has no override
+- **THEN** extract uses its own complete connection and summary uses the shared connection

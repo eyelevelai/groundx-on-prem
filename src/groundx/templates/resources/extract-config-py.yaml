@@ -95,6 +95,13 @@ stringData:
         {{- end }}
     )
 
+    {{- with (include "groundx.imageLinkCache" (dict "root" . "service" "extract") | fromYaml) }}
+    image_link_cache = {{ include "groundx.python.literal" . }}
+    {{- end }}
+    {{- if eq (include "groundx.cache.isCluster" . | trim | lower) "true" }}
+    main_cache_is_cluster = True
+    {{- end }}
+
     container_settings = ContainerSettings(
         broker={{ printf "%s://%s%s:%v/0" (include "groundx.cache.scheme" .) (include "groundx.cache.userinfo" .) (include "groundx.cache.addr" .) (include "groundx.cache.port" .) | quote }},
         broker_type={{ include "groundx.cache.type" . | quote }},

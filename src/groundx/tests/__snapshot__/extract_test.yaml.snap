@@ -94,6 +94,7 @@
               "max_tokens": 2000,
             },
         )
+        main_cache_is_cluster = True
 
         container_settings = ContainerSettings(
             broker="rediss://X.X.X.use2.cache.amazonaws.com:6379/0",

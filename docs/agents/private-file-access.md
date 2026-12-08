@@ -51,8 +51,28 @@ addresses and TLS alone do not enable model links. Without a signing endpoint,
 S3 keeps its AWS route and MinIO/S4 retain their existing fallback.
 
 The document lifetime applies, shortened by existing credential expiry.
-Go and Python reuse URLs through existing main Redis clients; metrics Redis is
-not this cache. Saved file references and storage permissions remain unchanged.
+Go and Python reuse a signed URL when both read the same Redis database.
+Set `cache.imageLinks` once for both workers. Set `summaryClient.imageLinkCache`
+or `extract.imageLinkCache` to override it for one service. Each block has the
+same fields as `ranker.cache`. A block with an `addr` selects that entire
+connection, including its own credentials. Without either block, the service
+uses its main cache. Celery and metrics keep their configured endpoints.
+
+```yaml
+cache:
+  imageLinks:
+    addr: sessions.example.internal
+    port: 6379
+    isCluster: true
+    ssl: true
+```
+
+Helm writes the selected connection to Cashbot's `rec.imageLinkCache` and
+Extraction Agents' `config.py` variable `image_link_cache`. For a worker
+outside Helm, use the same fields in its config or set `GROUNDX_IMAGE_LINK_CACHE`
+to a JSON object, for example `{"addr":"sessions.example.internal:6379","ssl":true,"notCluster":false}`.
+An explicit file setting wins over the environment, which wins over the main cache.
+Native summary workers load their own Cashbot config.
 
 The signing-endpoint field requires a compatible SDK; generated configuration
 rejects an older SDK before storage initialization. Publish the SDK and build

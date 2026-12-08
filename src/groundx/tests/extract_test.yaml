@@ -9,6 +9,25 @@ set:
     privilegedPassword: fixture-admin-credential
 
 tests:
+  - it: "extract overrides the shared image cache and summary inherits it"
+    templates:
+      - ../templates/resources/config-yaml.yaml
+      - ../templates/resources/extract-config-py.yaml
+    set:
+      extract.enabled: true
+      cache.imageLinks.addr: shared.test
+      cache.imageLinks.password: shared-only
+      extract.imageLinkCache.addr: extract.test
+      extract.imageLinkCache.isCluster: false
+    asserts:
+      - matchRegex:
+          path: stringData["config.yaml"]
+          pattern: '(?s)imageLinkCache:\n\s+addr: shared.test:6379\n\s+notCluster: false\n\s+password: shared-only'
+        template: ../templates/resources/config-yaml.yaml
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'image_link_cache = .*"addr": "extract.test:6379".*"notCluster": True.*"password": ""'
+        template: ../templates/resources/extract-config-py.yaml
   - it: inherits native signing without enabling file access
     templates:
       - ../templates/resources/extract-config-py.yaml

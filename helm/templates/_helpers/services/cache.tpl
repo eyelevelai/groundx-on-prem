@@ -430,3 +430,22 @@ false
     "type"       "ClusterIP"
   | toYaml -}}
 {{- end }}
+
+{{/* Use the first configured endpoint as a whole, including its own credentials. */}}
+{{- define "groundx.cache.external" -}}
+{{- range . -}}
+  {{- if and . .addr -}}
+    {{- mergeOverwrite (dict "port" 6379 "isCluster" true "ssl" false "username" "" "password" "" "type" "redis") . | toYaml -}}
+    {{- break -}}
+  {{- end -}}
+{{- end -}}
+{{- end }}
+
+{{- define "groundx.imageLinkCache" -}}
+{{- $service := get .root.Values .service | default dict -}}
+{{- $shared := dig "imageLinks" dict (.root.Values.cache | default dict) -}}
+{{- with (include "groundx.cache.external" (list $service.imageLinkCache $shared) | fromYaml) -}}
+{{- dict "addr" (printf "%s:%v" .addr .port) "notCluster" (not .isCluster)
+         "ssl" .ssl "username" .username "password" .password | toYaml -}}
+{{- end -}}
+{{- end }}

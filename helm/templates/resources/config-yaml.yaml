@@ -656,6 +656,10 @@ stringData:
       {{- end }}
 
     rec:
+      {{- with (include "groundx.imageLinkCache" (dict "root" . "service" "summaryClient") | fromYaml) }}
+      imageLinkCache:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       mysql: *mysql
       session:
         addr: {{ printf "%s:%v" (include "groundx.cache.addr" .) (include "groundx.cache.port" .) }}
