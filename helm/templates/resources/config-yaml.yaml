@@ -390,6 +390,7 @@ stringData:
             (dict "service" "layout" "workers" (list (list "correct" $lcc) (list "map" $lmc) (list "ocr" $loc) (list "process" $lpc) (list "save" $lsc)))
             (dict "service" "workspace" "workers" (list (list "cleanup" $wrcuc) (list "command" $wrcc) (list "provision" $wrpc) (list "publish" $wrpubc) (list "workspace" $wrwc))) }}
         {{- $service := get $.Values $group.service | default dict }}
+        {{- $redisBroker := include "groundx.celery.redisBroker" $service }}
         {{- range $worker := $group.workers }}
         {{- $threshold := last $worker }}
         {{- if ne $threshold "0" }}
@@ -397,11 +398,11 @@ stringData:
         - name: {{ include (printf "%s.%s" $helper (ternary "metricName" "serviceName" (eq $group.service "workspace"))) $ }}
           target: {{ include (printf "%s.queue" $helper) $ }}
           threshold: {{ $threshold }}
-          {{- with (include "groundx.celery.redisBroker" $service) }}
+          {{- with $redisBroker }}
           celeryBrokerUrl: {{ . | quote }}
-          {{- if eq $group.service "workspace" }}
-          celeryGlobalKeyprefix: {{ include "groundx.workspace.celeryGlobalKeyprefix" $ | quote }}
           {{- end }}
+          {{- if and (eq $group.service "workspace") (or $redisBroker (not $service.celeryBrokerUrl)) }}
+          celeryGlobalKeyprefix: {{ include "groundx.workspace.celeryGlobalKeyprefix" $ | quote }}
           {{- end }}
         {{- end }}
         {{- end }}
