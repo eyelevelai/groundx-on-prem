@@ -25,9 +25,9 @@ stringData:
         PERFORMANCE={{ $perf | quote }},
         {{- end }}
         rankerBatchSize={{ include "groundx.ranker.api.batchSize" . }},
-        searchBroker={{ printf "%s://%s%s:%v/0" (include "groundx.ranker.cache.scheme" .) (include "groundx.ranker.cache.userinfo" .) (include "groundx.ranker.cache.addr" .) (include "groundx.ranker.cache.port" .) | quote }},
+        searchBroker={{ include "groundx.celery.url" (dict "root" . "service" "ranker" "field" "celeryBrokerUrl") | quote }},
         searchLog={{ include "groundx.ranker.serviceName" . | quote }},
-        searchResultBroker={{ printf "%s://%s%s:%v/0" (include "groundx.ranker.cache.scheme" .) (include "groundx.ranker.cache.userinfo" .) (include "groundx.ranker.cache.addr" .) (include "groundx.ranker.cache.port" .) | quote }},
+        searchResultBroker={{ include "groundx.celery.url" (dict "root" . "service" "ranker" "field" "celeryResultBackend") | quote }},
         service={{ include "groundx.ranker.serviceName" . | quote }},
         validAPIKeys=[
         {{- $apiKey := include "groundx.admin.apiKey" . -}}

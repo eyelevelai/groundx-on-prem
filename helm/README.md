@@ -23,6 +23,12 @@ The following table lists the configurable parameters of the GroundX chart and t
 [`docs/on-prem-identity.md`](/docs/on-prem-identity.md)); it requires a cashbot-go image that
 supports it.
 
+## Celery queues and results
+
+`layout`, `summary`, `ranker`, `extract` and `workspace` accept `celeryBrokerUrl` for jobs and `celeryResultBackend` for results. Each new override accepts a single standalone Redis URL (`redis://` or `rediss://`). Workspace retains its existing URL formats. Set either or both. An omitted URL uses the main cache, or Ranker's existing `ranker.cache` when configured. The image-link cache and metrics store keep their own settings.
+
+For example, `extract.celeryBrokerUrl: redis://jobs:6379/2` sends extraction jobs to database 2. The extraction API and workers use the same URL. Install compatible Extraction Agents and Metrics images before enabling overrides. Let pending jobs finish and collect their results before switching an existing endpoint.
+
 ## Extract model request overrides
 
 Use the existing extraction-agent model kwargs for provider request-body options:
