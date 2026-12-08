@@ -807,6 +807,8 @@
     "summary": {
       "type": "object",
       "properties": {
+        "celeryBrokerUrl": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "celeryResultBackend": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
         "api": {
           "type": "object",
           "properties": {
@@ -1065,6 +1067,8 @@
     "layout": {
       "type": "object",
       "properties": {
+        "celeryBrokerUrl": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "celeryResultBackend": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
         "api": {
           "type": "object",
           "properties": {
@@ -2157,6 +2161,8 @@
     "ranker": {
       "type": "object",
       "properties": {
+        "celeryBrokerUrl": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "celeryResultBackend": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
         "cache": {
           "type": "object",
           "properties": {
@@ -2699,6 +2705,8 @@
     "extract": {
       "type": "object",
       "properties": {
+        "celeryBrokerUrl": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "celeryResultBackend": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
         "cache": { "$ref": "#/properties/ranker/properties/cache" },
         "agent": {
           "type": "object",

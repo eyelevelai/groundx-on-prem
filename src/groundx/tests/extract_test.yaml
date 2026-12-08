@@ -18,6 +18,8 @@ tests:
       cache.imageLinks.existing.addr: shared.test
       cache.imageLinks.password: shared-only
       extract.cache.addr: extract.test
+      extract.celeryBrokerUrl: redis://queue.test:6380/2
+      extract.celeryResultBackend: redis://results.test:6381/3
       extract.cache.isCluster: false
       extract.cache.ssl: true
     asserts:
@@ -28,6 +30,10 @@ tests:
       - matchRegex:
           path: stringData["config.py"]
           pattern: '(?s)imageLinkBroker="rediss://extract\.test:6379/0",\s+imageLinkBrokerIsCluster=False'
+        template: ../templates/resources/extract-config-py.yaml
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'celeryBrokerUrl="redis://queue\.test:6380/2",\s+celeryResultBackend="redis://results\.test:6381/3"'
         template: ../templates/resources/extract-config-py.yaml
   - it: inherits native signing without enabling file access
     templates:

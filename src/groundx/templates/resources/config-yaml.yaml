@@ -385,70 +385,26 @@ stringData:
         tokensPerMinute: {{ include "groundx.throughput.tpm.summaryRequest" . }}
       {{- if or (ne $eac "0") (ne $edc "0") (ne $esc "0") (ne $lcc "0") (ne $lmc "0") (ne $loc "0") (ne $lpc "0") (ne $lsc "0") (ne $wrcuc "0") (ne $wrcc "0") (ne $wrpc "0") (ne $wrpubc "0") (ne $wrwc "0") }}
       task:
-        {{- if ne $eac "0" }}
-        - name: {{ include "groundx.extract.agent.serviceName" . }}
-          target: {{ include "groundx.extract.agent.queue" . }}
-          threshold: {{ $eac }}
+        {{- range $group := list
+            (dict "service" "extract" "workers" (list (list "agent" $eac) (list "download" $edc) (list "save" $esc)))
+            (dict "service" "layout" "workers" (list (list "correct" $lcc) (list "map" $lmc) (list "ocr" $loc) (list "process" $lpc) (list "save" $lsc)))
+            (dict "service" "workspace" "workers" (list (list "cleanup" $wrcuc) (list "command" $wrcc) (list "provision" $wrpc) (list "publish" $wrpubc) (list "workspace" $wrwc))) }}
+        {{- $service := get $.Values $group.service | default dict }}
+        {{- range $worker := $group.workers }}
+        {{- $threshold := last $worker }}
+        {{- if ne $threshold "0" }}
+        {{- $helper := printf "groundx.%s.%s" $group.service (first $worker) }}
+        - name: {{ include (printf "%s.%s" $helper (ternary "metricName" "serviceName" (eq $group.service "workspace"))) $ }}
+          target: {{ include (printf "%s.queue" $helper) $ }}
+          threshold: {{ $threshold }}
+          {{- with (include "groundx.celery.redisBroker" $service) }}
+          celeryBrokerUrl: {{ . | quote }}
+          {{- if eq $group.service "workspace" }}
+          celeryGlobalKeyprefix: {{ include "groundx.workspace.celeryGlobalKeyprefix" $ | quote }}
+          {{- end }}
+          {{- end }}
         {{- end }}
-        {{- if ne $edc "0" }}
-        - name: {{ include "groundx.extract.download.serviceName" . }}
-          target: {{ include "groundx.extract.download.queue" . }}
-          threshold: {{ $edc }}
         {{- end }}
-        {{- if ne $esc "0" }}
-        - name: {{ include "groundx.extract.save.serviceName" . }}
-          target: {{ include "groundx.extract.save.queue" . }}
-          threshold: {{ $esc }}
-        {{- end }}
-        {{- if ne $lcc "0" }}
-        - name: {{ include "groundx.layout.correct.serviceName" . }}
-          target: {{ include "groundx.layout.correct.queue" . }}
-          threshold: {{ $lcc }}
-        {{- end }}
-        {{- if ne $lmc "0" }}
-        - name: {{ include "groundx.layout.map.serviceName" . }}
-          target: {{ include "groundx.layout.map.queue" . }}
-          threshold: {{ $lmc }}
-        {{- end }}
-        {{- if ne $loc "0" }}
-        - name: {{ include "groundx.layout.ocr.serviceName" . }}
-          target: {{ include "groundx.layout.ocr.queue" . }}
-          threshold: {{ $loc }}
-        {{- end }}
-        {{- if ne $lpc "0" }}
-        - name: {{ include "groundx.layout.process.serviceName" . }}
-          target: {{ include "groundx.layout.process.queue" . }}
-          threshold: {{ $lpc }}
-        {{- end }}
-        {{- if ne $lsc "0" }}
-        - name: {{ include "groundx.layout.save.serviceName" . }}
-          target: {{ include "groundx.layout.save.queue" . }}
-          threshold: {{ $lsc }}
-        {{- end }}
-        {{- if ne $wrcuc "0" }}
-        - name: {{ include "groundx.workspace.cleanup.metricName" . }}
-          target: {{ include "groundx.workspace.cleanup.queue" . }}
-          threshold: {{ $wrcuc }}
-        {{- end }}
-        {{- if ne $wrcc "0" }}
-        - name: {{ include "groundx.workspace.command.metricName" . }}
-          target: {{ include "groundx.workspace.command.queue" . }}
-          threshold: {{ $wrcc }}
-        {{- end }}
-        {{- if ne $wrpc "0" }}
-        - name: {{ include "groundx.workspace.provision.metricName" . }}
-          target: {{ include "groundx.workspace.provision.queue" . }}
-          threshold: {{ $wrpc }}
-        {{- end }}
-        {{- if ne $wrpubc "0" }}
-        - name: {{ include "groundx.workspace.publish.metricName" . }}
-          target: {{ include "groundx.workspace.publish.queue" . }}
-          threshold: {{ $wrpubc }}
-        {{- end }}
-        {{- if ne $wrwc "0" }}
-        - name: {{ include "groundx.workspace.workspace.metricName" . }}
-          target: {{ include "groundx.workspace.workspace.queue" . }}
-          threshold: {{ $wrwc }}
         {{- end }}
       {{- end }}
       {{- if or (ne $eat "0") (ne $ept "0") (ne $edt "0") (ne $est "0") (ne $gxt "0") (ne $lat "0") (ne $lct "0") (ne $lit "0") (ne $lmt "0") (ne $lot "0") (ne $lpt "0") (ne $lst "0") (ne $lwt "0") (ne $ppt "0") (ne $prt "0") (ne $qpt "0") (ne $rat "0") (ne $rit "0") (ne $sat "0") (ne $sit "0") (ne $sct "0") (ne $upt "0") (ne $wrat "0") (ne $wrcut "0") (ne $wrct "0") (ne $wrpt "0") (ne $wrpubt "0") (ne $wrwt "0") }}

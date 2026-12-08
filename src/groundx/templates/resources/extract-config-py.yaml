@@ -96,10 +96,20 @@ stringData:
     )
 
     {{- $imageCache := include "groundx.imageLinks.cache.settings" (dict "root" . "service" "extract") | fromYaml }}
-    {{- if $imageCache }}
+    {{- $extract := .Values.extract | default dict }}
+    {{- if or $imageCache $extract.celeryBrokerUrl $extract.celeryResultBackend }}
     env = dict(
+        {{- if $imageCache }}
         imageLinkBroker={{ printf "%s://%s%s/0" (ternary "rediss" "redis" $imageCache.ssl) (include "groundx.cache.formatUserinfo" $imageCache) $imageCache.addr | quote }},
         imageLinkBrokerIsCluster={{ ternary "False" "True" $imageCache.notCluster }},
+        {{- else if eq (include "groundx.cache.isCluster" . | trim | lower) "true" }}
+        brokerIsCluster=True,
+        {{- end }}
+        {{- range $field := list "celeryBrokerUrl" "celeryResultBackend" }}
+        {{- with get $extract $field }}
+        {{ $field }}={{ . | quote }},
+        {{- end }}
+        {{- end }}
     )
     {{- else if eq (include "groundx.cache.isCluster" . | trim | lower) "true" }}
     env = dict(brokerIsCluster=True)
