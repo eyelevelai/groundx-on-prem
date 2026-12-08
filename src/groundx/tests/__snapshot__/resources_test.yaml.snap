@@ -7998,7 +7998,6 @@
         save_queue = "save_agents_queue"
 
         agent_settings = AgentSettings(
-            model_id="gpt-6.2-sol",
             image_transport="remote_url",
             service="openai",
         )
