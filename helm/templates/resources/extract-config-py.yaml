@@ -95,11 +95,14 @@ stringData:
         {{- end }}
     )
 
-    {{- with (include "groundx.imageLinks.cache.settings" (dict "root" . "service" "extract") | fromYaml) }}
-    image_link_broker = {{ include "groundx.python.literal" . }}
-    {{- end }}
-    {{- if eq (include "groundx.cache.isCluster" . | trim | lower) "true" }}
-    broker_is_cluster = True
+    {{- $imageCache := include "groundx.imageLinks.cache.settings" (dict "root" . "service" "extract") | fromYaml }}
+    {{- if $imageCache }}
+    env = dict(
+        imageLinkBroker={{ printf "%s://%s%s/0" (ternary "rediss" "redis" $imageCache.ssl) (include "groundx.cache.formatUserinfo" $imageCache) $imageCache.addr | quote }},
+        imageLinkBrokerIsCluster={{ ternary "False" "True" $imageCache.notCluster }},
+    )
+    {{- else if eq (include "groundx.cache.isCluster" . | trim | lower) "true" }}
+    env = dict(brokerIsCluster=True)
     {{- end }}
 
     container_settings = ContainerSettings(

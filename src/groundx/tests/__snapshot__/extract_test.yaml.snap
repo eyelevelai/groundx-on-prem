@@ -94,7 +94,7 @@
               "max_tokens": 2000,
             },
         )
-        broker_is_cluster = True
+        env = dict(brokerIsCluster=True)
 
         container_settings = ContainerSettings(
             broker="rediss://X.X.X.use2.cache.amazonaws.com:6379/0",

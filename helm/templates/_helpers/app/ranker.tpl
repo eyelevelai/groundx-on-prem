@@ -57,14 +57,7 @@
 {{- end }}
 
 {{- define "groundx.ranker.cache.userinfo" -}}
-{{- $p := include "groundx.ranker.cache.password" . -}}
-{{- $u := include "groundx.ranker.cache.username" . -}}
-{{- if eq $p "" -}}
-{{- else if eq $u "" -}}
-{{- printf ":%s@" (urlquery $p | replace "+" "%20") -}}
-{{- else -}}
-{{- printf "%s:%s@" (urlquery $u | replace "+" "%20") (urlquery $p | replace "+" "%20") -}}
-{{- end -}}
+{{- include "groundx.cache.formatUserinfo" (dict "username" (include "groundx.ranker.cache.username" .) "password" (include "groundx.ranker.cache.password" .)) -}}
 {{- end }}
 
 {{- define "groundx.ranker.cache.settings" -}}

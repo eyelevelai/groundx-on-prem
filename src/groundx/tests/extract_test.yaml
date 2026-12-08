@@ -19,6 +19,7 @@ tests:
       cache.imageLinks.password: shared-only
       extract.cache.addr: extract.test
       extract.cache.isCluster: false
+      extract.cache.ssl: true
     asserts:
       - matchRegex:
           path: stringData["config.yaml"]
@@ -26,7 +27,7 @@ tests:
         template: ../templates/resources/config-yaml.yaml
       - matchRegex:
           path: stringData["config.py"]
-          pattern: 'image_link_broker = .*"addr": "extract.test:6379".*"notCluster": True.*"password": ""'
+          pattern: '(?s)imageLinkBroker="rediss://extract\.test:6379/0",\s+imageLinkBrokerIsCluster=False'
         template: ../templates/resources/extract-config-py.yaml
   - it: inherits native signing without enabling file access
     templates:

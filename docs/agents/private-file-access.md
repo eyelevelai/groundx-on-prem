@@ -70,9 +70,9 @@ cache:
 ```
 
 Helm writes the selected connection to Cashbot's `imageLinks.session` and
-Extraction Agents' `config.py` variable `image_link_broker`. For a worker
-outside Helm, use the same fields in its config or set `GROUNDX_IMAGE_LINK_CACHE`
-to a JSON object, for example `{"addr":"sessions.example.internal:6379","ssl":true,"notCluster":false}`.
+Extraction Agents' `config.py` as a Redis URL in `env["imageLinkBroker"]`
+with `imageLinkBrokerIsCluster`. Outside Helm, either worker can read
+`GROUNDX_IMAGE_LINK_CACHE` as JSON, for example `{"addr":"sessions.example.internal:6379","ssl":true,"notCluster":false}`.
 An explicit file setting wins over the environment, which wins over the main cache.
 Native summary workers load their own Cashbot config.
 
