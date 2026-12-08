@@ -576,6 +576,24 @@ tests:
         documentSelector:
           path: spec.template.metadata.labels.app
           value: groundx
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REQUESTS_CA_BUNDLE
+            value: /var/run/groundx/file-access/ca.crt
+        template: ../templates/app/metrics.yaml
+        documentSelector:
+          path: spec.template.metadata.labels.app
+          value: metrics
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REQUESTS_CA_BUNDLE
+            value: /var/run/groundx/file-access/ca.crt
+        template: ../templates/app/golang.yaml
+        documentSelector:
+          path: spec.template.metadata.labels.app
+          value: groundx
   - it: gateway creates its annotated service account only when requested
     templates:
       - ../templates/app/golang.yaml
