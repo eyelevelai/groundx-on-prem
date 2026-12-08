@@ -167,6 +167,9 @@ tests:
     asserts:
       - matchRegex:
           path: stringData["config.py"]
+          pattern: 'signing_endpoint="https://s3.example.com"'
+      - matchRegex:
+          path: stringData["config.py"]
           pattern: 'storage_endpoint="https://store.internal.example.com:9443"'
       - matchRegex:
           path: stringData["config.py"]
@@ -445,6 +448,7 @@ tests:
       extract.enabled: true
       extract.file.bucketName: extraction-output
       fileAccess.enabled: false
+      file.signingEndpoint: https://primary-native.example.com
     asserts:
       - matchRegex:
           path: stringData["config.py"]
@@ -454,7 +458,7 @@ tests:
           pattern: 'url="http://downloads.example.com/extraction-output/"'
       - notMatchRegex:
           path: stringData["config.py"]
-          pattern: 'public_read=False|storage_endpoint='
+          pattern: 'public_read=False|storage_endpoint=|signing_endpoint='
   - it: disabled extraction does not reserve its unused bucket
     templates:
       - ../templates/resources/config-yaml.yaml
