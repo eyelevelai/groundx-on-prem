@@ -253,13 +253,9 @@ Note: in many cloud Kubernetes services, such as EKS, you must use a node image 
 
 ###### eyelevel-gpu-summary
 
-Pods in this node group have specific requirements on GPU, CPU, RAM, and disk drive space.
+As of GroundX 0.3.0, Gemma 4 E4B is the default model for self-hosted summaries. The default setup runs two summary pods on one NVIDIA GPU with 48 GB of GPU memory. Allow 4 CPU cores, at least 30 GB of RAM and a separate 40Gi volume for the model.
 
-The default configuration is sized for an NVIDIA GPU with 48 GB of GPU memory, 4 CPU cores, and at least 30 GB RAM. It deploys 2 pods (`summary.inference.replicas.desired`), which share the node's GPU. Their combined memory allocation must fit on that GPU.
-
-For a 24 GB GPU, different worker counts or multiple nodes, follow the [summary GPU sizing notes](docs/upgrades.md#summary-gpu-sizing). The default values do not fit a 24 GB GPU. The guide includes the tested configuration, shared-storage requirements and upgrade downtime considerations.
-
-If your machine has different resources than this, you will need to modify `summary.inference` in your `values.yaml` using the per pod requirements described above to optimize for your node resources.
+For a 24 GB GPU or a different number of pods or workers, see [summary GPU sizing](docs/upgrades.md#summary-gpu-sizing).
 
 Note: in many cloud Kubernetes services, such as EKS, you must use a node image that supports GPUs (e.g. AL2023_x86_64_NVIDIA).
 
@@ -608,6 +604,8 @@ Set both OpenSearch passwords to match your installed service. [Password deliver
 
 Keep your existing values file. Before upgrading, follow the [OpenSearch upgrade steps](docs/upgrades.md#upgrading-existing-opensearch) and [database migration requirements](docs/agents/database-upgrades.md). Earlier installs may still use published passwords; rotate them before upgrading. Changing a seed password does not rotate credentials already stored in OpenSearch. The OpenSearch steps also replace its demo certificates, and on OpenSearch 2.19 or later they upgrade it to 3.2.0, which cannot be undone.
 
+If you’re upgrading from Gemma 3, follow the [summary model upgrade notes](docs/upgrades.md#summary-model).
+
 If an inference model is still downloading for the first time, scale the inference deployments to 0 and wait until their pods are gone before you upgrade or roll back. See [inference model downloads](docs/upgrades.md#inference-model-downloads).
 
 ### Persistent Storage
@@ -648,7 +646,7 @@ Replace `values.yaml` with the path to the `values.yaml` file you created in the
 
 For upgrades, keep your customized `values.yaml`. Do not replace it with `sample.values.yaml`.
 
-Before upgrading, follow the [database upgrade requirements](docs/agents/database-upgrades.md) and the [OpenSearch credential steps](#upgrading-an-existing-install). Then pass your existing file to Helm, with a `--timeout` above the migration Job deadline:
+Before upgrading, follow the [database upgrade requirements](docs/agents/database-upgrades.md) and the [upgrade checklist](#upgrading-an-existing-install). Then pass your existing file to Helm, with a `--timeout` above the migration Job deadline:
 
 ```bash
 helm upgrade groundx groundx/groundx -n eyelevel -f values.yaml --timeout 70m

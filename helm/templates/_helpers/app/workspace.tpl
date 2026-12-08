@@ -35,23 +35,9 @@ false
 {{ dig "allowedCommands" "go,npm,pytest,python,node,git" $in }}
 {{- end }}
 
-{{- define "groundx.workspace.celeryBrokerUrl" -}}
-{{- $in := include "groundx.workspace.values" . | fromYaml -}}
-{{- $userinfo := include "groundx.cache.userinfo" . -}}
-{{- $fallback := printf "%s://%s%s:%v/0" (include "groundx.cache.scheme" .) $userinfo (include "groundx.cache.addr" .) (include "groundx.cache.port" .) -}}
-{{ coalesce (dig "celeryBrokerUrl" "" $in) $fallback }}
-{{- end }}
-
 {{- define "groundx.workspace.celeryGlobalKeyprefix" -}}
 {{- $in := include "groundx.workspace.values" . | fromYaml -}}
 {{ dig "celeryGlobalKeyprefix" "{workspace}" $in }}
-{{- end }}
-
-{{- define "groundx.workspace.celeryResultBackend" -}}
-{{- $in := include "groundx.workspace.values" . | fromYaml -}}
-{{- $userinfo := include "groundx.cache.userinfo" . -}}
-{{- $fallback := printf "%s://%s%s:%v/0" (include "groundx.cache.scheme" .) $userinfo (include "groundx.cache.addr" .) (include "groundx.cache.port" .) -}}
-{{ coalesce (dig "celeryResultBackend" "" $in) $fallback }}
 {{- end }}
 
 {{- define "groundx.workspace.celerySoftTimeLimitSeconds" -}}

@@ -8,6 +8,8 @@ Before a GroundX application upgrade, follow the [database migration requirement
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
 - [OpenSearch installation and credentials](#opensearch)
 - [Persistent storage](#persistent-storage)
+- [Summary model](#summary-model)
+- [GPU inference upgrades](#gpu-inference-upgrades)
 - [Summary GPU sizing](#summary-gpu-sizing)
 - [Inference model downloads](#inference-model-downloads)
 - [MinIO migration and recovery](storage/minio-migration.md)
@@ -239,6 +241,21 @@ This does not work for a class that `0.1.1` created with an explicit `encrypted:
 Changing an existing class's actual encryption requires creating a new StorageClass, because `parameters` cannot be updated in place. Pin `--version 0.1.2` when using these StorageClass behaviors, and run `helm repo update` before installing from the published repository.
 
 
+## Summary model
+
+GroundX 0.3.0 defaults to `google/gemma-4-E4B-it` for self-hosted summary inference. Earlier charts defaulted to `google/gemma-3-4b-it`, which the new summary-inference image cannot start.
+
+Before upgrading, check `summary.inference.model.name` in your values file:
+
+- **Not set:** the chart selects Gemma 4 E4B. On a connected cluster the summary pods download archive `g4e4b-120126` on first start. On an air-gapped cluster, plan to seed the replacement claim. Follow [Inference model downloads](#inference-model-downloads).
+- **Set to a Gemma 3 model:** change it to `google/gemma-4-E4B-it`, or remove it to use the default. Otherwise the upgrade stops before anything is deployed, with the error `summary.inference.model.name is a Gemma 3 model, which current summary-inference images cannot start.`
+
+The local engine used for summaries and extraction takes the same model, so its engine ID becomes `google/gemma-4-E4B-it` too. If you override `summary.inference.image`, update it to the 0.3.0-compatible image that supports Gemma 4 E4B.
+
+The summary model volume claim also changes, from `summary-model` (20Gi) to `summary-model-40gi` (40Gi). Downloading the Gemma 4 E4B archive needs about 29 GB while it unpacks, which does not fit in 20Gi on storage that enforces the claim size. On upgrade, Helm creates the new claim, the summary pods download the model into it, and Helm removes the old claim. The storage class reclaim policy determines whether its backing volume and files are deleted. A custom `summary.inference.pvc.name` without an explicit `capacity` still requests 20Gi, which avoids resizing an existing claim. On storage that enforces claim size, request 40Gi or more. If an existing custom claim is too small, set a new `summary.inference.pvc.name` and `summary.inference.pvc.capacity: 40Gi` or more.
+
+In testing at `deviceUtilize: 0.48`, Gemma 4 E4B used about 2.6 GiB more GPU memory per worker than Gemma 3 4B. With one worker per pod, that is about 2.6 GiB more per pod. Available request cache fell from about 9.2 GiB to 5.6 GiB per worker. Two default pods still fit on the tested 48 GB NVIDIA L40S.
+
 ## GPU inference upgrades
 
 A `helm upgrade` that changes a layout, ranker or summary inference pod (a new image, or a values change that alters its config) replaces that pod. The chart sets no update strategy by default, so Kubernetes starts the new pod before it stops the old one.
@@ -260,6 +277,8 @@ The resource requirements for these pods are described detail in more detail in 
 
 The default configuration for this service is sized for an NVIDIA GPU with 48 GB of GPU memory, 4 CPU cores, and at least 30 GB RAM. It deploys 2 pods on this node (called `summary.inference.replicas.desired` in `values.yaml`). It does not claim the GPU via the `nvidia.com/gpu` resource provided by the [NVIDIA GPU operator](https://github.com/NVIDIA/gpu-operator), so every summary pod scheduled to a node shares that node's GPU.
 
+For the measured GPU memory increase per pod and the effect on request cache in 0.3.0, see [Summary model](#summary-model).
+
 Each summary pod runs `summary.inference.workers` workers, and each worker loads its own copy of the model and reserves `summary.inference.deviceUtilize` of the GPU's total memory (a fraction from 0 to 1). On each summary GPU node, pods x `summary.inference.workers` x `summary.inference.deviceUtilize` must be at most 1. With the defaults this is 2 x 1 x 0.48 = 0.96. Each worker's share must also hold the model and its cache: on a 24 GB GPU a share of 0.48 is too small, so the default values do not fit a 24 GB GPU.
 
 For one 24 GB summary GPU, run a single summary pod with one worker:
@@ -280,7 +299,7 @@ Apply these values to a running install with `helm upgrade`, passing the file wi
 
 The upgrade that introduces the `initializing.flock` file lock on the summary model volume has one more risk: if an old pod restarts while old and new pods overlap, it can load its model alongside a new pod, because the old pod does not take the lock. Set `summary.inference.updateStrategy: Recreate` (the chart default is a rolling update), or scale summary-inference to 0 before the upgrade using the steps in [Inference model downloads](#inference-model-downloads). The scale-to-zero applies even when every model has already downloaded, which is the normal case for this upgrade; the skip note in that section does not apply here. You only need to wait for the summary pods: `kubectl wait -n eyelevel --for=delete pod -l app=summary-inference --timeout=20m`.
 
-These values assume the summary pod has the node's GPU to itself. They were tested on an AWS `g5.2xlarge` (one NVIDIA A10G, which reported 23028 MiB of GPU memory) with the `summary-inference:0.2.7` image and helm `v3.19.0+g3d8990f`, applied as an in-place `helm upgrade` to an install running the default values. Other 24 GB GPUs, such as the NVIDIA L4, were not tested.
+These values assume the summary pod has the node's GPU to itself. They were tested with Gemma 3 4B on an AWS `g5.2xlarge` (one NVIDIA A10G, which reported 23028 MiB of GPU memory) with the `summary-inference:0.2.7` image and helm `v3.19.0+g3d8990f`, applied as an in-place `helm upgrade` to an install running the default values. With Gemma 4 E4B they were re-checked on the same machine type by loading the model directly with a 0.3.0 summary-inference build, without Helm: it loaded on the first attempt, used 19.9 GB of the GPU's memory, and had room for about two 100,000-token requests at once. Other 24 GB GPUs, such as the NVIDIA L4, were not tested.
 
 With several summary GPU nodes, or with `cluster.hpa: true` and `summary.inference.replicas.max` above 1, more than one summary pod can land on the same node and share its GPU. To keep one pod per GPU, set `nvidia.com/gpu: 1` under both `requests` and `limits` in `summary.inference.resources`, or spread the pods across nodes with `summary.inference.topologySpreadConstraints`.
 
@@ -288,7 +307,7 @@ Each pod then has a GPU to itself, so on 24 GB GPUs use the `summary.inference.w
 
 With a GPU request, keep `updateStrategy: Recreate` unless a spare GPU is free, because a rolling update's new pod waits Pending for the GPU the old pod holds. Every summary pod mounts the same model volume claim, so pods on more than one node need ReadWriteMany storage for that claim.
 
-The claim inherits `cluster.pvAccessMode` and `cluster.pvClass`; if that is not already ReadWriteMany on a storage class that supports it, set `summary.inference.pvc.access: ReadWriteMany` and such a class in `summary.inference.pvc.class` (see [Persistent storage](#persistent-storage)). Kubernetes does not let a claim that already exists change its access mode, so on an existing install also set a new `summary.inference.pvc.name` (the default is `summary-model`): the upgrade creates a new claim, the summary pods download the model into it again, and Helm removes the old claim because the chart no longer renders it.
+The claim inherits `cluster.pvAccessMode` and `cluster.pvClass`; if that is not already ReadWriteMany on a storage class that supports it, set `summary.inference.pvc.access: ReadWriteMany` and such a class in `summary.inference.pvc.class` (see [Persistent storage](#persistent-storage)). Kubernetes does not let a claim that already exists change its access mode, so on an existing install also set a new `summary.inference.pvc.name` and `summary.inference.pvc.capacity: 40Gi` or more (the default claim is `summary-model-40gi`): the upgrade creates a new claim, the summary pods download the model into it again, and Helm removes the old claim because the chart no longer renders it.
 
 With ReadWriteOnce storage the volume can be mounted by one node only, so a pod scheduled to a second node cannot start; keep summary on one node instead.
 
@@ -321,29 +340,41 @@ Old and new pods use different locks, so they must not download into the same vo
 
 1. On a machine with internet access, download the model files:
    - `ranker`: `https://upload.groundx.ai/ranker/model/current/model.tar.gz.part.<NN>`, parts `00` to `02`.
-   - `summary`: `https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.<NN>`, parts `00` to `04`.
+   - `summary`: `https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.<NN>`, parts `00` to `02`.
    - `layout`: `fg_faster_rcnn_R_50_FPN_3x.101424.pth`, `fg_faster_rcnn_R_50_FPN_3x_config.101424.yaml`, `tb_faster_rcnn_R_101_FPN_3x.101624.pth` and `tb_faster_rcnn_R_101_FPN_3x_config.101624.yaml`, each from `https://upload.groundx.ai/layout/model/current/`.
 
    The ranker and summary `download-model` init containers list the same URLs and parts.
 2. Scale the service's inference deployment to 0 and wait until its pods are gone, as above.
-3. Start a short-lived pod that mounts the service's model volume (claim `layout-model`, `ranker-model` or `summary-model`, unless you set `<service>.inference.pvc.name`) and runs as user and group `1001`, like the inference pods.
+3. Start a short-lived pod in the same namespace. Use the inference Deployment's model claim, security settings, image pull credentials and node placement settings.
    - **Ranker and summary:** copy the parts in, extract each one in part order into the root of the volume, delete the parts, then create `complete.<model>` last, so an interrupted copy never looks complete.
    - **Layout:** copy the four files into the root of the volume under the same names. `init-layout` skips a file that already exists, so make sure each copy finished before you scale up.
 
-   Delete the pod.
+   This example uses `jq` and the existing summary Deployment in the `eyelevel` namespace. Delete the seed pod when copying is complete.
 
    ```bash
-   kubectl run -n eyelevel model-seed --restart=Never --image=<your busybox image> --overrides='{"spec":{"securityContext":{"runAsUser":1001,"runAsGroup":1001,"fsGroup":1001},"containers":[{"name":"model-seed","image":"<your busybox image>","command":["sleep","86400"],"volumeMounts":[{"name":"model","mountPath":"/model"}]}],"volumes":[{"name":"model","persistentVolumeClaim":{"claimName":"summary-model"}}]}}'
+   kubectl -n eyelevel get deployment summary-inference -o json |
+     jq -e '.spec.template.spec
+       | {apiVersion:"v1", kind:"Pod", metadata:{name:"model-seed"}, spec:(
+           {serviceAccountName, imagePullSecrets, securityContext, nodeSelector, tolerations,
+            affinity:(.affinity | del(.podAffinity, .podAntiAffinity)),
+            restartPolicy:"Never",
+            volumes:[.volumes[] | select(.name == "model-volume")],
+            containers:[.initContainers[] | select(.name == "download-model")
+              | .name = "model-seed" | .command = ["sleep","86400"]
+              | (.volumeMounts[] | select(.name == "model-volume") | .mountPath) = "/model"]}
+           | with_entries(select(.value != null))
+         )}' |
+     kubectl -n eyelevel create -f -
    kubectl wait -n eyelevel --for=condition=Ready pod/model-seed --timeout=5m
-   kubectl cp g34b-092526.tar.gz.part.00 eyelevel/model-seed:/model/
-   kubectl exec -n eyelevel model-seed -- sh -c 'cd /model && tar -xzf g34b-092526.tar.gz.part.00 && rm g34b-092526.tar.gz.part.00'
+   kubectl cp g4e4b-120126.tar.gz.part.00 eyelevel/model-seed:/model/
+   kubectl exec -n eyelevel model-seed -- sh -c 'cd /model && tar -xzf g4e4b-120126.tar.gz.part.00 && rm g4e4b-120126.tar.gz.part.00'
    # repeat cp and exec for each part in order, then:
-   kubectl exec -n eyelevel model-seed -- touch /model/complete.g34b-092526
+   kubectl exec -n eyelevel model-seed -- touch /model/complete.g4e4b-120126
    kubectl delete pod -n eyelevel model-seed
    ```
 
 4. Scale the deployment back up. The pod finds the model and skips the download.
 
-Seed the new model the same way before an upgrade that changes a service's model: the pods look for the new files.
+When the upgrade reuses an existing claim, seed the new weights before upgrading. For the Gemma 4 upgrade that replaces the claim, stage the archive parts before the upgrade. Keep summary inference enabled and apply the upgrade with `summary.inference.replicas.desired: 0` to create the new claim without starting summary pods. Wait for the old pods to stop and seed the replacement claim using step 3. For zonal storage, give the seed pod the summary pod's node selector and tolerations so the volume is provisioned where summary can use it. If the StorageClass uses `WaitForFirstConsumer`, run the seed pod before waiting for the claim to bind. Restore the normal replica count with Helm and verify that summary inference is ready.
 
 **Custom busybox image (`busybox.image`):** it must include `flock`. Without it, a pod that needs to download its model fails at once with a message naming `flock`.

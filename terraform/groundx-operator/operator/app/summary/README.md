@@ -42,6 +42,10 @@ This file defines the Helm release for the Summary Inference service. It include
 - The services depend on the Cache service, ensure it's properly configured and deployed.
 - Deployment of both services is conditional based on the `create_summary` flag, which is determined by the presence of existing summary settings.
 
+## Gemma 4 upgrade
+
+As of GroundX 0.3.0, Gemma 4 E4B is the default model for self-hosted summaries. If you set a Gemma 3 `engineID` in `engines`, change it to `google/gemma-4-E4B-it` and use a compatible summary-inference image. If you set `summary_internal.inference.pv.capacity`, allow at least 40Gi for the model.
+
 ## Customization
 
 To customize the Summary service deployment:
@@ -53,7 +57,8 @@ Key variables for customization include:
 - `summary_internal.api.image`: Adjust the API service image details.
 - `summary_internal.inference.image`: Modify the Inference service image settings.
 - `summary_internal.nodes`: Specify node types for different components (api, inference).
-- `summary_internal.inference.model`: Set the machine learning model to be used.
+- `engines`: Set the local engine's model with `engineID`.
+- `summary_internal.inference.pv.capacity`: Set the size of the model volume claim.
 - `summary_resources.inference`: Adjust GPU memory, replicas, and worker counts for the Inference service.
 - `summary_existing`: Configure to use an existing summary service outside the cluster.
 
