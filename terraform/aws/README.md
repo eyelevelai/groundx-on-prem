@@ -22,19 +22,11 @@ diagnostics with one setting. See [EKS Node Diagnostics](../../docs/eks-node-dia
 
 ## EKS Cluster Version Configuration
 
-`terraform/aws/variables.tf`'s `environment_internal.eks_version` key controls the Kubernetes
-version requested for a new EKS cluster (via `terraform/aws/eks/eks.tf`'s
-`module "eyelevel_eks".cluster_version`). Leaving the key unset (the default) passes `null` to
-the module, so AWS creates the cluster at the AWS default version rather than a version this repo
-selects. See the [EKS `CreateCluster` API
-reference](https://docs.aws.amazon.com/eks/latest/APIReference/API_CreateCluster.html) for what
-"the AWS default version" means; it is not necessarily the newest version EKS offers.
-
-**Owner and bump process.** The declared default in `terraform/aws/env.tfvars.example` (currently
-`1.35`) is owned by whoever maintains `groundx-on-prem`. Bump it when the currently-declared
-version approaches the end of its [AWS EKS standard support
-window](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-version-support.html), so new
-installs land on a version still inside standard support.
+The Terraform default for `environment_internal.eks_version` is `1.35` in
+`terraform/aws/variables.tf`. Fresh installs inherit it. An installation can override
+it in `env.tfvars` by setting `environment_internal = { eks_version = "X.Y" }`
+to a supported version. GroundX on-prem maintainers update the default before its
+[AWS standard support period](https://docs.aws.amazon.com/eks/latest/userguide/kubernetes-version-support.html) ends.
 
 **What happens when standard support ends.** This module does not set an [EKS upgrade
 policy](https://docs.aws.amazon.com/eks/latest/APIReference/API_UpgradePolicyRequest.html), so the
@@ -51,14 +43,11 @@ different policy set outside this repo):
 Know which policy your cluster has (`aws eks describe-cluster --name <cluster> --query
 cluster.upgradePolicy`) so you know which of these two outcomes to expect, and budget for it.
 
-**Adopting the key on an existing cluster.** `setup-eks` writes the key automatically: it reads
-Terraform state (`terraform show -json`) to find an existing cluster, then looks up that cluster's
-actual running version via `aws eks describe-cluster`; the declared default is only used when
-state shows no cluster at all. If a cluster is found in state but its running version cannot be
-resolved (bad credentials, missing IAM permission, wrong region, throttling), `setup-eks` aborts
-rather than silently falling back to the declared default and risking an unattended downgrade. A
-normal re-run is safe, an unresolvable one stops instead of guessing. An operator hand-editing
-`env.tfvars` for an existing cluster must instead:
+**Existing clusters.** Direct Terraform plans with an omitted or null version now target
+1.35. For an existing cluster on another version, pin its running version in
+`env.tfvars` before the first plan with this release. The interactive `setup-eks`
+generator reads existing state and pins the running version from EKS when regenerating
+the file. It stops if state or the existing version cannot be read.
 
 1. Read the cluster's actual running version first: `aws eks describe-cluster --name <cluster>
    --query cluster.version --output text`. EKS does not support control-plane downgrades, so

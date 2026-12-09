@@ -1,0 +1,3 @@
+- [x] Move the version default into Terraform and remove the example-file resolver.
+- [x] Keep the existing-cluster lookup and failure handling in both setup paths.
+- [x] Update the existing Terraform and installer coverage and the upgrade instructions.
