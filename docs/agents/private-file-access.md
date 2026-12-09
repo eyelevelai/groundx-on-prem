@@ -195,8 +195,10 @@ unchanged. Historical HTTP references can resolve internally through a configure
 HTTPS root; callers still require HTTPS before sending authentication headers.
 
 Primary aliases apply to extraction only when backend, native endpoint, bucket
-and region identify the same store. A separate `extract.file` store retains its
-own current/native roots without those primary aliases. Alias recognition never
+and region identify the same store. For a separate extraction bucket, list its historical HTTPS origins in
+`extract.file.trustedOrigins`. These use the same validation and URL construction
+as primary origins and apply only to extraction. Extraction also accepts the
+primary origins when both use the same store. Alias recognition never
 grants document access or replaces native signed-link authority. Native grants
 retain their exact signed HTTP transport and do not retry through store credentials.
 

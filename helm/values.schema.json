@@ -2987,6 +2987,7 @@
             "password": { "type": "string" },
             "region": { "type": "string" },
             "serviceType": { "type": "string" },
+            "trustedOrigins": { "$ref": "#/properties/fileAccess/properties/trustedOrigins" },
             "url": { "type": "string" },
             "username": { "type": "string" }
           },

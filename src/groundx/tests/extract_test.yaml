@@ -1194,14 +1194,19 @@ tests:
           path: stringData["config.py"]
           pattern: 'old-files.example.com'
 
-  - it: extraction with a different bucket excludes primary-store origins
+  - it: extraction with a different bucket renders only its own trusted origins
     templates:
       - ../templates/resources/extract-config-py.yaml
     set:
       extract.enabled: true
       extract.file.bucketName: separate-bucket
+      extract.file.url: https://extract.example.com
+      extract.file.trustedOrigins: [https://old-extract.example.com]
       fileAccess.trustedOrigins: [https://old-files.example.com]
     asserts:
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'url_aliases=\["https://extract\.example\.com/separate-bucket/","https://old-extract\.example\.com/separate-bucket/"\]'
       - notMatchRegex:
           path: stringData["config.py"]
           pattern: 'old-files.example.com'
