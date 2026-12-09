@@ -54,3 +54,7 @@ Task checks run helm v3.19.0 (`GX_ON_PREM_HELM`, else `~/.local/bin/helm-v3.19.0
 - Pods that carry the CA mount restart on upgrade because their environment changes. Installs with an empty `caSecretName` are unaffected.
 
 Producer contract shapes: not applicable, no cross-service touchpoint (INDEPENDENT).
+
+## Amendments
+
+- 2026-12-09 (PR review): trimmed the tests to one assertion per new behavior. The summary case asserts only `REQUESTS_CA_BUNDLE`, and the metrics/Go `REQUESTS_CA_BUNDLE` assertions were dropped because the summary and init-layout cases already cover the one helper that renders it. `file_settings_test.yaml` is now unchanged.

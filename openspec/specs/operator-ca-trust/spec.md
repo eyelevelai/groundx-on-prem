@@ -15,19 +15,19 @@ The `groundx.fileAccess.caEnv`, `groundx.fileAccess.caMount` and `groundx.fileAc
 
 Invariant: a workload's CA trust follows `fileAccess.caSecretName` alone, and both variables, the mount and the volume always appear together on the same workloads. A change that edits the helper conditions but leaves any one of the four gated on `fileAccess.enabled`, that adds either variable to a workload without its mount and volume, or that renders `REQUESTS_CA_BUNDLE` where `SSL_CERT_FILE` is absent (or the reverse), does not satisfy it.
 
-Validated by the helm-unittest cases "CA bundle reaches the metrics and Go Deployments while file access is disabled" in `src/groundx/tests/file_settings_test.yaml`, and "summary inference main container trusts the operator CA through both SSL_CERT_FILE and REQUESTS_CA_BUNDLE" and "layout inference init-layout carries the file-access CA env, CA mount and workload secrets" in `src/groundx/tests/inference_test.yaml`, run without `-u`, and by `diff -r src/groundx/templates helm/templates`.
+Validated by the helm-unittest cases "CA bundle reaches the metrics and Go Deployments while file access is disabled" in `src/groundx/tests/file_settings_test.yaml`, and "summary inference main container sets REQUESTS_CA_BUNDLE to the operator CA" and "layout inference init-layout carries the file-access CA env, CA mount and workload secrets" in `src/groundx/tests/inference_test.yaml`, run without `-u`, and by `diff -r src/groundx/templates helm/templates`.
 
 #### Scenario: Summary inference trusts the CA through both variables (polarity: accept and enqueue; catches)
 - **GIVEN** the chart with `fileAccess.caSecretName` set to `private-ca`
 - **WHEN** `helm unittest -f tests/inference_test.yaml` renders the `summary-inference` Deployment
-- **THEN** its main container carries `SSL_CERT_FILE=/var/run/groundx/file-access/ca.crt`, `REQUESTS_CA_BUNDLE=/var/run/groundx/file-access/ca.crt` and the read-only `file-access-ca` mount
+- **THEN** its main container carries `REQUESTS_CA_BUNDLE=/var/run/groundx/file-access/ca.crt`
 - **AND** the case fails when only `SSL_CERT_FILE` is rendered, the state before this change
 
-#### Scenario: CA set with file access disabled reaches metrics and the Go services with both variables (polarity: accept and enqueue; catches)
+#### Scenario: CA set with file access disabled reaches metrics and the Go services (polarity: accept and enqueue; catches)
 - **GIVEN** the chart with `fileAccess.enabled` false, `fileAccess.caSecretName` set to `private-ca` and `metrics.enabled` true
 - **WHEN** `helm unittest -f tests/file_settings_test.yaml` runs against `templates/app/metrics.yaml` and `templates/app/golang.yaml`
-- **THEN** the `metrics` Deployment and the `groundx` Deployment each carry `SSL_CERT_FILE` and `REQUESTS_CA_BUNDLE`, both `/var/run/groundx/file-access/ca.crt`, the read-only `file-access-ca` mount at `/var/run/groundx/file-access`, and the `file-access-ca` volume from Secret `private-ca` with item `ca.crt`
-- **AND** the case fails if any of the helpers still requires `fileAccess.enabled`, or if a Deployment carries a variable without its mount and volume
+- **THEN** the `metrics` Deployment and the `groundx` Deployment each carry `SSL_CERT_FILE=/var/run/groundx/file-access/ca.crt`, the read-only `file-access-ca` mount at `/var/run/groundx/file-access`, and the `file-access-ca` volume from Secret `private-ca` with item `ca.crt`
+- **AND** the case fails if any of the helpers still requires `fileAccess.enabled`, or if a Deployment carries the variable without its mount and volume; `REQUESTS_CA_BUNDLE` comes from the same `groundx.fileAccess.caEnv` helper and is asserted by the summary and init-layout cases
 
 #### Scenario: The init-layout container keeps the CA with both variables (polarity: accept and enqueue)
 - **GIVEN** the chart with `tests/files/values.file-access.yaml` (`fileAccess.enabled` true, `caSecretName: file-store-ca`)
