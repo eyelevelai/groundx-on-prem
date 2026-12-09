@@ -506,6 +506,7 @@ workspace:
 
   # Required when enabled unless existingSecret provides WORKSPACE_RUNNER_TOKEN.
   token: ""
+  # For the prerequisite Secret chart, use its name (default: eyelevel-secret-credentials).
   existingSecret: ""
   ownershipChecksEnabled: true
   publishDryRun: true
@@ -615,6 +616,10 @@ workspace:
 extract:
   enabled: false
   terminalAgentTraceEnabled: false
+
+  # When this extraction bucket has historical URLs, list their HTTPS origins.
+  # file:
+  #   trustedOrigins: [https://old-extract.example.com]
 
   agent:
     enabled: false

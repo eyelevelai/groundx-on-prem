@@ -50,3 +50,6 @@ fileAccess:
 search:
   password: "<search-application-password>"
   privilegedPassword: "<search-administrator-password>"
+
+# Optional Workspace credentials: see src/groundx/prereqs/secret/values.yaml and docs/workspace.md.
+# For historical file URLs, see docs/agents/private-file-access.md#storage-aliases-across-workers.

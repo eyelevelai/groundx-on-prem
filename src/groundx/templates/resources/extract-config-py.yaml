@@ -16,7 +16,9 @@
 {{- if eq $ic "true" }}
 {{- include "groundx.extract.agent.validateImageSettings" . -}}
 {{- $fs := (include "groundx.extract.file.settings" . | fromYaml) -}}
-{{- $aliases := include "groundx.file.urlAliases" (dict "root" . "settings" $fs) | fromJsonArray -}}
+{{- $extractOrigins := dig "file" "trustedOrigins" list (.Values.extract | default dict) -}}
+{{- include "groundx.file.validateTrustedOrigins" (dict "field" "extract.file.trustedOrigins" "origins" $extractOrigins) -}}
+{{- $aliases := include "groundx.file.urlAliases" (dict "root" . "settings" $fs "origins" $extractOrigins) | fromJsonArray -}}
 {{- $requiredUploadFields := list -}}
 {{- if .Values.fileAccess.enabled -}}{{- $requiredUploadFields = list "public_read" "storage_endpoint" -}}{{- end -}}
 {{- if $aliases -}}{{- $requiredUploadFields = append $requiredUploadFields "url_aliases" -}}{{- end -}}
