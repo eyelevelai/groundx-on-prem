@@ -221,7 +221,7 @@ cluster:
 
 An EKS/EBS example is available at `src/groundx/prereqs/storageclass/values.ebs.example.yaml`. With `ReadWriteOnce`, any pod family sharing the same PVC must be scheduled in a compatible shape because the volume cannot be mounted freely across nodes.
 
-**File locks (summary inference):** every summary worker takes a file lock on its model volume (`initializing.flock`) each time it loads the model, at any node count, so that volume needs file-lock support. This was tested on EFS only.
+**File locks (summary inference):** every summary worker takes a file lock on its model volume (`initializing.flock`) each time it loads the model, at any node count, so that volume needs file-lock support. A cross-node probe verified lock contention on EFS. On single-node EBS, the Gemma 4 worker reacquired the lock after either the loading worker or its pod was killed.
 
 - On a fresh install, the first symptom is the `download-model` init container exiting with `Cannot lock <path>: <error>. The model volume must support file locks.` (or `Cannot open <path> for writing; the model volume must support file locks.`).
 - On an upgrade where the model has already downloaded, the worker logs `model load failed; exiting worker` with a traceback from `fcntl.flock` on `initializing.flock`, and restarts, so summary does not come up. The traceback identifies the lock failure; the log line alone does not, because it is logged for every model-load failure, for example the GPU-memory stall in [Summary GPU sizing](#summary-gpu-sizing).
