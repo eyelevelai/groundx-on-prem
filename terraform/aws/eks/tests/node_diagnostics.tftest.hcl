@@ -201,7 +201,7 @@ run "kms_source_policy_documents_pass_through" {
   }
 }
 
-run "default_eks_version" {
+run "unset_version_resolves_to_null" {
   command = plan
 
   variables {
@@ -209,8 +209,8 @@ run "default_eks_version" {
   }
 
   assert {
-    condition     = var.environment_internal.eks_version == "1.35"
-    error_message = "An installation without a version override must target Kubernetes 1.35."
+    condition     = var.environment_internal.eks_version == null
+    error_message = "An unset version key must resolve to null, not any implicit default."
   }
 }
 

@@ -18,6 +18,33 @@ not merely a value the plan re-states.
 - **WHEN** `terraform/aws/eks/eks.tf`'s `module "eyelevel_eks"` block is reviewed
 - **THEN** its `cluster_version` argument is `var.environment_internal.eks_version`
 
+### Requirement: An unset version key leaves the module input `null`, reproducing today's behavior
+The version key SHALL default to `null`. An operator's existing, unmodified `env.tfvars` (which
+carries no version key) MUST produce a zero-diff plan against an already-created cluster: no
+existing cluster's control plane or managed node groups are retargeted by adopting this change.
+
+Polarity: reject before state — omitting the key must not introduce any implicit version value;
+no override state may be created for existing clusters.
+
+#### Scenario: Unset version key resolves to null, not the declared default
+- **WHEN** `environment_internal`'s version key is omitted (the default case) and the plan is
+  evaluated (`terraform -chdir=terraform/aws/eks test`, `command = plan`, mocked AWS provider)
+- **THEN** the resolved value of `var.environment_internal.eks_version` (or the local it flows
+  through) is `null` — specifically **not** `1.35` (the declared-but-previously-unused default)
+  and not any other value — so an existing cluster's plan shows zero diff on this attribute
+
+### Requirement: `setup-eks` emits the declared default version for a not-yet-created cluster
+When the target EKS cluster does not yet exist, `terraform/aws/setup-eks` SHALL write the
+declared version (`1.35`) into the `env.tfvars` it generates, so a new install is explicit and
+reviewable at `terraform plan` time.
+
+Polarity: finalize success — a fresh install's generated config carries an explicit, reviewable
+version value, not an implicit AWS-selected one.
+
+#### Scenario: Fresh install generates the declared default
+- **WHEN** `setup-eks` runs against a cluster name with no existing EKS cluster
+- **THEN** the generated `env.tfvars` sets the version key to `1.35`
+
 ### Requirement: `setup-eks` emits the cluster's actual running version for an existing cluster
 When the target EKS cluster already exists, `terraform/aws/setup-eks` SHALL look up the
 cluster's actual running Kubernetes version (via the AWS EKS API) and write that value into the
@@ -52,6 +79,17 @@ underlying AWS infrastructure.
   contradicts the other, neither claims retirement, and neither scopes the path to existing
   deployments only
 
+### Requirement: Documentation states AWS's version-selection behavior as "the AWS default version"
+Documentation added or edited by this change SHALL describe AWS's unset-`cluster_version`
+behavior using the wording "the AWS default version" (matching AWS's own `CreateCluster` API
+reference), and SHALL NOT use "the latest version" — the two can differ.
+
+#### Scenario: Wording avoids "latest version"
+- **WHEN** any documentation string added by this change describes AWS's unset-`cluster_version`
+  behavior
+- **THEN** the string reads "the AWS default version" and contains no instance of "latest
+  version" describing that same behavior
+
 ### Requirement: Documentation names the version's owner, bump process, and EKS upgrade/extended-support policy
 Documentation SHALL name who owns the declared default version and bumps it, describe the
 bump process tied to the EKS support calendar, and state both outcomes of AWS's EKS upgrade
@@ -80,11 +118,30 @@ to review `terraform plan` output before it is applied (since `bin/environment e
   and instructs reviewing the plan before applying
 
 ### Requirement: Tests guard only the logic whose regression would harm a live cluster
-The existing Terraform test SHALL verify the default EKS version. The installer tests SHALL cover fresh state, an existing cluster, the selected region and unreadable state or version.
+Tests added for this capability SHALL cover critical logic only, SHALL extend existing test files
+where one already covers the area, and SHALL NOT assert that a variable equals the value it was
+given. No dedicated CI workflow is added: this Terraform path is internal and unsupported for
+customers, and the issue is rated Medium.
 
-#### Scenario: Lookup fails for an existing cluster
-- **WHEN** setup cannot read state or the existing cluster version
-- **THEN** it stops before generating replacement inputs.
+The guarded logic is:
+- An unset version key resolves to `null`, so an existing `env.tfvars` produces a zero-diff plan
+  (`terraform/aws/eks/tests/node_diagnostics.tftest.hcl`, `unset_version_resolves_to_null`).
+- `resolve_eks_version` and `resolve_setup_eks_version` never emit a guessed version when an
+  existing cluster is found but its running version cannot be read, and pass the operator-selected
+  region through (`bin/tests/resolve-eks-version-test`).
+
+Polarity: reject before state — a regression that lets `setup-eks` write a guessed or lower
+version for a live cluster must fail the resolver tests.
+
+#### Scenario: Lookup failure for an existing cluster never yields a version
+- **WHEN** Terraform state shows an existing cluster and `aws eks describe-cluster` fails
+- **THEN** `resolve_eks_version` and `resolve_setup_eks_version` exit non-zero and print nothing,
+  never the declared default
+
+#### Scenario: Region is passed to the AWS lookup
+- **WHEN** a region is supplied
+- **THEN** the `aws eks describe-cluster` call carries `--region <region>`; with no region, it
+  carries no `--region` flag
 
 ### Requirement: AGENTS.md points hosted-production AWS changes at the production infra record
 `AGENTS.md` SHALL link to `docs/agents/repository-guide.md` for repository rules. That guide SHALL carry one bullet under `## Agent boundaries`, directly after the `terraform/aws/` bullet, that tells a reader never to change GroundX hosted production AWS by hand, to record every change in `groundx-production-infra` in the same change (adding the resource if it is missing), and to apply through whatever currently manages the resource because adoption is partial. The bullet SHALL be scoped to GroundX hosted production only: it MUST NOT claim or imply that `terraform/aws/` is retired or limited, and MUST NOT contain a ticket id, internal link, account id, or ARN.
@@ -98,14 +155,3 @@ Polarity: skip unrelated repair path — the bullet adds a pointer only; the `te
 #### Scenario: The pointer does not retire terraform/aws
 - **WHEN** the new bullet and the `terraform/aws/` bullet are read together
 - **THEN** nothing states or implies that `terraform/aws/` is retired, deprecated, or limited to existing deployments
-
-### Requirement: Terraform selects the basic installation version
-Terraform SHALL default the EKS module version to 1.35 when the environment version is omitted or null. An explicit version SHALL take precedence. Fresh setup runs SHALL rely on the Terraform default.
-
-#### Scenario: New search or ingest installation
-- **WHEN** setup finds no EKS cluster in readable state
-- **THEN** the generated environment has no version override and Terraform requests 1.35.
-
-#### Scenario: Existing installation uses Terraform directly
-- **WHEN** the operator pins the running version in the environment
-- **THEN** Terraform targets the pinned version.

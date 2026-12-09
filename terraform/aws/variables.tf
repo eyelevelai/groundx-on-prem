@@ -19,7 +19,7 @@ variable "environment" {
 variable "environment_internal" {
   description   = "Environment internal settings"
   type          = object({
-    eks_version = optional(string, "1.35")
+    eks_version = optional(string)
   })
   default       = {}
 }
