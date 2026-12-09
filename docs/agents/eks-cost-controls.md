@@ -8,24 +8,9 @@ CloudWatch configuration explicitly disables Application Signals auto-monitoring
 
 ## Ranker GPU pool
 
-Set the following fields in the existing `nodes.node_groups.ranker_nodes` object in the private `terraform/aws/env.tfvars`. Preserve the other node groups, AMI and disk settings. For a three-worker initial pool with one worker off hours:
+A basic EKS installation with search enabled creates one ranker node group. Its default launch type is `g6e.xlarge`, with one initial node, a minimum of one and a maximum of ten. The ingest-only installer omits the group.
 
-```hcl
-instance_types = ["g6e.xlarge", "g6e.2xlarge"]
-desired_size   = 3
-min_size       = 1
-max_size       = 10
-```
-
-The first On-Demand type has launch priority. Each of these sizes has one GPU. Non-null `node_replicas.gpu_ranker` fields override the corresponding counts. Desired size is the initial request; Cluster Autoscaler subsequently controls it. Changing the instance list replaces the node group. Review the plan and arrange serving capacity before retiring the old workers. A Ready node can still be loading the ranker model.
-
-For an existing EKS values file that runs rankers without a chart-managed or external OpenSearch endpoint, omit `mode: ingest`, set `search.enabled: false`, and omit `search.existing.url` and unused search passwords. The default mode is `all`. Ingest-only mode suppresses both ranker workloads even when individually enabled. Where OpenSearch is in use, preserve its endpoint and valid credentials. Render the private values with the intended chart version before upgrading:
-
-```sh
-helm template groundx src/groundx -n eyelevel -f values.ranker-only-eks.yaml
-```
-
-The rendered output can contain secrets. Inspect it locally and keep it out of CI logs and Git.
+To customize that group, edit `nodes.node_groups.ranker_nodes` in the installation's `terraform/aws/env.tfvars`. Preserve the other groups when supplying the `nodes` object. List On-Demand instance types in launch preference order. Non-null `node_replicas.gpu_ranker` counts take precedence. Desired size seeds the group at creation. Cluster Autoscaler manages subsequent capacity. Changing the instance list replaces the group. Verify replacement workers can process searches before retiring serving capacity.
 
 ## Validation and deployment
 
