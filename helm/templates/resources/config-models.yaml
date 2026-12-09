@@ -1,3 +1,4 @@
+{{- include "groundx.summary.inference.model.validate" . -}}
 {{- $svcs := (include "groundx.inference.services" . | fromYaml) -}}
 {{- $hasEngs := include "groundx.hasCustomEngines" . }}
 {{- $engDict := (include "groundx.engines" . | fromYaml) -}}

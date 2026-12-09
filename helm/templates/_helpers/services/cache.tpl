@@ -204,13 +204,12 @@ redis
 {{- end }}
 
 {{- define "groundx.cache.userinfo" -}}
-{{- $p := include "groundx.cache.password" . -}}
-{{- $u := include "groundx.cache.username" . -}}
-{{- if eq $p "" -}}
-{{- else if eq $u "" -}}
-{{- printf ":%s@" (urlquery $p | replace "+" "%20") -}}
-{{- else -}}
-{{- printf "%s:%s@" (urlquery $u | replace "+" "%20") (urlquery $p | replace "+" "%20") -}}
+{{- include "groundx.cache.formatUserinfo" (dict "username" (include "groundx.cache.username" .) "password" (include "groundx.cache.password" .)) -}}
+{{- end }}
+
+{{- define "groundx.cache.formatUserinfo" -}}
+{{- if .password -}}
+{{- printf "%s:%s@" (urlquery .username | replace "+" "%20") (urlquery .password | replace "+" "%20") -}}
 {{- end -}}
 {{- end }}
 
@@ -365,14 +364,7 @@ false
 {{- end }}
 
 {{- define "groundx.metrics.cache.userinfo" -}}
-{{- $p := include "groundx.metrics.cache.password" . -}}
-{{- $u := include "groundx.metrics.cache.username" . -}}
-{{- if eq $p "" -}}
-{{- else if eq $u "" -}}
-{{- printf ":%s@" (urlquery $p | replace "+" "%20") -}}
-{{- else -}}
-{{- printf "%s:%s@" (urlquery $u | replace "+" "%20") (urlquery $p | replace "+" "%20") -}}
-{{- end -}}
+{{- include "groundx.cache.formatUserinfo" (dict "username" (include "groundx.metrics.cache.username" .) "password" (include "groundx.metrics.cache.password" .)) -}}
 {{- end }}
 
 {{- define "groundx.metrics.cache.confEnabled" -}}
@@ -429,4 +421,24 @@ false
     "timeout"    ""
     "type"       "ClusterIP"
   | toYaml -}}
+{{- end }}
+
+{{/* Use the first configured endpoint as a whole, including its own credentials. */}}
+{{- define "groundx.cache.external" -}}
+{{- range . -}}
+  {{- if and . .addr -}}
+    {{- mergeOverwrite (dict "port" 6379 "isCluster" true "ssl" false "username" "" "password" "" "type" "redis") . | toYaml -}}
+    {{- break -}}
+  {{- end -}}
+{{- end -}}
+{{- end }}
+
+{{- define "groundx.imageLinks.cache.settings" -}}
+{{- $service := get .root.Values .service | default dict -}}
+{{- $shared := dig "imageLinks" dict (.root.Values.cache | default dict) -}}
+{{- $endpoint := merge (dict "username" ($shared.username | default "") "password" ($shared.password | default "")) ($shared.existing | default dict) -}}
+{{- with (include "groundx.cache.external" (list $service.cache $endpoint) | fromYaml) -}}
+{{- dict "addr" (printf "%s:%v" .addr .port) "notCluster" (not .isCluster)
+         "ssl" .ssl "username" .username "password" .password | toYaml -}}
+{{- end -}}
 {{- end }}

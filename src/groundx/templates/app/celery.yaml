@@ -111,7 +111,7 @@ spec:
         - name: wait-for-cache
           image: {{ include "groundx.busybox.image" $ }}
           imagePullPolicy: {{ include "groundx.busybox.pull" $ | quote }}
-          command: ['sh', '-c', "until nc -z {{ printf "%s %v" (include "groundx.cache.addr" $) (include "groundx.cache.port" $) }}; do echo waiting for cache; sleep 2; done"]
+          command: {{ include "groundx.celery.waitForCache" (dict "root" $ "entry" $entry "addr" (include "groundx.cache.addr" $) "port" (include "groundx.cache.port" $)) }}
 {{- if hasKey $dpnd "file" }}
         - name: wait-for-file-storage
           image: {{ include "groundx.busybox.image" $ }}
