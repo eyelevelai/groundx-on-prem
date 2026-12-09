@@ -20,7 +20,7 @@
         metadata:
           annotations:
             config-hash: ded9b3db0f8c2b7ad05cd6e314b37896d8566049f776d9794de8fe6c54d430dd
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -360,7 +360,7 @@
         metadata:
           annotations:
             config-hash: 80984f2c4c5a566db5f4dd7a3c86abb0733bb079165671ca808e888a3cd8f9af
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -651,7 +651,7 @@
         metadata:
           annotations:
             config-hash: ea698157e5a248cb307974eaf0b410f6b3b67dfa9c1de3ee0df957acbe0d63f9
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -772,7 +772,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -815,8 +815,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -829,7 +829,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -904,21 +904,21 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteMany
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: eyelevel-pv
 'cloud: inference':
   1: |
@@ -942,7 +942,7 @@
         metadata:
           annotations:
             config-hash: ee08bac837fd0b5d03247a0adf90a0c701ac0eb33366345411d030892fcd5aee
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -1281,7 +1281,7 @@
         metadata:
           annotations:
             config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -1571,7 +1571,7 @@
         metadata:
           annotations:
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -1692,7 +1692,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -1735,8 +1735,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -1749,7 +1749,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -1823,21 +1823,21 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteMany
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: gke-filestore-rwx
 'default: inference':
   1: |
@@ -1861,7 +1861,7 @@
         metadata:
           annotations:
             config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -2200,7 +2200,7 @@
         metadata:
           annotations:
             config-hash: 90d8d3d124b674c0682da50361feded1ac99639c608b03372420c8d6942bc5cc
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -2490,7 +2490,7 @@
         metadata:
           annotations:
             config-hash: 99f41ef2cfafc8c53d00c72d079fe6433f24db2e19f2e5ce76160425923f03b9
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -2611,7 +2611,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -2654,8 +2654,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -2668,7 +2668,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -2742,21 +2742,21 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteMany
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: eyelevel-pv
 'disabled: inference':
 'empty: inference':
@@ -2781,7 +2781,7 @@
         metadata:
           annotations:
             config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -3120,7 +3120,7 @@
         metadata:
           annotations:
             config-hash: 90d8d3d124b674c0682da50361feded1ac99639c608b03372420c8d6942bc5cc
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -3410,7 +3410,7 @@
         metadata:
           annotations:
             config-hash: 99f41ef2cfafc8c53d00c72d079fe6433f24db2e19f2e5ce76160425923f03b9
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -3531,7 +3531,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -3574,8 +3574,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -3588,7 +3588,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -3662,21 +3662,21 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteMany
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: eyelevel-pv
 'existing: inference':
   1: |
@@ -3700,7 +3700,7 @@
         metadata:
           annotations:
             config-hash: c0fd6181dc4f06430f79dc5b9ba3163043f6d66ee708cf047b162cd5af10283e
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -4039,7 +4039,7 @@
         metadata:
           annotations:
             config-hash: 5d5ecc9ccedb41694e7a07b79380b55a743c3a46abd9252407f19567d8b8dbe9
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -4330,7 +4330,7 @@
         metadata:
           annotations:
             config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -4676,7 +4676,7 @@
         metadata:
           annotations:
             config-hash: 1fe84656d42aeaadd42f108c33efed189e6cbe10a886b815e2733c0de6d3653e
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -4800,7 +4800,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -4843,8 +4843,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -4857,7 +4857,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -4932,21 +4932,21 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   4: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteMany
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: eyelevel-pv
 'extract.ingest: inference':
   1: |
@@ -4970,7 +4970,7 @@
         metadata:
           annotations:
             config-hash: 1d139f28dba5a9fb4a4b6dba8d718da2e27b00df9162b71a6380513262f6eb7b
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -5309,7 +5309,7 @@
         metadata:
           annotations:
             config-hash: 58a2df1961226517dde68430c4cde9ff29487e1dae3dcbf8c7027af93a9fd243
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -5430,7 +5430,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -5473,8 +5473,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -5487,7 +5487,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -5561,21 +5561,21 @@
               name: host-usr-bin
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   4: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteOnce
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: ebs-gp3-rwo
 'extract.oai: inference':
   1: |
@@ -5599,7 +5599,7 @@
         metadata:
           annotations:
             config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -5946,7 +5946,7 @@
         metadata:
           annotations:
             config-hash: 364d310c3a4698228f16f87c9d27d7514f33f981bd09c259b3bf7fb69cf0d449
-            config-models-hash: 06ba464c30a765382364510ccee1e65088f7d2acbc11a746b7d14d84c220dd3b
+            config-models-hash: 6524378bf322a3963b00cf5ec8f112ca6088a6df869914ec84da04fd9b70aa41
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             prometheus.io/port: "8081"
             supervisord-hash: 64861f085534e94eab9679d4f0765de4e6822eea933ed51e5f89de4ee6ef588a
@@ -6251,7 +6251,7 @@
         metadata:
           annotations:
             config-hash: 341d44e61c7b48386a4bc1cb6bb40ea2b700340e1c5d76472f7c18777811f057
-            config-models-hash: 06ba464c30a765382364510ccee1e65088f7d2acbc11a746b7d14d84c220dd3b
+            config-models-hash: 6524378bf322a3963b00cf5ec8f112ca6088a6df869914ec84da04fd9b70aa41
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 62429b7d6875038f28d26085c3a09c13dbd3e34551f024758f70de0ffd261491
           labels:
@@ -6540,7 +6540,7 @@
         metadata:
           annotations:
             config-hash: e3e55899a2ad709cb04aae6178d9d39ba8089f3a82339d4541992a330e7d0246
-            config-models-hash: 06ba464c30a765382364510ccee1e65088f7d2acbc11a746b7d14d84c220dd3b
+            config-models-hash: 6524378bf322a3963b00cf5ec8f112ca6088a6df869914ec84da04fd9b70aa41
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             prometheus.io/port: "8081"
             supervisord-hash: aab0e41919214a099977bfc5c15dcaf32056b6efccec345913992dd655ded478
@@ -6650,7 +6650,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -6693,8 +6693,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/myapp.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/myapp/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/myapp/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] myapp.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/myapp.tar.gz.part.$PART $URL && { echo "Downloaded myapp.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -6707,7 +6707,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping myapp.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/myapp.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip myapp.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping myapp.tar.gz.part.$part complete..."
@@ -6800,7 +6800,7 @@
         metadata:
           annotations:
             config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-inference
@@ -7091,7 +7091,7 @@
         metadata:
           annotations:
             config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
             app: ranker-inference
@@ -7333,7 +7333,7 @@
         metadata:
           annotations:
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
             app: summary-inference
@@ -7426,7 +7426,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -7469,8 +7469,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -7483,7 +7483,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -7537,21 +7537,21 @@
               name: supervisord-volume
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteMany
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: eyelevel-pv
 'openshift: inference':
   1: |
@@ -7575,7 +7575,7 @@
         metadata:
           annotations:
             config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-inference
@@ -7856,7 +7856,7 @@
         metadata:
           annotations:
             config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
             app: ranker-inference
@@ -8090,7 +8090,7 @@
         metadata:
           annotations:
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
             app: summary-inference
@@ -8181,7 +8181,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -8224,8 +8224,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -8238,7 +8238,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -8286,21 +8286,21 @@
               name: supervisord-volume
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteMany
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: eyelevel-pv
 'phoenix: inference':
   1: |
@@ -8324,7 +8324,7 @@
         metadata:
           annotations:
             config-hash: 0815a333c8e2dadefbae5a65cf18a9a95ad3e27b2d654f7ac9e9f3d5a6eb161b
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-inference
@@ -8607,7 +8607,7 @@
         metadata:
           annotations:
             config-hash: 42531a5b3e71b2717e16ee81e69bd953744e418bbd246e89b45e1bc763d22bfb
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
             app: ranker-inference
@@ -8843,7 +8843,7 @@
         metadata:
           annotations:
             config-hash: 303137171c8c7bb69bfb0c4c4d1f73d31384a1fd40a4cf2ac410b059b2f270da
-            config-models-hash: 529542d6881ddf622683f3bc8516205a5707660e0a921243b32fd51fd3573f4f
+            config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
             app: summary-inference
@@ -8939,7 +8939,7 @@
                 - |
                   dir=/workspace/hf_models_cache
                   lock="$dir/download.lock"
-                  marker="$dir/complete.g34b-092526"
+                  marker="$dir/complete.g4e4b-120126"
                   wait_limit=3600
 
                   if [ -f "$marker" ]; then
@@ -8982,8 +8982,8 @@
                   echo "Model downloading started..."
                   rm -f "$dir/downloading" "$dir"/summary.tar.*
 
-                  echo "00 01 02 03 04" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
-                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g34b-092526.tar.gz.part.$PART; \
+                  echo "00 01 02" | tr ' ' '\n' | xargs -n 1 -P 5 -I {} sh -c \
+                    'MAX_RETRIES=3; RETRIES=0; SUCCESS=0; PART={}; URL=https://upload.groundx.ai/summary/model/current/g4e4b-120126.tar.gz.part.$PART; \
                     while [ $RETRIES -lt $MAX_RETRIES ]; do \
                       echo "Download [attempt $RETRIES] summary.tar.gz.part.$PART"; \
                       wget -q -O /workspace/hf_models_cache/summary.tar.gz.part.$PART $URL && { echo "Downloaded summary.tar.gz.part.$PART successfully."; SUCCESS=1; break; }; \
@@ -8996,7 +8996,7 @@
                     exit 1
                   fi
 
-                  for part in 00 01 02 03 04; do
+                  for part in 00 01 02; do
                     echo "Unzipping summary.tar.gz.part.$part..."
                     tar -xzf /workspace/hf_models_cache/summary.tar.gz.part.$part -C /workspace/hf_models_cache/ || { echo "Failed to unzip summary.tar.gz.part.$part. No completion marker written." >&2; exit 1; }
                     echo "Unzipping summary.tar.gz.part.$part complete..."
@@ -9044,20 +9044,20 @@
               name: supervisord-volume
             - name: model-volume
               persistentVolumeClaim:
-                claimName: summary-model
+                claimName: summary-model-40gi
   6: |
     apiVersion: v1
     kind: PersistentVolumeClaim
     metadata:
       labels:
         app: summary-inference
-      name: summary-model
+      name: summary-model-40gi
       namespace: eyelevel
     spec:
       accessModes:
         - ReadWriteMany
       resources:
         requests:
-          storage: 20Gi
+          storage: 40Gi
       storageClassName: openshift-cephfs-rwx
 'workspace-enabled: inference':

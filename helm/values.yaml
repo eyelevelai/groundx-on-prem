@@ -636,7 +636,7 @@ extract:
     disruptionBudget:
       enabled: false
     maxTasksPerChild: 1
-    imageTransport: data_url
+    imageTransport: remote_url
     targetLongEdgePx: 1000
     minLongEdgePx: 900
     jpegQualities:

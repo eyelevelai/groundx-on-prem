@@ -98,7 +98,10 @@
             - command:
                 - sh
                 - -c
-                - until nc -z cache.eyelevel.svc.cluster.local 6379; do echo waiting for cache; sleep 2; done
+                - until nc -z "$1" "$2"; do echo waiting for cache; sleep 2; done
+                - --
+                - external-cache.example.com
+                - "6379"
               image: public.ecr.aws/c9r4x6y5/eyelevel/busybox:1.0.0
               imagePullPolicy: IfNotPresent
               name: wait-for-cache
@@ -263,7 +266,10 @@
             - command:
                 - sh
                 - -c
-                - until nc -z cache.eyelevel.svc.cluster.local 6379; do echo waiting for cache; sleep 2; done
+                - until nc -z "$1" "$2"; do echo waiting for cache; sleep 2; done
+                - --
+                - external-cache.example.com
+                - "6379"
               image: public.ecr.aws/c9r4x6y5/eyelevel/busybox:1.0.0
               imagePullPolicy: IfNotPresent
               name: wait-for-cache
@@ -401,7 +407,10 @@
             - command:
                 - sh
                 - -c
-                - until nc -z cache.eyelevel.svc.cluster.local 6379; do echo waiting for cache; sleep 2; done
+                - until nc -z "$1" "$2"; do echo waiting for cache; sleep 2; done
+                - --
+                - external-cache.example.com
+                - "6379"
               image: public.ecr.aws/c9r4x6y5/eyelevel/busybox:1.0.0
               imagePullPolicy: IfNotPresent
               name: wait-for-cache
@@ -537,7 +546,10 @@
             - command:
                 - sh
                 - -c
-                - until nc -z cache.eyelevel.svc.cluster.local 6379; do echo waiting for cache; sleep 2; done
+                - until nc -z "$1" "$2"; do echo waiting for cache; sleep 2; done
+                - --
+                - external-cache.example.com
+                - "6379"
               image: public.ecr.aws/c9r4x6y5/eyelevel/busybox:1.0.0
               imagePullPolicy: IfNotPresent
               name: wait-for-cache
@@ -670,7 +682,10 @@
             - command:
                 - sh
                 - -c
-                - until nc -z cache.eyelevel.svc.cluster.local 6379; do echo waiting for cache; sleep 2; done
+                - until nc -z "$1" "$2"; do echo waiting for cache; sleep 2; done
+                - --
+                - external-cache.example.com
+                - "6379"
               image: public.ecr.aws/c9r4x6y5/eyelevel/busybox:1.0.0
               imagePullPolicy: IfNotPresent
               name: wait-for-cache
@@ -803,7 +818,10 @@
             - command:
                 - sh
                 - -c
-                - until nc -z cache.eyelevel.svc.cluster.local 6379; do echo waiting for cache; sleep 2; done
+                - until nc -z "$1" "$2"; do echo waiting for cache; sleep 2; done
+                - --
+                - external-cache.example.com
+                - "6379"
               image: public.ecr.aws/c9r4x6y5/eyelevel/busybox:1.0.0
               imagePullPolicy: IfNotPresent
               name: wait-for-cache

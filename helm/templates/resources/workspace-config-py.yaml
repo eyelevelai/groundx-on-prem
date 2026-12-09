@@ -18,9 +18,9 @@ stringData:
 
     settings = Settings(
         allowed_commands={{ include "groundx.workspace.allowedCommands" . | quote }},
-        celery_broker_url={{ include "groundx.workspace.celeryBrokerUrl" . | quote }},
+        celery_broker_url={{ include "groundx.celery.url" (dict "root" . "service" "workspace" "field" "celeryBrokerUrl") | quote }},
         celery_global_keyprefix={{ include "groundx.workspace.celeryGlobalKeyprefix" . | quote }},
-        celery_result_backend={{ include "groundx.workspace.celeryResultBackend" . | quote }},
+        celery_result_backend={{ include "groundx.celery.url" (dict "root" . "service" "workspace" "field" "celeryResultBackend") | quote }},
         celery_task_always_eager={{ if eq (printf "%v" (include "groundx.workspace.celeryTaskAlwaysEager" .)) "true" }}True{{ else }}False{{ end }},
         celery_task_soft_time_limit_seconds={{ include "groundx.workspace.celerySoftTimeLimitSeconds" . }},
         command_timeout_seconds={{ include "groundx.workspace.commandTimeoutSeconds" . }},

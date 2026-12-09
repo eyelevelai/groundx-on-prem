@@ -277,6 +277,16 @@ tests:
       - ./files/values.disabled.yaml
     asserts:
       - matchSnapshot: {}
+  - it: "Metrics counts Workspace jobs on the default broker"
+    templates:
+      - ../templates/resources/config-yaml.yaml
+    set:
+      workspace.enabled: true
+      workspace.token: test
+    asserts:
+      - matchRegex:
+          path: stringData["config.yaml"]
+          pattern: 'target: workspace_queue\s+threshold: [0-9]+\s+celeryGlobalKeyprefix: "\{workspace\}"'
   - it: "enabled: workspace metrics config"
     templates:
       - ../templates/resources/config-yaml.yaml
