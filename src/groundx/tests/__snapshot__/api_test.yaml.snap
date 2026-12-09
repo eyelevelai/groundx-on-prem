@@ -19,7 +19,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 12d78cdd587a51bcb7ebf5af6c8872d7f1f8f4152175071dc503b226ba269583
+            config-hash: 5d294161b2042fcf6aae69a77d709474a3d18a8f081bfa88c685c531490bf871
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -161,7 +161,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 80984f2c4c5a566db5f4dd7a3c86abb0733bb079165671ca808e888a3cd8f9af
+            config-hash: 2a286ea51a3bccf6777c3039da05518494028a67ee17a2c7b4f01e0735441b14
             gunicorn-conf-hash: 6fbeb844eb8ce604087b86894fac71d0b4b9607d1131f40032a62b0882c642b4
           labels:
             app: ranker-api
@@ -606,7 +606,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 1a3a2f023bfcd922f9e67fc1100bb4f5b34e3b03513c80d5de2226fbef681569
+            config-hash: 8197596236a465d1de6f253ecf1a29c9d9a145879dbdd8f3e86130a543e7ccc1
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -747,7 +747,7 @@
       template:
         metadata:
           annotations:
-            config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
+            config-hash: f238887e1f7cd44c9fefdd86b121be1258e8701ab8280e7747915f89df84a4c3
             gunicorn-conf-hash: 6fbeb844eb8ce604087b86894fac71d0b4b9607d1131f40032a62b0882c642b4
           labels:
             app: ranker-api
@@ -1032,7 +1032,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: d9297982af4168094be5d499352ba0c7752d8159ceba719be14a23e5307d1379
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -1173,7 +1173,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 90d8d3d124b674c0682da50361feded1ac99639c608b03372420c8d6942bc5cc
+            config-hash: 2486cdece25addfa79cebfbde3df3c01a7c6b6db1fc751f2876bb69bfb32a198
             gunicorn-conf-hash: 6fbeb844eb8ce604087b86894fac71d0b4b9607d1131f40032a62b0882c642b4
           labels:
             app: ranker-api
@@ -1459,7 +1459,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: d9297982af4168094be5d499352ba0c7752d8159ceba719be14a23e5307d1379
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -1600,7 +1600,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 90d8d3d124b674c0682da50361feded1ac99639c608b03372420c8d6942bc5cc
+            config-hash: 2486cdece25addfa79cebfbde3df3c01a7c6b6db1fc751f2876bb69bfb32a198
             gunicorn-conf-hash: 6fbeb844eb8ce604087b86894fac71d0b4b9607d1131f40032a62b0882c642b4
           labels:
             app: ranker-api
@@ -1885,7 +1885,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5326560ebc335a832d5b084c947e691d3fc49492f37533e8796210d4722765a3
+            config-hash: 3b8c89d2efc246d4abfd4baa1eaf4ea77e56b545efe0b068b31cdb1a85704212
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -2026,7 +2026,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5d5ecc9ccedb41694e7a07b79380b55a743c3a46abd9252407f19567d8b8dbe9
+            config-hash: 52564b161c8ed3e82a96c609d8274c179c04079ee3ce2aeb81aca8d1f19fa85b
             gunicorn-conf-hash: 6fbeb844eb8ce604087b86894fac71d0b4b9607d1131f40032a62b0882c642b4
           labels:
             app: ranker-api
@@ -2329,7 +2329,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: be9ba027decbfe48a9935ac857e3b160793092b29c0720810a75b955662c6fe4
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -2778,7 +2778,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 34ecf902bba4ab13212343c7738fba69995e865922a70ab1a4e53b6a782b105a
+            config-hash: 51ab47670c361dd3a8533a31e675ca80f09df52ea59318bc795af202709ffd25
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -3220,7 +3220,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: be9ba027decbfe48a9935ac857e3b160793092b29c0720810a75b955662c6fe4
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -3366,7 +3366,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5b0e156bb86eaeb30efdafa27a00d9e17579a1ca9830fa03097d7d8133405f1b
+            config-hash: 8e2a48a62ab7f50ff00cfd1c329fe399fcc183d2238b0bab89a135db9b7c1645
             gunicorn-conf-hash: 4de3b4edb71ba98512f34fb07950e5c501be3570c05ac56e53c1a8bd9d1d87dc
           labels:
             app: myapp-api
@@ -3508,7 +3508,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 341d44e61c7b48386a4bc1cb6bb40ea2b700340e1c5d76472f7c18777811f057
+            config-hash: bda111e1353b40802656954c413d02b84c4fed8ad65e924f90b5a8b4315eddce
             gunicorn-conf-hash: 232ba70fe1aea9fdea49e19a59e629b600218b11d899d2e732d09d588a955948
             prometheus.io/port: "8081"
           labels:
@@ -3754,7 +3754,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: a059119d87c2de8cecabef831e2d6416dc271daeaa088c4537857a2b7871fbf9
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -3895,7 +3895,7 @@
       template:
         metadata:
           annotations:
-            config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
+            config-hash: f238887e1f7cd44c9fefdd86b121be1258e8701ab8280e7747915f89df84a4c3
             gunicorn-conf-hash: 6fbeb844eb8ce604087b86894fac71d0b4b9607d1131f40032a62b0882c642b4
           labels:
             app: ranker-api
@@ -4180,7 +4180,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: a059119d87c2de8cecabef831e2d6416dc271daeaa088c4537857a2b7871fbf9
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -4315,7 +4315,7 @@
       template:
         metadata:
           annotations:
-            config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
+            config-hash: f238887e1f7cd44c9fefdd86b121be1258e8701ab8280e7747915f89df84a4c3
             gunicorn-conf-hash: 6fbeb844eb8ce604087b86894fac71d0b4b9607d1131f40032a62b0882c642b4
           labels:
             app: ranker-api
@@ -4735,7 +4735,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 0fc6c0b783942d8aac8aa267423de4ee6b0b7483007a471480b0734f75629f0f
+            config-hash: 047697a5a584fe703ed0931129c2bcb4bbaad92009c2e1b8388c3ba227fffd77
             gunicorn-conf-hash: 2095cc7d0f249c6b79325f8e5afc5fc7f5ecba9b37a89f3b5224ae80f73c9d25
           labels:
             app: layout-api
@@ -4872,7 +4872,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 42531a5b3e71b2717e16ee81e69bd953744e418bbd246e89b45e1bc763d22bfb
+            config-hash: efcef032251344fb19fbe276c7b100a1dd80bcd207b0c72e1a0fba431f442328
             gunicorn-conf-hash: 6fbeb844eb8ce604087b86894fac71d0b4b9607d1131f40032a62b0882c642b4
           labels:
             app: ranker-api
