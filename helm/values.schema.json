@@ -1357,6 +1357,7 @@
                 "required": ["name"],
               "additionalProperties": false
             },
+            "tableRecoveryEnabled": { "type": "boolean" },
             "threads": { "type": "integer" },
             "timeout": { "type": "integer", "minimum": 1, "maximum": 250 },
             "tolerations": { "type": "array" },
