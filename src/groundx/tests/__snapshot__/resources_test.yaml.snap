@@ -9,7 +9,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -84,8 +84,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             apiKey: 00000000-0000-0000-0000-000000000000
             baseURL: http://summary-api.eyelevel.svc.cluster.local
@@ -346,6 +346,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -1068,7 +1069,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -1142,8 +1143,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             apiKey: 00000000-0000-0000-0000-000000000000
             baseURL: http://summary-api.eyelevel.svc.cluster.local
@@ -1429,7 +1430,7 @@
         save_queue = "save_agents_queue"
 
         agent_settings = AgentSettings(
-            image_transport="data_url",
+            image_transport="remote_url",
             service="openai",
         )
 
@@ -1625,6 +1626,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -2680,7 +2682,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -2743,8 +2745,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             baseURL: http://summary-api.eyelevel.svc.cluster.local
             maxInputTokens: 100000
@@ -3012,6 +3014,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -3729,7 +3732,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -3792,8 +3795,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             baseURL: http://summary-api.eyelevel.svc.cluster.local
             maxInputTokens: 100000
@@ -4061,6 +4064,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -4777,7 +4781,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -5120,6 +5124,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -5728,7 +5733,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -5789,8 +5794,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             baseURL: http://summary-api.eyelevel.svc.cluster.local
             maxInputTokens: 100000
@@ -6059,10 +6064,11 @@
 
         agent_settings = AgentSettings(
             api_base="http://summary-api.eyelevel.svc.cluster.local",
-            model_id="google/gemma-3-4b-it",
-            image_transport="data_url",
+            model_id="google/gemma-4-E4B-it",
+            image_transport="remote_url",
             service="eyelevel",
         )
+        env = dict(brokerIsCluster=True)
 
         container_settings = ContainerSettings(
             broker="rediss://X.X.X.use2.cache.amazonaws.com:6379/0",
@@ -6251,6 +6257,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -6685,7 +6692,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -6759,8 +6766,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             apiKey: 00000000-0000-0000-0000-000000000000
             baseURL: http://summary-api.eyelevel.svc.cluster.local
@@ -7055,14 +7062,15 @@
 
         agent_settings = AgentSettings(
             api_base="http://summary-api.eyelevel.svc.cluster.local",
-            model_id="google/gemma-3-4b-it",
-            image_transport="data_url",
+            model_id="google/gemma-4-E4B-it",
+            image_transport="remote_url",
             service="eyelevel",
             reasoning_effort=None,
             model_kwargs={
               "max_tokens": 2000,
             },
         )
+        env = dict(brokerIsCluster=True)
 
         container_settings = ContainerSettings(
             broker="rediss://X.X.X.use2.cache.amazonaws.com:6379/0",
@@ -7254,6 +7262,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -7678,7 +7687,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -7997,9 +8006,10 @@
 
         agent_settings = AgentSettings(
             model_id="gpt-6.2-sol",
-            image_transport="data_url",
+            image_transport="remote_url",
             service="openai",
         )
+        env = dict(brokerIsCluster=True)
 
         container_settings = ContainerSettings(
             broker="rediss://X.X.X.use2.cache.amazonaws.com:6379/0",
@@ -8188,6 +8198,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -8550,8 +8561,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             baseURL: http://summary-api.eyelevel.svc.cluster.local
             maxInputTokens: 100000
@@ -8858,8 +8869,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             baseURL: http://summary-api.eyelevel.svc.cluster.local
             maxInputTokens: 100000
@@ -9125,7 +9136,7 @@
             maxInputTokens = 50000,
             maxOutputTokens = 2000,
             maxRequests = 2,
-            name = "google/gemma-3-8b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 10,
           ),
         )
@@ -9188,8 +9199,8 @@
                 - en
 
         engines:
-          google/gemma-3-8b-it:
-            engineID: "google/gemma-3-8b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             baseURL: http://myapp-api.eyelevel.svc.cluster.local
             maxInputTokens: 50000
@@ -9459,6 +9470,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="test-project",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="google",
             podMemory="2Gi",
@@ -10154,7 +10166,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -10228,8 +10240,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             apiKey: 00000000-0000-0000-0000-000000000000
             baseURL: http://summary-api.eyelevel.svc.cluster.local
@@ -10499,6 +10511,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -11192,7 +11205,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -11266,8 +11279,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             apiKey: 00000000-0000-0000-0000-000000000000
             baseURL: http://summary-api.eyelevel.svc.cluster.local
@@ -11537,6 +11550,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -12230,7 +12244,7 @@
             maxInputTokens = 100000,
             maxOutputTokens = 4096,
             maxRequests = 1,
-            name = "google/gemma-3-4b-it",
+            name = "google/gemma-4-E4B-it",
             swapSpace = 16,
           ),
         )
@@ -12306,8 +12320,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             apiKey: 00000000-0000-0000-0000-000000000000
             baseURL: http://summary-api.eyelevel.svc.cluster.local
@@ -12595,7 +12609,7 @@
         save_queue = "save_agents_queue"
 
         agent_settings = AgentSettings(
-            image_transport="data_url",
+            image_transport="remote_url",
             service="openai",
         )
 
@@ -12792,6 +12806,7 @@
             ocrBase="layout/raw/",
             ocrCredentials="credentials.json",
             ocrProject="",
+            ocrTableRecoveryEnabled=False,
             ocrTimeout=120,
             ocrType="tesseract",
             podMemory="2Gi",
@@ -13556,8 +13571,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             baseURL: http://summary-api.eyelevel.svc.cluster.local
             maxInputTokens: 100000
@@ -13895,8 +13910,8 @@
                 - en
 
         engines:
-          google/gemma-3-4b-it:
-            engineID: "google/gemma-3-4b-it"
+          google/gemma-4-E4B-it:
+            engineID: "google/gemma-4-E4B-it"
             service: eyelevel
             apiKey: 00000000-0000-0000-0000-000000000000
             baseURL: http://summary-api.eyelevel.svc.cluster.local

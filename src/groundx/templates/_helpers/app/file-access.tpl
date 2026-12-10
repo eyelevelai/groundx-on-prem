@@ -2,17 +2,21 @@
 {{- if dig "enabled" false (.Values.fileAccess | default dict) -}}true{{- else -}}false{{- end -}}
 {{- end }}
 
-{{- define "groundx.fileAccess.validate" -}}
-{{- $in := .Values.fileAccess | default dict -}}
-{{- range $alias := dig "trustedOrigins" list $in -}}
+{{- define "groundx.file.validateTrustedOrigins" -}}
+{{- range $alias := .origins -}}
   {{- if contains "@" $alias -}}
-    {{- fail "fileAccess.trustedOrigins must not contain credentials" -}}
+    {{- fail (printf "%s must not contain credentials" $.field) -}}
   {{- end -}}
   {{- $url := urlParse $alias -}}
   {{- if or (ne $url.scheme "https") (empty $url.host) (not (empty $url.userinfo)) (not (empty $url.query)) (not (empty $url.fragment)) (and (ne $url.path "") (ne $url.path "/")) -}}
-    {{- fail "fileAccess.trustedOrigins entries must be HTTPS origins without credentials, query, fragment or nonroot path" -}}
+    {{- fail (printf "%s entries must be HTTPS origins without credentials, query, fragment or nonroot path" $.field) -}}
   {{- end -}}
 {{- end -}}
+{{- end }}
+
+{{- define "groundx.fileAccess.validate" -}}
+{{- $in := .Values.fileAccess | default dict -}}
+{{- include "groundx.file.validateTrustedOrigins" (dict "field" "fileAccess.trustedOrigins" "origins" $in.trustedOrigins) -}}
 {{- if eq (include "groundx.fileAccess.create" .) "true" -}}
 {{- $in := .Values.fileAccess -}}
 {{- if not $in.originsPrivate -}}

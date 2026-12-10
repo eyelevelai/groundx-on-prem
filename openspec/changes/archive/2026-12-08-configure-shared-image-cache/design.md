@@ -1,0 +1,1 @@
+Helm must select the first endpoint with an address from the service’s `cache` block and `cache.imageLinks.existing`, with the topology, TLS and credentials of the selected cache. Without an override, services must use the main cache. Render the selected connection into the Go and Python configurations.

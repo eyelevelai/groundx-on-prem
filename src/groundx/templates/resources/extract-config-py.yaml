@@ -16,10 +16,14 @@
 {{- if eq $ic "true" }}
 {{- include "groundx.extract.agent.validateImageSettings" . -}}
 {{- $fs := (include "groundx.extract.file.settings" . | fromYaml) -}}
-{{- $aliases := include "groundx.file.urlAliases" (dict "root" . "settings" $fs) | fromJsonArray -}}
+{{- $extractOrigins := dig "file" "trustedOrigins" list (.Values.extract | default dict) -}}
+{{- include "groundx.file.validateTrustedOrigins" (dict "field" "extract.file.trustedOrigins" "origins" $extractOrigins) -}}
+{{- $aliases := include "groundx.file.urlAliases" (dict "root" . "settings" $fs "origins" $extractOrigins) | fromJsonArray -}}
 {{- $requiredUploadFields := list -}}
 {{- if .Values.fileAccess.enabled -}}{{- $requiredUploadFields = list "public_read" "storage_endpoint" -}}{{- end -}}
 {{- if $aliases -}}{{- $requiredUploadFields = append $requiredUploadFields "url_aliases" -}}{{- end -}}
+{{- $signing := get $fs "signingEndpoint" -}}
+{{- if $signing -}}{{- $requiredUploadFields = append $requiredUploadFields "signing_endpoint" -}}{{- end -}}
 {{- $svc := include "groundx.extract.serviceName" . -}}
 {{- $bucketSuffix := printf "%s/" (get $fs "bucketName") -}}
 {{- $st := include "groundx.extract.file.storageType" . -}}
@@ -50,7 +54,7 @@ stringData:
         ContainerUploadSettings,
         GroundXSettings,
     )
-    {{- if or .Values.fileAccess.enabled $aliases }}
+    {{- if or .Values.fileAccess.enabled $aliases $signing }}
     if not { {{- range $i, $field := $requiredUploadFields }}{{ if $i }}, {{ end }}{{ $field | quote }}{{ end }}}.issubset(ContainerUploadSettings.model_fields):
         raise RuntimeError({{ if .Values.fileAccess.enabled }}"private extraction storage requires a compatible GroundX SDK"{{ else }}"extraction storage aliases require a compatible GroundX SDK"{{ end }})
     {{- end }}
@@ -93,6 +97,26 @@ stringData:
         {{- end }}
     )
 
+    {{- $imageCache := include "groundx.imageLinks.cache.settings" (dict "root" . "service" "extract") | fromYaml }}
+    {{- $extract := .Values.extract | default dict }}
+    {{- if or $imageCache $extract.celeryBrokerUrl $extract.celeryResultBackend }}
+    env = dict(
+        {{- if $imageCache }}
+        imageLinkBroker={{ printf "%s://%s%s/0" (ternary "rediss" "redis" $imageCache.ssl) (include "groundx.cache.formatUserinfo" $imageCache) $imageCache.addr | quote }},
+        imageLinkBrokerIsCluster={{ ternary "False" "True" $imageCache.notCluster }},
+        {{- else if eq (include "groundx.cache.isCluster" . | trim | lower) "true" }}
+        brokerIsCluster=True,
+        {{- end }}
+        {{- range $field := list "celeryBrokerUrl" "celeryResultBackend" }}
+        {{- with get $extract $field }}
+        {{ $field }}={{ . | quote }},
+        {{- end }}
+        {{- end }}
+    )
+    {{- else if eq (include "groundx.cache.isCluster" . | trim | lower) "true" }}
+    env = dict(brokerIsCluster=True)
+    {{- end }}
+
     container_settings = ContainerSettings(
         broker={{ printf "%s://%s%s:%v/0" (include "groundx.cache.scheme" .) (include "groundx.cache.userinfo" .) (include "groundx.cache.addr" .) (include "groundx.cache.port" .) | quote }},
         broker_type={{ include "groundx.cache.type" . | quote }},
@@ -107,6 +131,9 @@ stringData:
         metrics_broker={{ printf "%s://%s%s:%v/0" (include "groundx.metrics.cache.scheme" .) (include "groundx.metrics.cache.userinfo" .) (include "groundx.metrics.cache.addr" .) (include "groundx.metrics.cache.port" .) | quote }},
         service={{ $svc | quote }},
         upload=ContainerUploadSettings(
+            {{- if $signing }}
+            signing_endpoint={{ $signing | quote }},
+            {{- end }}
             {{- if $aliases }}
             url_aliases={{ $aliases | toJson }},
             {{- end }}

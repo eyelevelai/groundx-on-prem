@@ -104,6 +104,7 @@ false
 {{- dict
     "baseDomain" $domain
     "bucketDomain" $domain
+    "bucketScheme" $scheme
     "bucketSSL" (eq $scheme "https")
     "scheme" $scheme
     "ssl" (eq $scheme "https")
@@ -214,25 +215,32 @@ false
 {{- printf "%s://%s/%s" $scheme $domain $suffix -}}
 {{- end }}
 
+{{- define "groundx.file.sameStore" -}}
+{{- $primary := include "groundx.file.settings" .root | fromYaml -}}
+{{- $sameStore := true -}}
+{{- range $key := list "storageType" "bucketName" "region" -}}
+  {{- if ne (get $.settings $key) (get $primary $key) -}}{{- $sameStore = false -}}{{- end -}}
+{{- end -}}
+{{- if eq (include "groundx.fileAccess.create" .root) "false" -}}
+  {{- if or (ne (get .settings "bucketDomain") (get $primary "bucketDomain")) (ne (get .settings "bucketScheme") (get $primary "bucketScheme")) -}}{{- $sameStore = false -}}{{- end -}}
+{{- end -}}
+{{- $sameStore -}}
+{{- end }}
+
 {{- define "groundx.file.urlAliases" -}}
 {{- $root := .root -}}
 {{- $fs := .settings -}}
 {{- $origins := dig "trustedOrigins" list ($root.Values.fileAccess | default dict) -}}
+{{- $storeOrigins := .origins | default list -}}
 {{- $aliases := list -}}
-{{- if $origins -}}
+{{- if or $origins $storeOrigins -}}
   {{- $primary := include "groundx.file.settings" $root | fromYaml -}}
-  {{- $sameStore := true -}}
-  {{- range $key := list "storageType" "bucketName" "region" -}}
-    {{- if ne (get $fs $key) (get $primary $key) -}}{{- $sameStore = false -}}{{- end -}}
-  {{- end -}}
-  {{- if eq (include "groundx.fileAccess.create" $root) "false" -}}
-    {{- if or (ne (get $fs "bucketDomain") (get $primary "bucketDomain")) (ne (get $fs "bucketScheme") (get $primary "bucketScheme")) -}}{{- $sameStore = false -}}{{- end -}}
-  {{- end -}}
+  {{- $sameStore := eq (include "groundx.file.sameStore" (dict "root" $root "settings" $fs)) "true" -}}
   {{- $native := $fs -}}
   {{- if $sameStore -}}{{- $native = $primary -}}{{- end -}}
   {{- $roots := list (printf "%s://%s" (get $native "bucketScheme") (get $native "bucketDomain")) -}}
   {{- if $sameStore -}}{{- $roots = concat $roots $origins -}}{{- end -}}
-  {{- range $url := $roots -}}
+  {{- range $url := concat $roots $storeOrigins -}}
     {{- $url = trimSuffix "/" $url -}}
     {{- $bucket := printf "/%s" (get $fs "bucketName") -}}
     {{- if and (ne (get $fs "storageType") "s3") (not (hasSuffix $bucket $url)) -}}

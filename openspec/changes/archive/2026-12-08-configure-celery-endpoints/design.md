@@ -1,0 +1,1 @@
+Use the existing Ranker cache as its fallback and the main cache elsewhere. Redis queue overrides also supply the host for the startup check and the Redis URL for task-depth metrics. The worker image cache remains separate.

@@ -321,6 +321,7 @@ layout:
         memory: 256Mi
   ocr:
     # timeout: 120  # per-page Tesseract OCR timeout in seconds, 1-250; ignored when type is google
+    # tableRecoveryEnabled: false  # true re-reads ruled tables Tesseract left empty on scanned pages; those pages take longer; ignored when type is google
     enabled: true
     disruptionBudget:
       enabled: false
@@ -531,6 +532,7 @@ workspace:
 
   # Required when enabled unless existingSecret provides WORKSPACE_RUNNER_TOKEN.
   token: ""
+  # For the prerequisite Secret chart, use its name (default: eyelevel-secret-credentials).
   existingSecret: ""
   ownershipChecksEnabled: true
   publishDryRun: true
@@ -641,6 +643,10 @@ extract:
   enabled: false
   terminalAgentTraceEnabled: false
 
+  # When this extraction bucket has historical URLs, list their HTTPS origins.
+  # file:
+  #   trustedOrigins: [https://old-extract.example.com]
+
   agent:
     enabled: false
     dnsProbe:
@@ -661,7 +667,7 @@ extract:
     disruptionBudget:
       enabled: false
     maxTasksPerChild: 1
-    imageTransport: data_url
+    imageTransport: remote_url
     targetLongEdgePx: 1000
     minLongEdgePx: 900
     jpegQualities:
