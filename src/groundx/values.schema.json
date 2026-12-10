@@ -1357,6 +1357,7 @@
                 "required": ["name"],
               "additionalProperties": false
             },
+            "tableRecoveryEnabled": { "type": "boolean" },
             "threads": { "type": "integer" },
             "timeout": { "type": "integer", "minimum": 1, "maximum": 250 },
             "tolerations": { "type": "array" },
@@ -2987,6 +2988,7 @@
             "password": { "type": "string" },
             "region": { "type": "string" },
             "serviceType": { "type": "string" },
+            "trustedOrigins": { "$ref": "#/properties/fileAccess/properties/trustedOrigins" },
             "url": { "type": "string" },
             "username": { "type": "string" }
           },
