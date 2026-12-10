@@ -19,9 +19,9 @@ stringData:
         brokerType={{ include "groundx.cache.type" . | quote }},
         metricsBroker={{ printf "%s://%s%s:%v/0" (include "groundx.metrics.cache.scheme" .) (include "groundx.metrics.cache.userinfo" .) (include "groundx.metrics.cache.addr" .) (include "groundx.metrics.cache.port" .) | quote }},
         service={{ include "groundx.summary.serviceName" . | quote }},
-        summaryBroker={{ printf "%s://%s%s:%v/0" (include "groundx.cache.scheme" .) (include "groundx.cache.userinfo" .) (include "groundx.cache.addr" .) (include "groundx.cache.port" .) | quote }},
+        summaryBroker={{ include "groundx.celery.url" (dict "root" . "service" "summary" "field" "celeryBrokerUrl") | quote }},
         summaryLog={{ include "groundx.summary.serviceName" . | quote }},
-        summaryResultBroker={{ printf "%s://%s%s:%v/0" (include "groundx.cache.scheme" .) (include "groundx.cache.userinfo" .) (include "groundx.cache.addr" .) (include "groundx.cache.port" .) | quote }},
+        summaryResultBroker={{ include "groundx.celery.url" (dict "root" . "service" "summary" "field" "celeryResultBackend") | quote }},
         validAPIKeys=[
         {{- $apiKey := include "groundx.admin.apiKey" . -}}
         {{- if ne $apiKey "" }}

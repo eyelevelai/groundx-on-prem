@@ -1,0 +1,3 @@
+Change the existing value and helper fallback only; mirror both files into `helm/`. Explicit `pil` and `data_url` values remain valid. The worker owns provider-specific formats and the existing in-memory JPEG fallback for oversized images. No SDK API, storage service, image upload, policy or matching change is needed.
+
+Run the existing render test red before changing the default, then preserve explicit-inline and Bedrock assertions. Patch only affected default snapshot values and run the full Helm gate without snapshot regeneration. New model/provider comparisons run locally through existing debuggers, outside CI. Keep the original running dev configuration for the extraction investigation until its captured comparison completes.

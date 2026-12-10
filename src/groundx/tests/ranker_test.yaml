@@ -9,6 +9,30 @@ set:
     privilegedPassword: fixture-admin-credential
 
 tests:
+  - it: "renders both ranker workers without a chart-managed search backend"
+    templates:
+      - ../templates/app/api.yaml
+      - ../templates/app/inference.yaml
+    values:
+      - ./files/values.disabled.yaml
+    set:
+      ranker.api.enabled: true
+      ranker.inference.enabled: true
+      search.enabled: false
+    asserts:
+      - containsDocument:
+          any: true
+          kind: Deployment
+          apiVersion: apps/v1
+          name: ranker-api
+        template: ../templates/app/api.yaml
+      - containsDocument:
+          any: true
+          kind: Deployment
+          apiVersion: apps/v1
+          name: ranker-inference
+        template: ../templates/app/inference.yaml
+
   - it: "ranker inference uses worker-aware HTTP probes"
     templates:
       - ../templates/app/inference.yaml
