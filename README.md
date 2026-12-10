@@ -763,6 +763,8 @@ extract:
 
 When set, pods use simulated LLM responses instead of external model providers.
 
+For workflow request limits, see the [extraction worker guide](docs/agents/extraction-worker.md).
+
 ## Terminal Extract Diagnostics
 
 Terminal diagnostics are disabled by default. See [extract diagnostics](docs/extract-diagnostics.md) for compatible images, shared and per-pod settings, and rollout requirements.
