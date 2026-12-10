@@ -18,6 +18,7 @@ tests:
       cache.imageLinks.existing.addr: shared.test
       cache.imageLinks.password: shared-only
       extract.cache.addr: extract.test
+      extract.agent.requestLimitWaitSeconds: 2400
       extract.celeryBrokerUrl: redis://queue.test:6380/2
       extract.celeryResultBackend: redis://results.test:6381/3
       extract.cache.isCluster: false
@@ -29,7 +30,7 @@ tests:
         template: ../templates/resources/config-yaml.yaml
       - matchRegex:
           path: stringData["config.py"]
-          pattern: '(?s)imageLinkBroker="rediss://extract\.test:6379/0",\s+imageLinkBrokerIsCluster=False'
+          pattern: '(?s)env = dict\(\s+agentRequestLimit=\{"queueWaitSeconds": 2400\},\s+imageLinkBroker="rediss://extract\.test:6379/0",\s+imageLinkBrokerIsCluster=False'
         template: ../templates/resources/extract-config-py.yaml
       - matchRegex:
           path: stringData["config.py"]

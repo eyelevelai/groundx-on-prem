@@ -99,8 +99,12 @@ stringData:
 
     {{- $imageCache := include "groundx.imageLinks.cache.settings" (dict "root" . "service" "extract") | fromYaml }}
     {{- $extract := .Values.extract | default dict }}
-    {{- if or $imageCache $extract.celeryBrokerUrl $extract.celeryResultBackend }}
+    {{- $hasWait := hasKey $extract.agent "requestLimitWaitSeconds" }}
+    {{- if or $imageCache $extract.celeryBrokerUrl $extract.celeryResultBackend $hasWait }}
     env = dict(
+        {{- if $hasWait }}
+        agentRequestLimit={"queueWaitSeconds": {{ $extract.agent.requestLimitWaitSeconds }}},
+        {{- end }}
         {{- if $imageCache }}
         imageLinkBroker={{ printf "%s://%s%s/0" (ternary "rediss" "redis" $imageCache.ssl) (include "groundx.cache.formatUserinfo" $imageCache) $imageCache.addr | quote }},
         imageLinkBrokerIsCluster={{ ternary "False" "True" $imageCache.notCluster }},
