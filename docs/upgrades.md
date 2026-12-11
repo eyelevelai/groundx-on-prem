@@ -6,6 +6,7 @@ Before a GroundX application upgrade, follow the [database migration requirement
 
 - [Redis TLS upgrades](#redis-tls-upgrades)
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
+- [Ingest queue dead-letter limits](#ingest-queue-dead-letter-limits)
 - [Private CA for Python clients](#private-ca-for-python-clients)
 - [OpenSearch installation and credentials](#opensearch)
 - [Bundled service node labels](#bundled-service-node-labels)
@@ -49,6 +50,10 @@ What to expect when you upgrade:
 - `groundx`, `layoutWebhook`, `metrics` and `fileAccess` keep their current behavior on older images; the new `drainSeconds` key is ignored until the image reads it.
 - A newer File Access image on an older chart finds no `drainSeconds` and exits with no wait, where it used to wait up to 30 seconds. Upgrade the chart before or together with the images. The chart's default image tags follow the chart version, so this happens on its own unless you pin image tags yourself.
 - To roll back the chart, first remove any `gracePeriod` override you added, because the previous chart's schema rejects the key.
+
+## Ingest queue dead-letter limits
+
+From the cashbot-go release that includes GX-139, the ingest consumers write a failed status on a message's fourth delivery. If an ingest SQS queue has a dead-letter queue with `maxReceiveCount` of 4 or less, raise it to 5 before upgrading, or the message moves to the dead-letter queue before its failed status is written. Queues without a dead-letter queue need no change. If you use large-file delivery, see [large-file delivery](agents/large-file-delivery.md) for the `update` queue.
 
 ## Private CA for Python clients
 

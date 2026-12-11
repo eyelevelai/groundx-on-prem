@@ -132,7 +132,10 @@ AWS region. The chart creates no delivery Kafka topic in this mode. Prefer the
 existing workload-identity or environment-secret configuration for AWS access.
 Queue visibility, retention and dead-letter handling must allow the measured
 upload and recovery envelope. A dead-letter queue on the delivery queue needs
-`maxReceiveCount` of 5 or more. This chart does not provision SQS resources.
+`maxReceiveCount` of 5 or more. With large-file delivery in use, do not put a
+dead-letter queue on the `update` queue: a task with a document waiting for
+large-file delivery is not ended at the delivery limit, so a dead-letter queue
+would drop it. This chart does not provision SQS resources.
 
 Both producer and consumer receive `queues.largeFile`. The chart also
 renders `largeFileRouting`, `largeFileDelivery`, and
