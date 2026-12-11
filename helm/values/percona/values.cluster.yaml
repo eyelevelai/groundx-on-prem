@@ -2,13 +2,35 @@ nameOverride: db-cluster
 
 backup:
   enabled: false
-  nodeSelector:
-    node: eyelevel-cpu-only
 
 haproxy:
   enabled: true
-  nodeSelector:
-    node: eyelevel-cpu-only
+  affinity:
+    advanced:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: node
+                  operator: In
+                  values:
+                    - eyelevel-cpu-only
+            - matchExpressions:
+                - key: eyelevel_node
+                  operator: In
+                  values:
+                    - eyelevel-cpu-only
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app.kubernetes.io/component: haproxy
+                app.kubernetes.io/managed-by: percona-xtradb-cluster-operator
+                app.kubernetes.io/name: percona-xtradb-cluster
+                app.kubernetes.io/part-of: percona-xtradb-cluster
+            matchLabelKeys:
+              - app.kubernetes.io/instance
+            topologyKey: kubernetes.io/hostname
   resources:
     requests:
       cpu: 600m
@@ -17,28 +39,69 @@ haproxy:
 
 logcollector:
   enabled: false
-  nodeSelector:
-    node: eyelevel-cpu-only
-
-nodeSelector:
-  node: eyelevel-cpu-only
 
 pmm:
   enabled: false
-  nodeSelector:
-    node: eyelevel-cpu-only
 
 proxysql:
   enabled: false
-  nodeSelector:
-    node: eyelevel-cpu-only
+  affinity:
+    advanced:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: node
+                  operator: In
+                  values:
+                    - eyelevel-cpu-only
+            - matchExpressions:
+                - key: eyelevel_node
+                  operator: In
+                  values:
+                    - eyelevel-cpu-only
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app.kubernetes.io/component: proxysql
+                app.kubernetes.io/managed-by: percona-xtradb-cluster-operator
+                app.kubernetes.io/name: percona-xtradb-cluster
+                app.kubernetes.io/part-of: percona-xtradb-cluster
+            matchLabelKeys:
+              - app.kubernetes.io/instance
+            topologyKey: kubernetes.io/hostname
 
 pxc:
   configuration: |
     [mysqld]
     pxc_strict_mode=MASTER
-  nodeSelector:
-    node: eyelevel-cpu-only
+  affinity:
+    advanced:
+      nodeAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          nodeSelectorTerms:
+            - matchExpressions:
+                - key: node
+                  operator: In
+                  values:
+                    - eyelevel-cpu-only
+            - matchExpressions:
+                - key: eyelevel_node
+                  operator: In
+                  values:
+                    - eyelevel-cpu-only
+      podAntiAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app.kubernetes.io/component: pxc
+                app.kubernetes.io/managed-by: percona-xtradb-cluster-operator
+                app.kubernetes.io/name: percona-xtradb-cluster
+                app.kubernetes.io/part-of: percona-xtradb-cluster
+            matchLabelKeys:
+              - app.kubernetes.io/instance
+            topologyKey: kubernetes.io/hostname
   persistence:
     size: 20Gi
   resources:

@@ -1,5 +1,17 @@
-nodeSelector:
-  node: eyelevel-cpu
+affinity:
+  nodeAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      nodeSelectorTerms:
+        - matchExpressions:
+            - key: node
+              operator: In
+              values:
+                - eyelevel-cpu
+        - matchExpressions:
+            - key: eyelevel_node
+              operator: In
+              values:
+                - eyelevel-cpu
 replicas: 1
 
 image:

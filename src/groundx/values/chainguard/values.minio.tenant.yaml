@@ -7,12 +7,22 @@ tenant:
     accessKey: minio
     secretKey: minio123
   name: minio-tenant
-  nodeSelector:
-    node: eyelevel-cpu
   pools:
     - name: minio-tenant-pool-0
-      nodeSelector:
-        node: eyelevel-cpu
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node
+                    operator: In
+                    values:
+                      - eyelevel-cpu
+              - matchExpressions:
+                  - key: eyelevel_node
+                    operator: In
+                    values:
+                      - eyelevel-cpu
       resources:
         requests:
           cpu: 100m
