@@ -57,6 +57,7 @@ stream:
   # SQS queue visibility must be at least 10 minutes.
   # Upload/process/summary workers can shorten visibility to 5 minutes, renewed every minute.
   # A DLQ on any ingest queue needs maxReceiveCount >= 5; the update queue should have no DLQ.
+  # A task with a routed document is not ended at the limit, so a DLQ on update would drop it.
   topics:
     preProcess:
       type: sqs
