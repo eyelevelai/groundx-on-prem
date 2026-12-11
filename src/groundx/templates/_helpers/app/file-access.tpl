@@ -211,6 +211,8 @@ enabled: false
 {{- if dig "caSecretName" "" (.Values.fileAccess | default dict) }}
 - name: SSL_CERT_FILE
   value: /var/run/groundx/file-access/ca.crt
+- name: REQUESTS_CA_BUNDLE
+  value: /var/run/groundx/file-access/ca.crt
 {{- end }}
 {{- end }}
 

@@ -2783,6 +2783,7 @@
             },
             "serviceType": { "type": "string" },
             "maxTasksPerChild": { "type": "integer" },
+            "requestLimitWaitSeconds": { "type": "integer", "minimum": 1 },
             "imageTransport": {
               "type": "string",
               "enum": ["pil", "data_url", "remote_url"]

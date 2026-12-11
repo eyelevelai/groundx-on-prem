@@ -124,12 +124,14 @@ Qualify the selected storage backend independently; a render is not acceptance.
   hash. Provision role permissions and verify native AWS access independently.
 - `caSecretName` optionally references a Secret containing `ca.crt`. The chart
   mounts it read-only at `/var/run/groundx/file-access/ca.crt` and sets
-  `SSL_CERT_FILE` in every GroundX application workload, the metrics server and
+  `SSL_CERT_FILE` and `REQUESTS_CA_BUNDLE` (read by Python `requests`
+  clients) in every GroundX application workload, the metrics server and
   the migration Job included, whether or not file access is enabled. Create the
   Secret in the chart namespace before the install or upgrade that sets
   `caSecretName`; a missing Secret or `ca.crt` key stops those pods from
-  starting. Use a complete trust bundle when those processes also contact other
-  HTTPS services. An empty value uses system trust. Provision certificates outside the chart and restart affected
+  starting. `ca.crt` must hold the public root CAs plus the private CA, because both
+  variables replace the container's default roots and a private-CA-only bundle
+  breaks calls to public HTTPS endpoints. An empty value uses system trust. Provision certificates outside the chart and restart affected
   consumers after rotating credentials or trust Secrets; env imports and existing
   TLS client pools do not reload through the config hash.
 - `tlsSecretName` is required for a chart-managed gateway ingress. Set

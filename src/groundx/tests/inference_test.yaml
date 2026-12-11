@@ -353,6 +353,11 @@ tests:
             name: SSL_CERT_FILE
             value: /var/run/groundx/file-access/ca.crt
       - contains:
+          path: spec.template.spec.initContainers[?(@.name=="init-layout")].env
+          content:
+            name: REQUESTS_CA_BUNDLE
+            value: /var/run/groundx/file-access/ca.crt
+      - contains:
           path: spec.template.spec.initContainers[?(@.name=="init-layout")].volumeMounts
           content:
             name: file-access-ca
@@ -363,6 +368,22 @@ tests:
           content:
             secretRef:
               name: file-store-credentials
+  - it: "summary inference main container sets REQUESTS_CA_BUNDLE to the operator CA"
+    templates:
+      - ../templates/app/inference.yaml
+    values:
+      - ../values.yaml
+    set:
+      fileAccess.caSecretName: private-ca
+    documentSelector:
+      path: metadata.name
+      value: summary-inference
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: REQUESTS_CA_BUNDLE
+            value: /var/run/groundx/file-access/ca.crt
   - it: "ranker gracePeriod of zero fails schema validation before anything renders (polarity: reject before state)"
     templates:
       - ../templates/app/inference.yaml

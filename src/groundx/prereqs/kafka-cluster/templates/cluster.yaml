@@ -43,8 +43,16 @@ spec:
                     operator: In
                     values:
                     - "{{ .Values.node }}"
+                - matchExpressions:
+                  - key: eyelevel_node
+                    operator: In
+                    values:
+                    - "{{ .Values.node }}"
         tolerations:
           - key: "node"
+            value: "{{ .Values.node }}"
+            effect: "NoSchedule"
+          - key: "eyelevel_node"
             value: "{{ .Values.node }}"
             effect: "NoSchedule"
   entityOperator:

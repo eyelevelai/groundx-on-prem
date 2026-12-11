@@ -8,8 +8,20 @@ objectStore:
       name: pool-0
       volumesPerServer: 1
       size: 20Gi
-      nodeSelector:
-        node: eyelevel-cpu-only
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node
+                    operator: In
+                    values:
+                      - eyelevel-cpu-only
+              - matchExpressions:
+                  - key: eyelevel_node
+                    operator: In
+                    values:
+                      - eyelevel-cpu-only
       resources:
         requests:
           cpu: 100m

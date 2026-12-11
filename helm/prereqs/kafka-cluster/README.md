@@ -23,7 +23,7 @@ When installing this subchart standalone, always pass `-n <ns>` where `<ns>` equ
 chart's `.Values.namespace`:
 
 ```bash
-helm install groundx-kafka-cluster groundx/groundx-strimzi-kafka-cluster --version 0.2.7 \
+helm install groundx-kafka-cluster groundx/groundx-strimzi-kafka-cluster --version 0.2.8 \
   -n <ns>
 ```
 
@@ -84,7 +84,7 @@ Then run the ordered procedure:
    ```bash
    helm upgrade <operator-release> oci://quay.io/strimzi-helm/strimzi-kafka-operator \
      --version 0.50.1 -n <namespace> \
-     --set replicas=1 --set nodeSelector.node=eyelevel-cpu-only \
+     -f helm/values/strimzi/values.yaml \
      --wait
    ```
 
@@ -209,9 +209,9 @@ Then run the ordered procedure:
    kubectl delete clusterrole strimzi-v1-api-conversion --ignore-not-found
    kubectl delete serviceaccount strimzi-v1-api-conversion -n <namespace> --ignore-not-found
    ```
-4. **Only then run `helm upgrade` to chart `0.2.7`** (the `v1`-only template shape). Running the
+4. **Only then run `helm upgrade` to chart `0.2.7` or later** (the `v1`-only template shape). Running the
    `helm upgrade` before steps 1 through 3 complete points the still-`v1beta2`-serving operator at
-   CRs the `0.2.7` chart renders as `v1`, which the pre-migration operator cannot reconcile. Apply
+   CRs that chart `0.2.7` and later render as `v1`, which the pre-migration operator cannot reconcile. Apply
    the `cluster.version`/`cluster.metaVersion` pin from the Preconditions here, and use the
    namespace the Preconditions confirmed.
 
@@ -224,7 +224,7 @@ prior state to move.
 | Key | Default | Notes |
 | --- | --- | --- |
 | `serviceName` | `stream` | Name prefix for the `Kafka`/`KafkaNodePool` resources. |
-| `node` | `eyelevel-cpu-only` | Node-affinity/toleration selector for the Kafka pods. |
+| `node` | `eyelevel-cpu-only` | The Kafka pods run on nodes labelled `eyelevel_node` or `node` with this value, and tolerate a `NoSchedule` taint with this value on either key. |
 | `cluster.port` | `9092` | Internal Kafka listener port. |
 | `cluster.replicas` | `1` | Drives the replication-factor config block (`default.replication.factor` etc). Must not exceed `nodepool.replicas` — the render fails otherwise. |
 | `cluster.version` | unset | Optional Kafka version passthrough. See "Upgrading an existing 0.1.x install" above for when this must be pinned. |
