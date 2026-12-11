@@ -11,6 +11,7 @@
 - [Cluster Requirements](#cluster-requirements)
   - [Background](#background)
     - [Node Groups](#node-groups)
+    - [Bundled Service Node Labels](#bundled-service-node-labels)
     - [Required Compute Resources](#required-compute-resources)
       - [Chip Architecture](#chip-architecture)
       - [Supported GPUs](#supported-gpus)
@@ -156,6 +157,10 @@ eyelevel-gpu-layout
 eyelevel-gpu-ranker
 eyelevel-gpu-summary
 ```
+
+#### Bundled Service Node Labels
+
+The bundled Percona, OpenSearch, AIStor, S4 and Strimzi settings files in `helm/values/`, and the `groundx-strimzi-kafka-cluster` chart from version 0.2.8, run on nodes labelled either `eyelevel_node` or `node`. Earlier settings files and Kafka chart 0.2.7 need the `node` label. If these pods are Pending on nodes labelled only `eyelevel_node`, see [Bundled service node labels](docs/upgrades.md#bundled-service-node-labels).
 
 #### Required Compute Resources
 
