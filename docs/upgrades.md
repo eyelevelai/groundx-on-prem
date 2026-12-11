@@ -6,6 +6,7 @@ Before a GroundX application upgrade, follow the [database migration requirement
 
 - [Redis TLS upgrades](#redis-tls-upgrades)
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
+- [Ingest queue dead-letter limits](#ingest-queue-dead-letter-limits)
 - [Private CA for Python clients](#private-ca-for-python-clients)
 - [OpenSearch installation and credentials](#opensearch)
 - [Bundled service node labels](#bundled-service-node-labels)
@@ -49,6 +50,10 @@ What to expect when you upgrade:
 - `groundx`, `layoutWebhook`, `metrics` and `fileAccess` keep their current behavior on older images; the new `drainSeconds` key is ignored until the image reads it.
 - A newer File Access image on an older chart finds no `drainSeconds` and exits with no wait, where it used to wait up to 30 seconds. Upgrade the chart before or together with the images. The chart's default image tags follow the chart version, so this happens on its own unless you pin image tags yourself.
 - To roll back the chart, first remove any `gracePeriod` override you added, because the previous chart's schema rejects the key.
+
+## Ingest queue dead-letter limits
+
+Go service images with the shared ingest delivery limit write a failed status on a message's fourth delivery. This applies to the `preProcess`, `process`, `summary`, `update` and `upload` queues. SQS moves a message to the dead-letter queue once its receive count exceeds `maxReceiveCount`. At 3 or less, the message leaves before its failed status is written. At 4, the status is written, but a failed write gets no retry. Raise it to 5 or more before upgrading. Queues without a dead-letter queue need no change. If you use large-file delivery, see [large-file delivery](agents/large-file-delivery.md) for the `update` queue.
 
 ## Private CA for Python clients
 
