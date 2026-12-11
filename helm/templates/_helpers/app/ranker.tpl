@@ -9,44 +9,29 @@
 {{- if not (empty (dig "addr" "" $in)) -}}true{{- else -}}false{{- end -}}
 {{- end }}
 
-{{- define "groundx.ranker.cache.addr" -}}
-{{- $b := .Values.ranker | default dict -}}
-{{- $in := dig "cache" dict $b -}}
-{{- if eq (include "groundx.ranker.cache.existing" .) "true" -}}
-{{ dig "addr" "" $in }}
+{{- define "groundx.ranker.cache.field" -}}
+{{- $ranker := .root.Values.ranker | default dict -}}
+{{- with (include "groundx.cache.external" (list $ranker.cache) | fromYaml) -}}
+{{ get . $.field }}
 {{- else -}}
-{{ include "groundx.cache.addr" . }}
+{{ include (printf "groundx.cache.%s" .field) .root }}
 {{- end -}}
+{{- end }}
+
+{{- define "groundx.ranker.cache.addr" -}}
+{{ include "groundx.ranker.cache.field" (dict "root" . "field" "addr") }}
 {{- end }}
 
 {{- define "groundx.ranker.cache.port" -}}
-{{- $b := .Values.ranker | default dict -}}
-{{- $in := dig "cache" dict $b -}}
-{{- if eq (include "groundx.ranker.cache.existing" .) "true" -}}
-{{ dig "port" 6379 $in }}
-{{- else -}}
-{{ include "groundx.cache.port" . }}
-{{- end -}}
+{{ include "groundx.ranker.cache.field" (dict "root" . "field" "port") }}
 {{- end }}
 
 {{- define "groundx.ranker.cache.ssl" -}}
-{{- $b := .Values.ranker | default dict -}}
-{{- $in := dig "cache" dict $b -}}
-{{- if eq (include "groundx.ranker.cache.existing" .) "true" -}}
-{{ dig "ssl" false $in }}
-{{- else -}}
-{{ include "groundx.cache.ssl" . }}
-{{- end -}}
+{{ include "groundx.ranker.cache.field" (dict "root" . "field" "ssl") }}
 {{- end }}
 
 {{- define "groundx.ranker.cache.isCluster" -}}
-{{- $b := .Values.ranker | default dict -}}
-{{- $in := dig "cache" dict $b -}}
-{{- if eq (include "groundx.ranker.cache.existing" .) "true" -}}
-{{ dig "isCluster" "true" $in }}
-{{- else -}}
-{{ include "groundx.cache.isCluster" . }}
-{{- end -}}
+{{ include "groundx.ranker.cache.field" (dict "root" . "field" "isCluster") }}
 {{- end }}
 
 {{- define "groundx.ranker.cache.notCluster" -}}
@@ -60,44 +45,19 @@
 {{- end }}
 
 {{- define "groundx.ranker.cache.type" -}}
-{{- $b := .Values.ranker | default dict -}}
-{{- $in := dig "cache" dict $b -}}
-{{- if eq (include "groundx.ranker.cache.existing" .) "true" -}}
-{{ dig "type" "redis" $in }}
-{{- else -}}
-{{ include "groundx.cache.type" . }}
-{{- end -}}
+{{ include "groundx.ranker.cache.field" (dict "root" . "field" "type") }}
 {{- end }}
 
 {{- define "groundx.ranker.cache.password" -}}
-{{- $b := .Values.ranker | default dict -}}
-{{- $in := dig "cache" dict $b -}}
-{{- if eq (include "groundx.ranker.cache.existing" .) "true" -}}
-{{ dig "password" "" $in }}
-{{- else -}}
-{{ include "groundx.cache.password" . }}
-{{- end -}}
+{{ include "groundx.ranker.cache.field" (dict "root" . "field" "password") }}
 {{- end }}
 
 {{- define "groundx.ranker.cache.username" -}}
-{{- $b := .Values.ranker | default dict -}}
-{{- $in := dig "cache" dict $b -}}
-{{- if eq (include "groundx.ranker.cache.existing" .) "true" -}}
-{{ dig "username" "" $in }}
-{{- else -}}
-{{ include "groundx.cache.username" . }}
-{{- end -}}
+{{ include "groundx.ranker.cache.field" (dict "root" . "field" "username") }}
 {{- end }}
 
 {{- define "groundx.ranker.cache.userinfo" -}}
-{{- $p := include "groundx.ranker.cache.password" . -}}
-{{- $u := include "groundx.ranker.cache.username" . -}}
-{{- if eq $p "" -}}
-{{- else if eq $u "" -}}
-{{- printf ":%s@" (urlquery $p | replace "+" "%20") -}}
-{{- else -}}
-{{- printf "%s:%s@" (urlquery $u | replace "+" "%20") (urlquery $p | replace "+" "%20") -}}
-{{- end -}}
+{{- include "groundx.cache.formatUserinfo" (dict "username" (include "groundx.ranker.cache.username" .) "password" (include "groundx.ranker.cache.password" .)) -}}
 {{- end }}
 
 {{- define "groundx.ranker.cache.settings" -}}

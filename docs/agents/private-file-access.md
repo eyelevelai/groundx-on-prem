@@ -1,6 +1,6 @@
 # Private file access deployment contract
 
-`fileAccess.enabled` defaults to `false`. Existing storage, worker configuration,
+`fileAccess.enabled` defaults to `false`. Default storage, worker configuration,
 workloads and ingress manifests remain unchanged while it is disabled. A set
 `caSecretName` still delivers its CA bundle, and nonempty `trustedOrigins` configures
 existing storage readers without creating a gateway (see below). Enabling
@@ -33,6 +33,54 @@ as well as generated pages/crops. Do not enable anonymous storage reads or set
 `True` to bypass a failed image check. Verify full public/protected PNG/JPG/PDF
 extraction, not only chart rendering or downloads. Internal file reads must reuse
 service credentials and existing document authorization regardless of customer policy.
+
+## Model image delivery
+
+With compatible SDK and worker images, authorized internal byte reads use the
+existing S3, MinIO/AIStor or S4 client. URL-based model requests use native signed
+GETs for owned public and protected images, so storage serves the image bytes.
+Model image delivery defaults to links. Explicit inline/Base64 settings remain
+available; compatible workers retain mandatory Base64 and Bedrock formats and
+the existing in-memory JPEG fallback for oversized requests.
+
+For inherited extraction storage, `groundx.extract.file.settings` passes
+`fileAccess.signingEndpoint` when FileAccess is enabled, otherwise
+`file.signingEndpoint`, as SDK `upload.signing_endpoint`. A distinct extraction
+store does not inherit the primary store's signing endpoint. Private storage
+addresses and TLS alone do not enable model links. Without a signing endpoint,
+S3 keeps its AWS route and MinIO/S4 retain their existing fallback.
+
+The document lifetime applies, shortened by existing credential expiry.
+Go and Python reuse a signed URL when both read the same Redis database.
+Set `cache.imageLinks` once for both workers. Set `summaryClient.cache`
+or `extract.cache` to override it for one service. Service overrides use the fields of `ranker.cache`. The shared
+cache uses `existing.addr`, with `username` and `password` beside `existing`,
+like `cache.metrics`. An address selects the entire
+connection, including its own credentials. Without either block, the service
+uses its main cache. Celery and metrics keep their configured endpoints.
+
+```yaml
+cache:
+  imageLinks:
+    existing:
+      addr: sessions.example.internal
+      port: 6379
+      isCluster: true
+      ssl: true
+```
+
+Helm writes the selected connection to Cashbot's `imageLinks.session` and
+Extraction Agents' `config.py` as a Redis URL in `env["imageLinkBroker"]`
+with `imageLinkBrokerIsCluster`. Outside Helm, either worker can read
+`GROUNDX_IMAGE_LINK_CACHE` as JSON, for example `{"addr":"sessions.example.internal:6379","ssl":true,"notCluster":false}`.
+An explicit file setting wins over the environment, which wins over the main cache.
+Native summary workers load their own Cashbot config.
+
+The signing-endpoint field requires a compatible SDK; generated configuration
+rejects an older SDK before storage initialization. Publish the SDK and build
+compatible images before adopting the field. Verify native downloads, repeated
+URLs, unchanged dev extraction/RAG and Redis memory/connections before rollout.
+Qualify the selected storage backend independently; a render is not acceptance.
 
 ## Endpoints and secrets
 
@@ -147,8 +195,10 @@ unchanged. Historical HTTP references can resolve internally through a configure
 HTTPS root; callers still require HTTPS before sending authentication headers.
 
 Primary aliases apply to extraction only when backend, native endpoint, bucket
-and region identify the same store. A separate `extract.file` store retains its
-own current/native roots without those primary aliases. Alias recognition never
+and region identify the same store. For a separate extraction bucket, list its historical HTTPS origins in
+`extract.file.trustedOrigins`. These use the same validation and URL construction
+as primary origins and apply only to extraction. Extraction also accepts the
+primary origins when both use the same store. Alias recognition never
 grants document access or replaces native signed-link authority. Native grants
 retain their exact signed HTTP transport and do not retry through store credentials.
 

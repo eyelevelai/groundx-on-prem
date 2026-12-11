@@ -174,6 +174,15 @@
     "cache": {
       "type": "object",
       "properties": {
+        "imageLinks": {
+          "type": "object",
+          "properties": {
+            "existing": { "$ref": "#/properties/cache/properties/existing" },
+            "username": { "$ref": "#/properties/cache/properties/username" },
+            "password": { "$ref": "#/properties/cache/properties/password" }
+          },
+          "additionalProperties": false
+        },
         "affinity": { "type": "object" },
         "annotations": { "type": "object" },
         "containerPort": { "type": "integer" },
@@ -798,6 +807,8 @@
     "summary": {
       "type": "object",
       "properties": {
+        "celeryBrokerUrl": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "celeryResultBackend": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
         "api": {
           "type": "object",
           "properties": {
@@ -1056,6 +1067,8 @@
     "layout": {
       "type": "object",
       "properties": {
+        "celeryBrokerUrl": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "celeryResultBackend": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
         "api": {
           "type": "object",
           "properties": {
@@ -1344,6 +1357,7 @@
                 "required": ["name"],
               "additionalProperties": false
             },
+            "tableRecoveryEnabled": { "type": "boolean" },
             "threads": { "type": "integer" },
             "timeout": { "type": "integer", "minimum": 1, "maximum": 250 },
             "tolerations": { "type": "array" },
@@ -2148,6 +2162,8 @@
     "ranker": {
       "type": "object",
       "properties": {
+        "celeryBrokerUrl": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "celeryResultBackend": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
         "cache": {
           "type": "object",
           "properties": {
@@ -2328,6 +2344,7 @@
     "summaryClient": {
       "type": "object",
       "properties": {
+        "cache": { "$ref": "#/properties/ranker/properties/cache" },
         "affinity": { "type": "object" },
         "annotations": { "type": "object" },
         "containerPort": { "type": "integer" },
@@ -2689,6 +2706,9 @@
     "extract": {
       "type": "object",
       "properties": {
+        "celeryBrokerUrl": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "celeryResultBackend": { "type": "string", "pattern": "^(rediss?://[^;]+|)$" },
+        "cache": { "$ref": "#/properties/ranker/properties/cache" },
         "agent": {
           "type": "object",
           "properties": {
@@ -2763,6 +2783,7 @@
             },
             "serviceType": { "type": "string" },
             "maxTasksPerChild": { "type": "integer" },
+            "requestLimitWaitSeconds": { "type": "integer", "minimum": 1 },
             "imageTransport": {
               "type": "string",
               "enum": ["pil", "data_url", "remote_url"]
@@ -2968,6 +2989,7 @@
             "password": { "type": "string" },
             "region": { "type": "string" },
             "serviceType": { "type": "string" },
+            "trustedOrigins": { "$ref": "#/properties/fileAccess/properties/trustedOrigins" },
             "url": { "type": "string" },
             "username": { "type": "string" }
           },

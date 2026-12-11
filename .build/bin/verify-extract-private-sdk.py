@@ -31,7 +31,7 @@ def config_source(chart: str, *, private: bool) -> str:
 
 
 def main() -> None:
-    compatible = {"public_read", "storage_endpoint"}.issubset(ContainerUploadSettings.model_fields)
+    compatible = {"public_read", "storage_endpoint", "signing_endpoint"}.issubset(ContainerUploadSettings.model_fields)
     for chart in ("src/groundx", "helm"):
         public = config_source(chart, private=False)
         assert ERROR not in public
@@ -54,6 +54,7 @@ def main() -> None:
                 settings = namespace["container_settings"].upload
                 assert settings.public_read is False
                 assert settings.storage_endpoint == "https://store.internal.example.com:9443"
+                assert settings.signing_endpoint == "https://s3.example.com"
         assert not initialized
     print("private extraction SDK admission passed: " + ("compatible" if compatible else "unsupported SDK rejected"))
 

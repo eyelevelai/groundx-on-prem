@@ -9,6 +9,46 @@ set:
     privilegedPassword: fixture-admin-credential
 
 tests:
+  - it: "extract overrides the shared image cache and summary inherits it"
+    templates:
+      - ../templates/resources/config-yaml.yaml
+      - ../templates/resources/extract-config-py.yaml
+    set:
+      extract.enabled: true
+      cache.imageLinks.existing.addr: shared.test
+      cache.imageLinks.password: shared-only
+      extract.cache.addr: extract.test
+      extract.agent.requestLimitWaitSeconds: 2400
+      extract.celeryBrokerUrl: redis://queue.test:6380/2
+      extract.celeryResultBackend: redis://results.test:6381/3
+      extract.cache.isCluster: false
+      extract.cache.ssl: true
+    asserts:
+      - matchRegex:
+          path: stringData["config.yaml"]
+          pattern: '(?s)imageLinks:\n\s+session:\n\s+addr: shared.test:6379\n\s+notCluster: false\n\s+password: shared-only'
+        template: ../templates/resources/config-yaml.yaml
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: '(?s)env = dict\(\s+agentRequestLimit=\{"queueWaitSeconds": 2400\},\s+imageLinkBroker="rediss://extract\.test:6379/0",\s+imageLinkBrokerIsCluster=False'
+        template: ../templates/resources/extract-config-py.yaml
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'celeryBrokerUrl="redis://queue\.test:6380/2",\s+celeryResultBackend="redis://results\.test:6381/3"'
+        template: ../templates/resources/extract-config-py.yaml
+  - it: inherits native signing without enabling file access
+    templates:
+      - ../templates/resources/extract-config-py.yaml
+    set:
+      extract.enabled: true
+      file.signingEndpoint: https://native.example.com
+    asserts:
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'signing_endpoint="https://native.example.com"'
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: '"signing_endpoint".*issubset\(ContainerUploadSettings.model_fields\)'
   - it: "extract-agent defaults fit one worker on a two-vCPU node"
     templates:
       - ../templates/app/celery.yaml
@@ -63,6 +103,9 @@ tests:
       - ./files/values.extract.ingest.yaml
     asserts:
       - matchSnapshot: {}
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'image_transport="remote_url"'
   - it: "default: phoenix"
     templates:
       - ../templates/resources/extract-config-py.yaml
@@ -351,7 +394,7 @@ tests:
           path: spec.template.spec.containers[0].env
           content:
             name: EXTRACT_AGENT_IMAGE_TRANSPORT
-            value: "data_url"
+            value: "remote_url"
       - contains:
           path: spec.template.spec.containers[0].env
           content:
@@ -529,7 +572,7 @@ tests:
     asserts:
       - matchRegex:
           path: stringData["config.py"]
-          pattern: "image_transport=\"data_url\""
+          pattern: "image_transport=\"remote_url\""
   - it: "bedrock extract config renders service and preserves configured transport"
     templates:
       - ../templates/resources/extract-config-py.yaml
@@ -654,7 +697,7 @@ tests:
           pattern: 'service="bedrock"'
       - notMatchRegex:
           path: stringData["config.py"]
-          pattern: 'model_id="google/gemma-3-4b-it"'
+          pattern: 'model_id='
   - it: "bedrock extract config without a provider key does not inherit the GroundX admin key"
     templates:
       - ../templates/app/celery.yaml
@@ -1152,14 +1195,19 @@ tests:
           path: stringData["config.py"]
           pattern: 'old-files.example.com'
 
-  - it: extraction with a different bucket excludes primary-store origins
+  - it: extraction with a different bucket renders only its own trusted origins
     templates:
       - ../templates/resources/extract-config-py.yaml
     set:
       extract.enabled: true
       extract.file.bucketName: separate-bucket
+      extract.file.url: https://extract.example.com
+      extract.file.trustedOrigins: [https://old-extract.example.com]
       fileAccess.trustedOrigins: [https://old-files.example.com]
     asserts:
+      - matchRegex:
+          path: stringData["config.py"]
+          pattern: 'url_aliases=\["https://extract\.example\.com/separate-bucket/","https://old-extract\.example\.com/separate-bucket/"\]'
       - notMatchRegex:
           path: stringData["config.py"]
           pattern: 'old-files.example.com'

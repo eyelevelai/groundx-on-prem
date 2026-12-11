@@ -19,7 +19,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 12d78cdd587a51bcb7ebf5af6c8872d7f1f8f4152175071dc503b226ba269583
+            config-hash: ded9b3db0f8c2b7ad05cd6e314b37896d8566049f776d9794de8fe6c54d430dd
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -149,7 +149,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 12d78cdd587a51bcb7ebf5af6c8872d7f1f8f4152175071dc503b226ba269583
+            config-hash: ded9b3db0f8c2b7ad05cd6e314b37896d8566049f776d9794de8fe6c54d430dd
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -279,7 +279,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 12d78cdd587a51bcb7ebf5af6c8872d7f1f8f4152175071dc503b226ba269583
+            config-hash: ded9b3db0f8c2b7ad05cd6e314b37896d8566049f776d9794de8fe6c54d430dd
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -409,7 +409,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 12d78cdd587a51bcb7ebf5af6c8872d7f1f8f4152175071dc503b226ba269583
+            config-hash: ded9b3db0f8c2b7ad05cd6e314b37896d8566049f776d9794de8fe6c54d430dd
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -549,7 +549,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 12d78cdd587a51bcb7ebf5af6c8872d7f1f8f4152175071dc503b226ba269583
+            config-hash: ded9b3db0f8c2b7ad05cd6e314b37896d8566049f776d9794de8fe6c54d430dd
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -680,7 +680,7 @@
       template:
         metadata:
           annotations:
-            config-hash: c1973ea15bd9ac85e885f12ece25ff6cbda66e125632e817e4fda068309d5cde
+            config-hash: 2fb3fe85a10dd5c417aee37652fe7ea09396fc42db82b90181e5508f447b7d7d
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -719,7 +719,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -844,7 +844,7 @@
       template:
         metadata:
           annotations:
-            config-hash: c1973ea15bd9ac85e885f12ece25ff6cbda66e125632e817e4fda068309d5cde
+            config-hash: 2fb3fe85a10dd5c417aee37652fe7ea09396fc42db82b90181e5508f447b7d7d
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -990,7 +990,7 @@
       template:
         metadata:
           annotations:
-            config-hash: c1973ea15bd9ac85e885f12ece25ff6cbda66e125632e817e4fda068309d5cde
+            config-hash: 2fb3fe85a10dd5c417aee37652fe7ea09396fc42db82b90181e5508f447b7d7d
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -1136,7 +1136,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 1a3a2f023bfcd922f9e67fc1100bb4f5b34e3b03513c80d5de2226fbef681569
+            config-hash: ee08bac837fd0b5d03247a0adf90a0c701ac0eb33366345411d030892fcd5aee
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -1265,7 +1265,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 1a3a2f023bfcd922f9e67fc1100bb4f5b34e3b03513c80d5de2226fbef681569
+            config-hash: ee08bac837fd0b5d03247a0adf90a0c701ac0eb33366345411d030892fcd5aee
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -1394,7 +1394,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 1a3a2f023bfcd922f9e67fc1100bb4f5b34e3b03513c80d5de2226fbef681569
+            config-hash: ee08bac837fd0b5d03247a0adf90a0c701ac0eb33366345411d030892fcd5aee
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -1523,7 +1523,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 1a3a2f023bfcd922f9e67fc1100bb4f5b34e3b03513c80d5de2226fbef681569
+            config-hash: ee08bac837fd0b5d03247a0adf90a0c701ac0eb33366345411d030892fcd5aee
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -1662,7 +1662,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 1a3a2f023bfcd922f9e67fc1100bb4f5b34e3b03513c80d5de2226fbef681569
+            config-hash: ee08bac837fd0b5d03247a0adf90a0c701ac0eb33366345411d030892fcd5aee
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -1792,7 +1792,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -1921,7 +1921,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -2050,7 +2050,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -2179,7 +2179,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -2318,7 +2318,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -2449,7 +2449,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -2578,7 +2578,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -2707,7 +2707,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -2836,7 +2836,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -2975,7 +2975,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 4adaae49d2cf5be77aaa3be5ed372c23dd728021f01803f2296142d9d2d04a6d
+            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -3105,7 +3105,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5326560ebc335a832d5b084c947e691d3fc49492f37533e8796210d4722765a3
+            config-hash: c0fd6181dc4f06430f79dc5b9ba3163043f6d66ee708cf047b162cd5af10283e
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -3234,7 +3234,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5326560ebc335a832d5b084c947e691d3fc49492f37533e8796210d4722765a3
+            config-hash: c0fd6181dc4f06430f79dc5b9ba3163043f6d66ee708cf047b162cd5af10283e
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -3363,7 +3363,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5326560ebc335a832d5b084c947e691d3fc49492f37533e8796210d4722765a3
+            config-hash: c0fd6181dc4f06430f79dc5b9ba3163043f6d66ee708cf047b162cd5af10283e
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -3492,7 +3492,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5326560ebc335a832d5b084c947e691d3fc49492f37533e8796210d4722765a3
+            config-hash: c0fd6181dc4f06430f79dc5b9ba3163043f6d66ee708cf047b162cd5af10283e
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -3631,7 +3631,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5326560ebc335a832d5b084c947e691d3fc49492f37533e8796210d4722765a3
+            config-hash: c0fd6181dc4f06430f79dc5b9ba3163043f6d66ee708cf047b162cd5af10283e
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -3761,7 +3761,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 78308f99e67dfe2320ee3a82e39e9abed4d74a01b6cfe8fc665bec0b8ee197be
+            config-hash: a5592aee7d2d49f39eebfd107758a5299882f921d2e8b1e7e800c96082b5d2ce
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -3800,7 +3800,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -3926,7 +3926,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 78308f99e67dfe2320ee3a82e39e9abed4d74a01b6cfe8fc665bec0b8ee197be
+            config-hash: a5592aee7d2d49f39eebfd107758a5299882f921d2e8b1e7e800c96082b5d2ce
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -4073,7 +4073,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 78308f99e67dfe2320ee3a82e39e9abed4d74a01b6cfe8fc665bec0b8ee197be
+            config-hash: a5592aee7d2d49f39eebfd107758a5299882f921d2e8b1e7e800c96082b5d2ce
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -4220,7 +4220,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -4353,7 +4353,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -4486,7 +4486,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -4619,7 +4619,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -4762,7 +4762,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -4896,7 +4896,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 7a2eea711ddd4ae8eafd493aa4115b03bc79d4bca6c7518aa16a273f6c275beb
+            config-hash: 38aa981e9e62b3505a4f166df04b1f96a41f0b88f0a1001cf3c07f13ee5bd6ff
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -4935,7 +4935,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -5060,7 +5060,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 7a2eea711ddd4ae8eafd493aa4115b03bc79d4bca6c7518aa16a273f6c275beb
+            config-hash: 38aa981e9e62b3505a4f166df04b1f96a41f0b88f0a1001cf3c07f13ee5bd6ff
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -5206,7 +5206,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 7a2eea711ddd4ae8eafd493aa4115b03bc79d4bca6c7518aa16a273f6c275beb
+            config-hash: 38aa981e9e62b3505a4f166df04b1f96a41f0b88f0a1001cf3c07f13ee5bd6ff
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -5352,7 +5352,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 34ecf902bba4ab13212343c7738fba69995e865922a70ab1a4e53b6a782b105a
+            config-hash: 1d139f28dba5a9fb4a4b6dba8d718da2e27b00df9162b71a6380513262f6eb7b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -5481,7 +5481,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 34ecf902bba4ab13212343c7738fba69995e865922a70ab1a4e53b6a782b105a
+            config-hash: 1d139f28dba5a9fb4a4b6dba8d718da2e27b00df9162b71a6380513262f6eb7b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -5610,7 +5610,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 34ecf902bba4ab13212343c7738fba69995e865922a70ab1a4e53b6a782b105a
+            config-hash: 1d139f28dba5a9fb4a4b6dba8d718da2e27b00df9162b71a6380513262f6eb7b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -5739,7 +5739,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 34ecf902bba4ab13212343c7738fba69995e865922a70ab1a4e53b6a782b105a
+            config-hash: 1d139f28dba5a9fb4a4b6dba8d718da2e27b00df9162b71a6380513262f6eb7b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -5878,7 +5878,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 34ecf902bba4ab13212343c7738fba69995e865922a70ab1a4e53b6a782b105a
+            config-hash: 1d139f28dba5a9fb4a4b6dba8d718da2e27b00df9162b71a6380513262f6eb7b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -6008,7 +6008,7 @@
       template:
         metadata:
           annotations:
-            config-hash: a087924ef41f7340ac7005068d14bfca82943de3029968013f59d50e5eb97270
+            config-hash: 4318f49bfa3efa07541508b5bcea3b221549547ebb0ad8045f766cbac8185545
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -6047,7 +6047,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -6173,7 +6173,7 @@
       template:
         metadata:
           annotations:
-            config-hash: a087924ef41f7340ac7005068d14bfca82943de3029968013f59d50e5eb97270
+            config-hash: 4318f49bfa3efa07541508b5bcea3b221549547ebb0ad8045f766cbac8185545
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -6320,7 +6320,7 @@
       template:
         metadata:
           annotations:
-            config-hash: a087924ef41f7340ac7005068d14bfca82943de3029968013f59d50e5eb97270
+            config-hash: 4318f49bfa3efa07541508b5bcea3b221549547ebb0ad8045f766cbac8185545
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -6467,7 +6467,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -6600,7 +6600,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -6733,7 +6733,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -6866,7 +6866,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -7009,7 +7009,7 @@
       template:
         metadata:
           annotations:
-            config-hash: f5e125078762065d891bd7cc60044a2a0f4955fda12fd5fbabeac6ae132c0777
+            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -7143,7 +7143,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5b0e156bb86eaeb30efdafa27a00d9e17579a1ca9830fa03097d7d8133405f1b
+            config-hash: 364d310c3a4698228f16f87c9d27d7514f33f981bd09c259b3bf7fb69cf0d449
             supervisord-hash: 64861f085534e94eab9679d4f0765de4e6822eea933ed51e5f89de4ee6ef588a
           labels:
             app: myapp-correct
@@ -7273,7 +7273,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5b0e156bb86eaeb30efdafa27a00d9e17579a1ca9830fa03097d7d8133405f1b
+            config-hash: 364d310c3a4698228f16f87c9d27d7514f33f981bd09c259b3bf7fb69cf0d449
             prometheus.io/port: "8081"
             supervisord-hash: 64861f085534e94eab9679d4f0765de4e6822eea933ed51e5f89de4ee6ef588a
           labels:
@@ -7379,7 +7379,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5b0e156bb86eaeb30efdafa27a00d9e17579a1ca9830fa03097d7d8133405f1b
+            config-hash: 364d310c3a4698228f16f87c9d27d7514f33f981bd09c259b3bf7fb69cf0d449
             supervisord-hash: 64861f085534e94eab9679d4f0765de4e6822eea933ed51e5f89de4ee6ef588a
           labels:
             app: myapp-ocr
@@ -7490,7 +7490,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5b0e156bb86eaeb30efdafa27a00d9e17579a1ca9830fa03097d7d8133405f1b
+            config-hash: 364d310c3a4698228f16f87c9d27d7514f33f981bd09c259b3bf7fb69cf0d449
             supervisord-hash: 64861f085534e94eab9679d4f0765de4e6822eea933ed51e5f89de4ee6ef588a
           labels:
             app: myapp-process
@@ -7614,7 +7614,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5b0e156bb86eaeb30efdafa27a00d9e17579a1ca9830fa03097d7d8133405f1b
+            config-hash: 364d310c3a4698228f16f87c9d27d7514f33f981bd09c259b3bf7fb69cf0d449
             supervisord-hash: 64861f085534e94eab9679d4f0765de4e6822eea933ed51e5f89de4ee6ef588a
           labels:
             app: myapp-save
@@ -7745,7 +7745,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -7874,7 +7874,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -8003,7 +8003,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -8132,7 +8132,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -8271,7 +8271,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -8401,7 +8401,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -8524,7 +8524,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -8647,7 +8647,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -8770,7 +8770,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -8903,7 +8903,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 01a921a7559b4af85f56c800168663a3d26b0aec9bcd1a69af5452c25283d4e2
+            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -9027,7 +9027,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5a986c3ed73e7e9e46ac528ae84cd6853e7ec85233207e9c3983106c0d547de3
+            config-hash: e37e0a15bda891b6a0dbee9f4239fe98f23be41d6a1ae8a94dab5c8182c79939
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-agent
@@ -9066,7 +9066,7 @@
                 - name: EXTRACT_AGENT_IMAGE_TARGET_LONG_EDGE_PX
                   value: "1000"
                 - name: EXTRACT_AGENT_IMAGE_TRANSPORT
-                  value: data_url
+                  value: remote_url
                 - name: EXTRACT_AGENT_MAX_IMAGE_PAYLOAD_BYTES
                   value: "41943040"
                 - name: EXTRACT_AGENT_MAX_REQUEST_IMAGES
@@ -9187,7 +9187,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5a986c3ed73e7e9e46ac528ae84cd6853e7ec85233207e9c3983106c0d547de3
+            config-hash: e37e0a15bda891b6a0dbee9f4239fe98f23be41d6a1ae8a94dab5c8182c79939
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-download
@@ -9329,7 +9329,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 5a986c3ed73e7e9e46ac528ae84cd6853e7ec85233207e9c3983106c0d547de3
+            config-hash: e37e0a15bda891b6a0dbee9f4239fe98f23be41d6a1ae8a94dab5c8182c79939
             supervisord-hash: 7422c88afbb473b66d3ddf5360b8b8faf7ae6dbf4acb2b63028072d476e3b361
           labels:
             app: extract-save
@@ -9471,7 +9471,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 0fc6c0b783942d8aac8aa267423de4ee6b0b7483007a471480b0734f75629f0f
+            config-hash: 0815a333c8e2dadefbae5a65cf18a9a95ad3e27b2d654f7ac9e9f3d5a6eb161b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-correct
@@ -9596,7 +9596,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 0fc6c0b783942d8aac8aa267423de4ee6b0b7483007a471480b0734f75629f0f
+            config-hash: 0815a333c8e2dadefbae5a65cf18a9a95ad3e27b2d654f7ac9e9f3d5a6eb161b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-map
@@ -9721,7 +9721,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 0fc6c0b783942d8aac8aa267423de4ee6b0b7483007a471480b0734f75629f0f
+            config-hash: 0815a333c8e2dadefbae5a65cf18a9a95ad3e27b2d654f7ac9e9f3d5a6eb161b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-ocr
@@ -9846,7 +9846,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 0fc6c0b783942d8aac8aa267423de4ee6b0b7483007a471480b0734f75629f0f
+            config-hash: 0815a333c8e2dadefbae5a65cf18a9a95ad3e27b2d654f7ac9e9f3d5a6eb161b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-process
@@ -9981,7 +9981,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 0fc6c0b783942d8aac8aa267423de4ee6b0b7483007a471480b0734f75629f0f
+            config-hash: 0815a333c8e2dadefbae5a65cf18a9a95ad3e27b2d654f7ac9e9f3d5a6eb161b
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-save
@@ -10107,7 +10107,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 48a6a9312e9046fce6d430dd341bed71343301db69c49c7a3208c19b36f7609b
+            config-hash: c1c0ffff186de4c58458395d2462d51141d1e1736b5579164bbe72f4e1779a83
             ocr-credentials-hash: 72a44514058cb545a86c2bc6895318ca8cce3322655796071dbc9a0addfe58ba
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -10247,7 +10247,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 48a6a9312e9046fce6d430dd341bed71343301db69c49c7a3208c19b36f7609b
+            config-hash: c1c0ffff186de4c58458395d2462d51141d1e1736b5579164bbe72f4e1779a83
             ocr-credentials-hash: 72a44514058cb545a86c2bc6895318ca8cce3322655796071dbc9a0addfe58ba
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -10387,7 +10387,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 48a6a9312e9046fce6d430dd341bed71343301db69c49c7a3208c19b36f7609b
+            config-hash: c1c0ffff186de4c58458395d2462d51141d1e1736b5579164bbe72f4e1779a83
             ocr-credentials-hash: 72a44514058cb545a86c2bc6895318ca8cce3322655796071dbc9a0addfe58ba
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -10527,7 +10527,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 48a6a9312e9046fce6d430dd341bed71343301db69c49c7a3208c19b36f7609b
+            config-hash: c1c0ffff186de4c58458395d2462d51141d1e1736b5579164bbe72f4e1779a83
             ocr-credentials-hash: 72a44514058cb545a86c2bc6895318ca8cce3322655796071dbc9a0addfe58ba
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -10677,7 +10677,7 @@
       template:
         metadata:
           annotations:
-            config-hash: 48a6a9312e9046fce6d430dd341bed71343301db69c49c7a3208c19b36f7609b
+            config-hash: c1c0ffff186de4c58458395d2462d51141d1e1736b5579164bbe72f4e1779a83
             ocr-credentials-hash: 72a44514058cb545a86c2bc6895318ca8cce3322655796071dbc9a0addfe58ba
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
