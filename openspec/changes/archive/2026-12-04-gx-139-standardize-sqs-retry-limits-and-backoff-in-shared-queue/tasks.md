@@ -1,6 +1,6 @@
 ## 1. Update the AWS example values comment
 
-- [x] 1.1 Replace the upload-only DLQ line above `stream.topics` in `src/groundx/values/values.aws.services.yaml` with the ingest-queue DLQ (`maxReceiveCount >= 5`), no-DLQ-on-`update`, and queue-server retry delay lines
+- [x] 1.1 Replace the upload-only DLQ line above `stream.topics` in `src/groundx/values/values.aws.services.yaml` with the ingest-queue DLQ (`maxReceiveCount >= 5`), and no-DLQ-on-`update` lines
   check: grep -q "maxReceiveCount >= 5" src/groundx/values/values.aws.services.yaml && grep -q "update queue should have no DLQ" src/groundx/values/values.aws.services.yaml && ! grep -q "Upload DLQs require maxReceiveCount >= 4" src/groundx/values/values.aws.services.yaml
 - [x] 1.2 Mirror the identical lines into `helm/values/values.aws.services.yaml`
   check: grep -q "maxReceiveCount >= 5" helm/values/values.aws.services.yaml && grep -q "update queue should have no DLQ" helm/values/values.aws.services.yaml && cmp src/groundx/values/values.aws.services.yaml helm/values/values.aws.services.yaml

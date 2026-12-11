@@ -57,7 +57,6 @@ stream:
   # SQS queue visibility must be at least 10 minutes.
   # Upload/process/summary workers can shorten visibility to 5 minutes, renewed every minute.
   # A DLQ on any ingest queue needs maxReceiveCount >= 5; the update queue should have no DLQ.
-  # A message the queue server leaves for retry is hidden for 5 minutes, growing to a 15 minute cap.
   topics:
     preProcess:
       type: sqs
