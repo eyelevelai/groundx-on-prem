@@ -22,7 +22,10 @@ existing chart tests before changing it. Reuse the current chart pattern and
 make the smallest change that preserves dependent installs. Extend an existing
 Helm test or render check when it can prove the consequential deployment
 behavior; add a new case only when the existing coverage cannot. Keep required
-render, snapshot, and approval checks.
+render, snapshot, and approval checks. Reuse the owning suite, fixtures and CI
+job before adding another checker or workflow. Name the missing deployment
+failure it detects and account for incremental CI runtime. Preserve lifecycle
+checks when rendering alone cannot prove the behavior.
 
 - Run `.build/bin/validate-helm.sh` for chart logic or snapshot changes. It creates
   the temporary OCR test credentials and verifies the pinned test plugin.

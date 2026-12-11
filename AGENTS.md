@@ -81,14 +81,13 @@ without explicit human authorization.**
   - **`helm/` as an independent source** — **do not edit it independently.** It is a near-identical
     published mirror of `src/groundx` (tests/ removed, `Chart.yaml` reordered). Edit `src/groundx/`
     first, then sync the matching changed files into `helm/` when the change needs to ship through
-    the published chart. Reason: **mirror**. ⚠️ **Enforcement: partial** — there is still no in-repo
-    script that regenerates `helm/` from `src/` or a check that asserts the two trees match in
-    general. `.build/bin/validate-helm.sh` does run
-    `src/groundx/tests/files/verify-probe-mirror-drift.sh` (FRA-145), which renders both trees and
-    fails the gate if the five API-pod probe-timing fields (`livenessProbe`/`readinessProbe`
-    `timeoutSeconds`/`failureThreshold`) disagree between them — a narrow, field-scoped guard, not
-    general mirror-sync enforcement. Every other field pair is still manual sync, latent
-    drift; a prime cleanup target (logged in `service.yaml` `known_gaps`).
+    the published chart. Reason: **mirror**. There is no in-repo regeneration script;
+    sync remains manual. `.build/bin/validate-helm.sh` runs `verify_mirrors()` in
+    `.build/bin/verify-storage-contract.py`, which checks the full template tree
+    for mirror drift. It also runs
+    `src/groundx/tests/files/verify-probe-mirror-drift.sh` (FRA-145) to compare
+    rendered API-pod probe timing. Extend these existing checks for uncovered
+    contracts before adding a parallel mirror checker.
   - **`src/groundx/tests/__snapshot__/*.snap`** — generated golden files. Do not hand-edit casually.
     **Do not regenerate with `helm unittest -u src/groundx`**: the installed `helm-unittest` plugin
     (v1.1.2) drops required empty-render snapshot labels on `-u` regeneration (e.g.
