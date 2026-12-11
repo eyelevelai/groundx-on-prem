@@ -34,6 +34,9 @@ proxysql:
     node: eyelevel-cpu-only
 
 pxc:
+  configuration: |
+    [mysqld]
+    pxc_strict_mode=MASTER
   nodeSelector:
     node: eyelevel-cpu-only
   persistence:
