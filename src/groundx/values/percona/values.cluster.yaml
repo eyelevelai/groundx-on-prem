@@ -73,6 +73,9 @@ proxysql:
             topologyKey: kubernetes.io/hostname
 
 pxc:
+  configuration: |
+    [mysqld]
+    pxc_strict_mode=MASTER
   affinity:
     advanced:
       nodeAffinity:
