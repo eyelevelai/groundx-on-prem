@@ -53,7 +53,7 @@ What to expect when you upgrade:
 
 ## Ingest queue dead-letter limits
 
-From the cashbot-go release that includes GX-139, the ingest consumers write a failed status on a message's fourth delivery. If an ingest SQS queue has a dead-letter queue with `maxReceiveCount` of 4 or less, raise it to 5 before upgrading, or the message moves to the dead-letter queue before its failed status is written. Queues without a dead-letter queue need no change. If you use large-file delivery, see [large-file delivery](agents/large-file-delivery.md) for the `update` queue.
+Go service images with the shared ingest delivery limit write a failed status on a message's fourth delivery. This applies to the `preProcess`, `process`, `summary`, `update` and `upload` queues. SQS moves a message to the dead-letter queue once its receive count exceeds `maxReceiveCount`. At 3 or less, the message leaves before its failed status is written. At 4, the status is written, but a failed write gets no retry. Raise it to 5 or more before upgrading. Queues without a dead-letter queue need no change. If you use large-file delivery, see [large-file delivery](agents/large-file-delivery.md) for the `update` queue.
 
 ## Private CA for Python clients
 
