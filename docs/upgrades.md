@@ -6,6 +6,7 @@ Before a GroundX application upgrade, follow the [database migration requirement
 
 - [Redis TLS upgrades](#redis-tls-upgrades)
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
+- [Private CA for Python clients](#private-ca-for-python-clients)
 - [OpenSearch installation and credentials](#opensearch)
 - [Bundled service node labels](#bundled-service-node-labels)
 - [Persistent storage](#persistent-storage)
@@ -48,6 +49,10 @@ What to expect when you upgrade:
 - `groundx`, `layoutWebhook`, `metrics` and `fileAccess` keep their current behavior on older images; the new `drainSeconds` key is ignored until the image reads it.
 - A newer File Access image on an older chart finds no `drainSeconds` and exits with no wait, where it used to wait up to 30 seconds. Upgrade the chart before or together with the images. The chart's default image tags follow the chart version, so this happens on its own unless you pin image tags yourself.
 - To roll back the chart, first remove any `gracePeriod` override you added, because the previous chart's schema rejects the key.
+
+## Private CA for Python clients
+
+Setting `fileAccess.caSecretName` now also sets `REQUESTS_CA_BUNDLE`, next to `SSL_CERT_FILE`, so Python `requests` clients such as summary-inference trust the private CA. Pods that carry the CA restart on upgrade because their environment changes. Both variables replace the container's default roots, so the Secret's `ca.crt` must hold the public root CAs plus the private CA. See [private file access](agents/private-file-access.md).
 
 ## OpenSearch
 
