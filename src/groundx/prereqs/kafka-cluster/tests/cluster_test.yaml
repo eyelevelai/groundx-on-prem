@@ -70,3 +70,30 @@ tests:
       - equal:
           path: spec.kafka.config["min.insync.replicas"]
           value: 1
+
+  - it: "Kafka pods schedule on a node labelled eyelevel_node or node with the node value, and tolerate a taint on either key"
+    set:
+      node: eyelevel-cpu-memory
+    asserts:
+      - equal:
+          path: spec.kafka.template.pod.affinity.nodeAffinity.requiredDuringSchedulingIgnoredDuringExecution.nodeSelectorTerms
+          value:
+            - matchExpressions:
+                - key: node
+                  operator: In
+                  values:
+                    - eyelevel-cpu-memory
+            - matchExpressions:
+                - key: eyelevel_node
+                  operator: In
+                  values:
+                    - eyelevel-cpu-memory
+      - equal:
+          path: spec.kafka.template.pod.tolerations
+          value:
+            - key: node
+              value: eyelevel-cpu-memory
+              effect: NoSchedule
+            - key: eyelevel_node
+              value: eyelevel-cpu-memory
+              effect: NoSchedule

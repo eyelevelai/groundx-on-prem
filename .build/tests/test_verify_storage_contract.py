@@ -90,10 +90,38 @@ def test_file_present_on_only_one_side_is_rejected():
             raise AssertionError("expected AssertionError for a file present on only one side")
 
 
+def test_percona_cluster_seed_drift_is_rejected():
+    guard = load_guard()
+    relative = "values/percona/values.cluster.yaml"
+    with tempfile.TemporaryDirectory() as directory:
+        root = Path(directory)
+        src_templates, mirror_templates = write_mirrored_tree(
+            root,
+            {"resources/deployment.yaml": "kind: Deployment\n"},
+        )
+        for item in (*guard.MIRRORED_FILES, relative):
+            for side in ("src/groundx", "helm"):
+                target = root / side / item
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text("same: true\n", encoding="utf-8")
+        (root / "helm" / relative).write_text("same: false\n", encoding="utf-8")
+        guard.ROOT = root
+        guard.SRC_TEMPLATES = src_templates
+        guard.MIRROR_TEMPLATES = mirror_templates
+
+        try:
+            guard.verify_mirrors()
+        except AssertionError as exc:
+            assert f"mirrored file drift: {relative}" in str(exc)
+        else:
+            raise AssertionError("expected AssertionError for a drifted Percona cluster seed")
+
+
 def main() -> int:
     test_matching_mirrored_trees_pass()
     test_content_drift_is_rejected()
     test_file_present_on_only_one_side_is_rejected()
+    test_percona_cluster_seed_drift_is_rejected()
     print("verify-storage-contract verify_mirrors tests passed")
     return 0
 

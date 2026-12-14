@@ -16,7 +16,9 @@
 {{- if eq $ic "true" }}
 {{- include "groundx.extract.agent.validateImageSettings" . -}}
 {{- $fs := (include "groundx.extract.file.settings" . | fromYaml) -}}
-{{- $aliases := include "groundx.file.urlAliases" (dict "root" . "settings" $fs) | fromJsonArray -}}
+{{- $extractOrigins := dig "file" "trustedOrigins" list (.Values.extract | default dict) -}}
+{{- include "groundx.file.validateTrustedOrigins" (dict "field" "extract.file.trustedOrigins" "origins" $extractOrigins) -}}
+{{- $aliases := include "groundx.file.urlAliases" (dict "root" . "settings" $fs "origins" $extractOrigins) | fromJsonArray -}}
 {{- $requiredUploadFields := list -}}
 {{- if .Values.fileAccess.enabled -}}{{- $requiredUploadFields = list "public_read" "storage_endpoint" -}}{{- end -}}
 {{- if $aliases -}}{{- $requiredUploadFields = append $requiredUploadFields "url_aliases" -}}{{- end -}}
@@ -97,8 +99,12 @@ stringData:
 
     {{- $imageCache := include "groundx.imageLinks.cache.settings" (dict "root" . "service" "extract") | fromYaml }}
     {{- $extract := .Values.extract | default dict }}
-    {{- if or $imageCache $extract.celeryBrokerUrl $extract.celeryResultBackend }}
+    {{- $hasWait := hasKey $extract.agent "requestLimitWaitSeconds" }}
+    {{- if or $imageCache $extract.celeryBrokerUrl $extract.celeryResultBackend $hasWait }}
     env = dict(
+        {{- if $hasWait }}
+        agentRequestLimit={"queueWaitSeconds": {{ $extract.agent.requestLimitWaitSeconds }}},
+        {{- end }}
         {{- if $imageCache }}
         imageLinkBroker={{ printf "%s://%s%s/0" (ternary "rediss" "redis" $imageCache.ssl) (include "groundx.cache.formatUserinfo" $imageCache) $imageCache.addr | quote }},
         imageLinkBrokerIsCluster={{ ternary "False" "True" $imageCache.notCluster }},

@@ -1,10 +1,16 @@
-# EKS CPU and monitoring cost controls
+# EKS node and monitoring cost controls
 
 The AWS Terraform defaults CPU-only root disks to gp3, 3000 IOPS, and 128 MiB/s. Their default size remains 30 GiB, encrypted, and deleted when the instance terminates. Explicit `nodes.node_groups.cpu_only_nodes.ebs` settings still take precedence. CPU-memory and GPU disk defaults remain unchanged.
 
 The CPU-only node group sets `max_unavailable = 1`. Applying a root disk change through Terraform updates the managed launch template and can replace all nodes in that group. It does not modify existing attached disks in place. Creating a manual template version alone does not change which version EKS uses, and this configuration does not hard-code a manual version number.
 
 CloudWatch configuration explicitly disables Application Signals auto-monitoring, automatic application restarts, and agent signal collection. Enhanced Container Insights and container logs remain enabled. Enabling or disabling `dns_observability` only adds or removes the dedicated CoreDNS collector. Disabling auto-monitoring does not remove existing application instrumentation annotations; previously instrumented applications require a separate reviewed cleanup and rollout.
+
+## Ranker GPU pool
+
+A basic EKS installation with search enabled creates one ranker node group. Its default launch type is `g6e.xlarge`, with one initial node, a minimum of one and a maximum of ten. The ingest-only installer omits the group.
+
+To customize that group, edit `nodes.node_groups.ranker_nodes` in the installation's `terraform/aws/env.tfvars`. Preserve the other groups when supplying the `nodes` object. List On-Demand instance types in launch preference order. Non-null `node_replicas.gpu_ranker` counts take precedence. Desired size seeds the group at creation. Cluster Autoscaler manages subsequent capacity. Changing the instance list replaces the group. Verify replacement workers can process searches before retiring serving capacity.
 
 ## Validation and deployment
 

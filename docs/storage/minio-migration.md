@@ -137,7 +137,7 @@ MinIO states that the upgrade is permanent and cannot be reversed. The first ste
      existingSecret: true
    ```
 
-   Review the rest of the generated file, including any `TODO` remarks the tool adds, and keep its pool name: it is what makes the object store reuse the existing volume claim. For a tenant installed from the 0.2.7 sample values, the result matches `helm/values/aistor/values.objectstore.upgrade.yaml`. Install from your generated file, which reflects your tenant; the example is only for comparison.
+   Review the rest of the generated file, including any `TODO` remarks the tool adds, and keep its pool name: it is what makes the object store reuse the existing volume claim. For a tenant installed from the 0.2.7 sample values, the result matches `helm/values/aistor/values.objectstore.upgrade.yaml`, except pool placement: the example accepts a node labelled `eyelevel_node` or `node`, so it may differ from the generated file there. Install from your generated file, which reflects your tenant; the example is only for comparison.
 
    Before you uninstall anything, check that the AIStor chart accepts the edited file. Stop unless this command succeeds:
 

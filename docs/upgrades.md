@@ -6,7 +6,9 @@ Before a GroundX application upgrade, follow the [database migration requirement
 
 - [Redis TLS upgrades](#redis-tls-upgrades)
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
+- [Private CA for Python clients](#private-ca-for-python-clients)
 - [OpenSearch installation and credentials](#opensearch)
+- [Bundled service node labels](#bundled-service-node-labels)
 - [Persistent storage](#persistent-storage)
 - [Summary model](#summary-model)
 - [GPU inference upgrades](#gpu-inference-upgrades)
@@ -47,6 +49,10 @@ What to expect when you upgrade:
 - `groundx`, `layoutWebhook`, `metrics` and `fileAccess` keep their current behavior on older images; the new `drainSeconds` key is ignored until the image reads it.
 - A newer File Access image on an older chart finds no `drainSeconds` and exits with no wait, where it used to wait up to 30 seconds. Upgrade the chart before or together with the images. The chart's default image tags follow the chart version, so this happens on its own unless you pin image tags yourself.
 - To roll back the chart, first remove any `gracePeriod` override you added, because the previous chart's schema rejects the key.
+
+## Private CA for Python clients
+
+Setting `fileAccess.caSecretName` now also sets `REQUESTS_CA_BUNDLE`, next to `SSL_CERT_FILE`, so Python `requests` clients such as summary-inference trust the private CA. Pods that carry the CA restart on upgrade because their environment changes. Both variables replace the container's default roots, so the Secret's `ca.crt` must hold the public root CAs plus the private CA. See [private file access](agents/private-file-access.md).
 
 ## OpenSearch
 
@@ -191,6 +197,27 @@ To renew the node certificate from the same CA, update `opensearch-tls` and rest
 
 If the Secret GroundX uses for OpenSearch (`opensearch-tls`, `search.caSecretName` when it is set, or the `fileAccess.caSecretName` bundle with images older than 0.3.0) does not hold the CA that signed `node.crt`, `groundx` exits at startup and `process` fails its OpenSearch calls with `request timed out`: the client reports the rejected certificate as a timeout, so the log does not mention `x509`. If GroundX pods stay in `ContainerCreating` with a "secret not found" mount error, `opensearch-tls` is missing from the GroundX namespace: create it there or set `search.caSecretName`.
 
+## Bundled service node labels
+
+The settings files in `helm/values/` for Percona, OpenSearch, AIStor, S4 and the Strimzi operator, and the `groundx-strimzi-kafka-cluster` chart from version 0.2.8, run their pods on nodes labelled either `eyelevel_node` or `node` with the value in the file. Earlier settings files, and Kafka chart 0.2.7 and earlier, accept only the `node` label. Chart 0.2.7 fixes the label name in its template, so no values file or `--set` option changes it.
+
+- **New installs:** use the settings files in `helm/values/` and Kafka chart 0.2.8 or later.
+- **Nodes already labelled `node`:** no action is needed. Running services keep working, and the new settings also run on these nodes.
+- **Pods Pending on nodes labelled only `eyelevel_node`:** the service was installed from earlier settings and needs the `node` label. Keep the `eyelevel_node` label and add `node` with the value the Pending pod asks for. Read it from the pod's scheduling settings:
+
+  ```bash
+  kubectl get pod <pod> -n <namespace> -o jsonpath='{.spec.nodeSelector}{"\n"}{.spec.affinity.nodeAffinity}'
+  ```
+
+  Use the value shown for `node`. Then label each node the pods may use:
+
+  ```bash
+  kubectl label nodes <node name> node=<value>
+  ```
+
+  If a node already has a `node` label with that value, nothing more is needed. If it has a different value, kubectl refuses to change it unless you add `--overwrite`. Overwriting removes the old value, so pods of any release that selects the old value can no longer start on that node after they restart.
+- **Chainguard installs from settings files of release 0.2.9 or earlier:** these releases select two different `node` values, and a node carries only one `node` label, so adding the label cannot let one node run them all. Move those releases to the new settings files when you next upgrade them.
+
 ## Persistent storage
 
 `groundx-storageclass` 0.1.2 is published in the [GroundX Helm repository](https://registry.groundx.ai/helm/index.yaml). Pin `--version 0.1.2` when relying on its encrypted-by-default EBS settings and live-cluster upgrade guard. Check the installed version before upgrading; older releases do not provide those behaviors.
@@ -220,6 +247,16 @@ cluster:
 ```
 
 An EKS/EBS example is available at `src/groundx/prereqs/storageclass/values.ebs.example.yaml`. With `ReadWriteOnce`, any pod family sharing the same PVC must be scheduled in a compatible shape because the volume cannot be mounted freely across nodes.
+
+**File locks (summary inference):** every summary worker takes a file lock on its model volume (`initializing.flock`) each time it loads the model, at any node count, so that volume needs file-lock support. A cross-node probe verified lock contention on EFS. On single-node EBS, the Gemma 4 worker reacquired the lock after either the loading worker or its pod was killed.
+
+- On a fresh install, the first symptom is the `download-model` init container exiting with `Cannot lock <path>: <error>. The model volume must support file locks.` (or `Cannot open <path> for writing; the model volume must support file locks.`).
+- On an upgrade where the model has already downloaded, the worker logs `model load failed; exiting worker` with a traceback from `fcntl.flock` on `initializing.flock`, and restarts, so summary does not come up. The traceback identifies the lock failure; the log line alone does not, because it is logged for every model-load failure, for example the GPU-memory stall in [Summary GPU sizing](#summary-gpu-sizing).
+- Remedy: move the summary model to a storage class with lock support, or roll the chart back. The summary claim takes its class from `cluster.pvClass` and its access mode from `cluster.pvAccessMode` (default `ReadWriteMany`), and an existing claim cannot change its storage class, so set these together:
+  - `summary.inference.pvc.class`: the lock-capable storage class.
+  - `summary.inference.pvc.access`: an access mode that class supports. Use `ReadWriteMany` for a shared filesystem such as EFS, or `ReadWriteOnce` for block storage such as EBS; a block-storage claim left at `ReadWriteMany` never binds, and summary stays down. With `ReadWriteOnce`, every summary pod must run on the same node.
+  - A new `summary.inference.pvc.name` (the default is `summary-model-40gi`). The model downloads again into the new claim. On an air-gapped cluster the new claim starts empty and must be seeded before scaling up; follow the **Air-gapped clusters** steps under [Inference model downloads](#inference-model-downloads).
+  - `summary.inference.pvc.capacity: 40Gi` or more. A claim with a custom name requests 20Gi unless you set a capacity, and Gemma 4 E4B needs about 29 GB while it unpacks, so on storage that enforces the claim size, such as EBS, a 20Gi claim fills up (see [Summary model](#summary-model)).
 
 For AWS EKS, `terraform/aws/setup-eks` generates `src/groundx/prereqs/storageclass/values.aws.local.yaml` and `src/groundx/values.aws.local.yaml` from Terraform outputs. Use `STORAGE_DRIVER=efs` for the shared EFS path or `STORAGE_DRIVER=ebs` for EBS. The generated Helm commands printed by the script do not require manually editing the EFS filesystem ID.
 
@@ -287,6 +324,8 @@ summary:
 ```
 
 Apply these values to a running install with `helm upgrade`, passing the file with `-f` after your other values files. With `updateStrategy: Recreate`, Kubernetes stops the old summary pods before it starts the new one, so summary is unavailable on each upgrade until the new pod has loaded its model (the load took about 5 minutes in the test run). Without it, the default rolling update starts the new pod while the old pods still hold the GPU, and the new pod cannot load its model.
+
+The upgrade that introduces the `initializing.flock` file lock on the summary model volume has one more risk: if an old pod restarts while old and new pods overlap, it can load its model alongside a new pod, because the old pod does not take the lock. Set `summary.inference.updateStrategy: Recreate` (the chart default is a rolling update), or scale summary-inference to 0 before the upgrade using the steps in [Inference model downloads](#inference-model-downloads). The scale-to-zero applies even when every model has already downloaded, which is the normal case for this upgrade; the skip note in that section does not apply here. You only need to wait for the summary pods: `kubectl wait -n eyelevel --for=delete pod -l app=summary-inference --timeout=20m`.
 
 These values assume the summary pod has the node's GPU to itself. They were tested with Gemma 3 4B on an AWS `g5.2xlarge` (one NVIDIA A10G, which reported 23028 MiB of GPU memory) with the `summary-inference:0.2.7` image and helm `v3.19.0+g3d8990f`, applied as an in-place `helm upgrade` to an install running the default values. With Gemma 4 E4B they were re-checked on the same machine type by loading the model directly with a 0.3.0 summary-inference build, without Helm: it loaded on the first attempt, used 19.9 GB of the GPU's memory, and had room for about two 100,000-token requests at once. Other 24 GB GPUs, such as the NVIDIA L4, were not tested.
 

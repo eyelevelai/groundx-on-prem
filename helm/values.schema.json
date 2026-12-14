@@ -1357,6 +1357,7 @@
                 "required": ["name"],
               "additionalProperties": false
             },
+            "tableRecoveryEnabled": { "type": "boolean" },
             "threads": { "type": "integer" },
             "timeout": { "type": "integer", "minimum": 1, "maximum": 250 },
             "tolerations": { "type": "array" },
@@ -2782,6 +2783,7 @@
             },
             "serviceType": { "type": "string" },
             "maxTasksPerChild": { "type": "integer" },
+            "requestLimitWaitSeconds": { "type": "integer", "minimum": 1 },
             "imageTransport": {
               "type": "string",
               "enum": ["pil", "data_url", "remote_url"]
@@ -2987,6 +2989,7 @@
             "password": { "type": "string" },
             "region": { "type": "string" },
             "serviceType": { "type": "string" },
+            "trustedOrigins": { "$ref": "#/properties/fileAccess/properties/trustedOrigins" },
             "url": { "type": "string" },
             "username": { "type": "string" }
           },

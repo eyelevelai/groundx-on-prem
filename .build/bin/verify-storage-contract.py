@@ -143,6 +143,7 @@ PVC_FIXTURES: typing.Dict[str, PvcFixtureSpec] = {
 }
 MIRRORED_FILES = (
     "values/opensearch/values.yaml",
+    "values/percona/values.cluster.yaml",
     "prereqs/storageclass/.helmignore",
     "prereqs/storageclass/Chart.yaml",
     "prereqs/storageclass/templates/storageclass.yaml",

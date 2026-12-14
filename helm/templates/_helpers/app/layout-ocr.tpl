@@ -155,6 +155,12 @@ true
 {{ dig "name" (include "groundx.serviceAccountName" .) $ex }}
 {{- end }}
 
+{{- define "groundx.layout.ocr.tableRecoveryEnabled" -}}
+{{- $b := .Values.layout | default dict -}}
+{{- $in := dig "ocr" dict $b -}}
+{{ dig "tableRecoveryEnabled" false $in }}
+{{- end }}
+
 {{- define "groundx.layout.ocr.threads" -}}
 {{- $b := .Values.layout | default dict -}}
 {{- $in := dig "ocr" dict $b -}}

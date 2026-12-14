@@ -44,8 +44,19 @@ image:
   tag: "latest@sha256:8e95a30fe67dc3d92b85924e46cd299bc83fe2716e100bcad30e7e3a0b199b00"
 majorVersion: 2.16.0
 nodeGroup: master
-nodeSelector:
-  node: eyelevel-cpu-only
+nodeAffinity:
+  requiredDuringSchedulingIgnoredDuringExecution:
+    nodeSelectorTerms:
+      - matchExpressions:
+          - key: node
+            operator: In
+            values:
+              - eyelevel-cpu-only
+      - matchExpressions:
+          - key: eyelevel_node
+            operator: In
+            values:
+              - eyelevel-cpu-only
 persistence:
   enabled: true
   enableInitChown: false

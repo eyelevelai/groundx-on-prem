@@ -24,6 +24,15 @@
   Linear, OpenSpec, or the PR body.
 - Call out any `src/groundx/` to `helm/` mirror work in the PR.
 
+## Operator documentation
+
+Write the README and default `values.yaml` for someone evaluating GroundX or
+installing the standard configuration. Put advanced options in the chart
+schema and document them in a focused operator guide under `docs/agents/`.
+Link to the guide once from the relevant README section. When a service owns
+a default, omit the override from generated configuration unless the operator
+sets it. Apply chart-owned defaults in the template.
+
 ## Validation
 
 Read the source template, its values and helpers, rendered consumers, and
