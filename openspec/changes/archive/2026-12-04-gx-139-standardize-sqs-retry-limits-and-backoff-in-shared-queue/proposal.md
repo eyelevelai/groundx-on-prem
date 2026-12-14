@@ -4,7 +4,7 @@ The shared retry policy in `cashbot-go` (GX-139) bounds every ingest consumer, n
 
 ## What Changes
 
-Update the comment above `stream.topics` in `values.aws.services.yaml` so it states: every ingest-queue DLQ needs a `maxReceiveCount` of at least 5. The 10+ minute visibility requirement stays. `docs/agents/large-file-delivery.md` adds that, with large-file delivery in use, the `update` queue (`QueueTrainFile`) should have no DLQ, and `docs/upgrades.md` tells operators with an ingest DLQ at 4 or less to raise it to 5 before upgrading.
+Update the comment above `stream.topics` in `values.aws.services.yaml` so it states: every ingest-queue DLQ needs a `maxReceiveCount` of at least 5. The 10+ minute visibility requirement stays. `docs/agents/large-file-delivery.md` adds that, with large-file delivery in use, the `update` queue (`QueueTrainFile`) should have no DLQ, and `docs/upgrades.md` tells operators with an ingest DLQ to set `maxReceiveCount` to 5 or more so the failed status is written; a DLQ at 4 or less loses nothing compared with today.
 
 The edit is comment-only. No key, value, default, or rendered manifest changes. The text is identical in `src/groundx/values/values.aws.services.yaml` and its hand-maintained mirror `helm/values/values.aws.services.yaml`. The `values-contract-semantics` spec requirement for this comment is updated to match.
 
