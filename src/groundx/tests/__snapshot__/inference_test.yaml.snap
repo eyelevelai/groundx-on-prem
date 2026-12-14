@@ -19,8 +19,10 @@
       template:
         metadata:
           annotations:
-            config-hash: ded9b3db0f8c2b7ad05cd6e314b37896d8566049f776d9794de8fe6c54d430dd
+            config-hash: 6a59a269b7c3b20851ad7d03debe010f945a5ceea920383a0828b335b22bf66e
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -359,8 +361,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 80984f2c4c5a566db5f4dd7a3c86abb0733bb079165671ca808e888a3cd8f9af
+            config-hash: 2a286ea51a3bccf6777c3039da05518494028a67ee17a2c7b4f01e0735441b14
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "14"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -652,6 +656,8 @@
           annotations:
             config-hash: ea698157e5a248cb307974eaf0b410f6b3b67dfa9c1de3ee0df957acbe0d63f9
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -941,8 +947,10 @@
       template:
         metadata:
           annotations:
-            config-hash: ee08bac837fd0b5d03247a0adf90a0c701ac0eb33366345411d030892fcd5aee
+            config-hash: 06dc19d453f5f04bd8c214b00e61a390239d7f8839d1e52f6dc0868ffd9488ef
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -1280,8 +1288,10 @@
       template:
         metadata:
           annotations:
-            config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
+            config-hash: f238887e1f7cd44c9fefdd86b121be1258e8701ab8280e7747915f89df84a4c3
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "14"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -1572,6 +1582,8 @@
           annotations:
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -1860,8 +1872,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
+            config-hash: 21cbc52c4abad53fa58e13c09af42a920ee30aba9a0707439d4d05f820e28755
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -2199,8 +2213,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 90d8d3d124b674c0682da50361feded1ac99639c608b03372420c8d6942bc5cc
+            config-hash: 2486cdece25addfa79cebfbde3df3c01a7c6b6db1fc751f2876bb69bfb32a198
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "14"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -2491,6 +2507,8 @@
           annotations:
             config-hash: 99f41ef2cfafc8c53d00c72d079fe6433f24db2e19f2e5ce76160425923f03b9
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -2780,8 +2798,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 3a510e668f8d95faf1dd4c8fda4c6cd384ad14fc2b7d7fa1e757917dfdae52d2
+            config-hash: 21cbc52c4abad53fa58e13c09af42a920ee30aba9a0707439d4d05f820e28755
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -3119,8 +3139,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 90d8d3d124b674c0682da50361feded1ac99639c608b03372420c8d6942bc5cc
+            config-hash: 2486cdece25addfa79cebfbde3df3c01a7c6b6db1fc751f2876bb69bfb32a198
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "14"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -3411,6 +3433,8 @@
           annotations:
             config-hash: 99f41ef2cfafc8c53d00c72d079fe6433f24db2e19f2e5ce76160425923f03b9
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -3699,8 +3723,10 @@
       template:
         metadata:
           annotations:
-            config-hash: c0fd6181dc4f06430f79dc5b9ba3163043f6d66ee708cf047b162cd5af10283e
+            config-hash: 57408c36ee9e82c35a47e64db72b4375caa8eac2d46f5033628909f68f64bfe2
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -4038,8 +4064,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 5d5ecc9ccedb41694e7a07b79380b55a743c3a46abd9252407f19567d8b8dbe9
+            config-hash: 52564b161c8ed3e82a96c609d8274c179c04079ee3ce2aeb81aca8d1f19fa85b
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "14"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
@@ -4329,8 +4357,10 @@
       template:
         metadata:
           annotations:
-            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
+            config-hash: 63aa4fd38dc784d30f5fec90856efe3dc0d4bd9c81cd277fd50d48b14db91636
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -4677,6 +4707,8 @@
           annotations:
             config-hash: 1fe84656d42aeaadd42f108c33efed189e6cbe10a886b815e2733c0de6d3653e
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -4969,8 +5001,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 1d139f28dba5a9fb4a4b6dba8d718da2e27b00df9162b71a6380513262f6eb7b
+            config-hash: 574cce8a5a2b83b87b56f0e540bdbeb708feb83609f8cac511a8e5da3965cc27
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -5310,6 +5344,8 @@
           annotations:
             config-hash: 58a2df1961226517dde68430c4cde9ff29487e1dae3dcbf8c7027af93a9fd243
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
@@ -5598,8 +5634,10 @@
       template:
         metadata:
           annotations:
-            config-hash: a545bbafa30d5624857ec13a6b06e09cb2d61573e677313469ffbea9bb6c440f
+            config-hash: 63aa4fd38dc784d30f5fec90856efe3dc0d4bd9c81cd277fd50d48b14db91636
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
@@ -5945,8 +5983,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 364d310c3a4698228f16f87c9d27d7514f33f981bd09c259b3bf7fb69cf0d449
+            config-hash: d52c73c4947a2b9bca1ca6116a5d068336ba64be574201c712137df04bdecac1
             config-models-hash: 6524378bf322a3963b00cf5ec8f112ca6088a6df869914ec84da04fd9b70aa41
+            groundx.ai/celery-threads: "2"
+            groundx.ai/celery-workers: "2"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             prometheus.io/port: "8081"
             supervisord-hash: 64861f085534e94eab9679d4f0765de4e6822eea933ed51e5f89de4ee6ef588a
@@ -6250,8 +6290,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 341d44e61c7b48386a4bc1cb6bb40ea2b700340e1c5d76472f7c18777811f057
+            config-hash: bda111e1353b40802656954c413d02b84c4fed8ad65e924f90b5a8b4315eddce
             config-models-hash: 6524378bf322a3963b00cf5ec8f112ca6088a6df869914ec84da04fd9b70aa41
+            groundx.ai/celery-threads: "2"
+            groundx.ai/celery-workers: "4"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             supervisord-hash: 62429b7d6875038f28d26085c3a09c13dbd3e34551f024758f70de0ffd261491
           labels:
@@ -6541,6 +6583,8 @@
           annotations:
             config-hash: e3e55899a2ad709cb04aae6178d9d39ba8089f3a82339d4541992a330e7d0246
             config-models-hash: 6524378bf322a3963b00cf5ec8f112ca6088a6df869914ec84da04fd9b70aa41
+            groundx.ai/celery-threads: "2"
+            groundx.ai/celery-workers: "2"
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             prometheus.io/port: "8081"
             supervisord-hash: aab0e41919214a099977bfc5c15dcaf32056b6efccec345913992dd655ded478
@@ -6799,8 +6843,10 @@
       template:
         metadata:
           annotations:
-            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
+            config-hash: f5c493cf405f9fd14c6dc23b349f52aa7b5c6813e67ae4b3f9296bb161f052cb
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-inference
@@ -7090,8 +7136,10 @@
       template:
         metadata:
           annotations:
-            config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
+            config-hash: f238887e1f7cd44c9fefdd86b121be1258e8701ab8280e7747915f89df84a4c3
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "14"
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
             app: ranker-inference
@@ -7334,6 +7382,8 @@
           annotations:
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
             app: summary-inference
@@ -7574,8 +7624,10 @@
       template:
         metadata:
           annotations:
-            config-hash: d64cf2466df38decb98bed17962ba407c27c2f48d4c099e4a563c66877d1faf3
+            config-hash: f5c493cf405f9fd14c6dc23b349f52aa7b5c6813e67ae4b3f9296bb161f052cb
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-inference
@@ -7855,8 +7907,10 @@
       template:
         metadata:
           annotations:
-            config-hash: ac9291d84ab87466fb7f0b6f351533f5e84e0af9b65a4917346adef6cdd66621
+            config-hash: f238887e1f7cd44c9fefdd86b121be1258e8701ab8280e7747915f89df84a4c3
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "14"
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
             app: ranker-inference
@@ -8091,6 +8145,8 @@
           annotations:
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
             app: summary-inference
@@ -8323,8 +8379,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 0815a333c8e2dadefbae5a65cf18a9a95ad3e27b2d654f7ac9e9f3d5a6eb161b
+            config-hash: ea4816f21fce0f088c1a0d15c33f0239e8fd9e2bac544f7c48f84748ffc89109
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "6"
+            groundx.ai/celery-workers: "1"
             supervisord-hash: 20daeaa634a51975dc71331eada4a924a10b16b167fbae7fc87a8359e486e289
           labels:
             app: layout-inference
@@ -8606,8 +8664,10 @@
       template:
         metadata:
           annotations:
-            config-hash: 42531a5b3e71b2717e16ee81e69bd953744e418bbd246e89b45e1bc763d22bfb
+            config-hash: efcef032251344fb19fbe276c7b100a1dd80bcd207b0c72e1a0fba431f442328
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "14"
             supervisord-hash: 5872ec094dfb18eaf03816a32e80e0b8685a697d3e4bac5e600f487afcbd9fda
           labels:
             app: ranker-inference
@@ -8844,6 +8904,8 @@
           annotations:
             config-hash: 303137171c8c7bb69bfb0c4c4d1f73d31384a1fd40a4cf2ac410b059b2f270da
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
+            groundx.ai/celery-threads: "1"
+            groundx.ai/celery-workers: "1"
             supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
           labels:
             app: summary-inference

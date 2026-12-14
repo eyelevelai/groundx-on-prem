@@ -42,5 +42,6 @@ stringData:
           {{ . | quote }},{{- end }}
         ],
         workers={{ include "groundx.ranker.inference.workers" . }},
+        threads={{ include "groundx.ranker.inference.threads" . }},
     )
 {{- end }}
