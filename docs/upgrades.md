@@ -53,7 +53,10 @@ What to expect when you upgrade:
 
 ## Ingest queue dead-letter limits
 
-Go service images with the shared ingest delivery limit write a failed status on a message's fourth delivery. This applies to the `preProcess`, `process`, `summary`, `update` and `upload` queues. SQS moves a message to the dead-letter queue once its receive count exceeds `maxReceiveCount`. At 3 or less, the message leaves before its failed status is written. At 4, the status is written, but a failed write gets no retry. Raise it to 5 or more before upgrading. Queues without a dead-letter queue need no change. If you use large-file delivery, see [large-file delivery](agents/large-file-delivery.md) for the `update` queue.
+If an SQS ingest queue (`preProcess`, `process`, `summary`, `update` or `upload`) has a dead-letter queue, set its `maxReceiveCount` to 5 or more before upgrading. Queues without one need no change.
+
+- These images mark a message failed on its fourth delivery. At 3 or less, SQS moves the message before that status is written. At 4, a failed status write gets no retry.
+- If you use large-file delivery, see [large-file delivery](agents/large-file-delivery.md) for the `update` queue.
 
 ## Private CA for Python clients
 
