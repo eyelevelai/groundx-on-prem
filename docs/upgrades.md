@@ -56,7 +56,7 @@ What to expect when you upgrade:
 If an SQS ingest queue (`preProcess`, `process`, `summary`, `update` or `upload`) has a dead-letter queue (except `update` with large-file delivery, below), set its `maxReceiveCount` to 5 or more so the document's failed status is written. Queues without one need no change.
 
 - Go service images with the shared ingest delivery limit (cashbot-go GX-139) mark a message failed on its fourth delivery. At 3 or less, SQS moves the message before that status is written, as before this change. At 4, the status is written, but a failed status write gets no retry.
-- With large-file delivery in use, do not put a dead-letter queue on the `update` queue: a task with a document waiting for large-file delivery is not ended at the limit. See [large-file delivery](agents/large-file-delivery.md).
+- With large-file delivery in use, the `update` queue has its own rule: see [large-file delivery](agents/large-file-delivery.md).
 
 ## Private CA for Python clients
 
