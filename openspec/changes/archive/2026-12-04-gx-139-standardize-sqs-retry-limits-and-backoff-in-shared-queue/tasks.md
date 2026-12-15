@@ -1,0 +1,10 @@
+## 1. Update the AWS example values comment
+
+- [x] 1.1 Replace the upload-only DLQ line above `stream.topics` in `src/groundx/values/values.aws.services.yaml` with the ingest-queue DLQ line (`maxReceiveCount >= 5`)
+  check: grep -q "maxReceiveCount >= 5" src/groundx/values/values.aws.services.yaml && ! grep -q "Upload DLQs require maxReceiveCount >= 4" src/groundx/values/values.aws.services.yaml
+- [x] 1.2 Mirror the identical lines into `helm/values/values.aws.services.yaml`
+  check: grep -q "maxReceiveCount >= 5" helm/values/values.aws.services.yaml && cmp src/groundx/values/values.aws.services.yaml helm/values/values.aws.services.yaml
+- [x] 1.3 Confirm the edit is comment-only in both files (no non-comment line added or removed)
+  check: grep -q "maxReceiveCount >= 5" src/groundx/values/values.aws.services.yaml && ! git diff -U0 origin/0.3.0 -- src/groundx/values/values.aws.services.yaml helm/values/values.aws.services.yaml | grep -E '^[+-] ' | grep -vE '^[+-] *#'
+- [x] 1.4 Add the `update` queue note to `docs/agents/large-file-delivery.md` and the DLQ upgrade note to `docs/upgrades.md`
+  check: grep -q "dead-letter queue on the \`update\` queue" docs/agents/large-file-delivery.md && grep -q "Ingest queue dead-letter limits" docs/upgrades.md
