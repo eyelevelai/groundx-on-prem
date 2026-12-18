@@ -653,7 +653,7 @@
             config-hash: ea698157e5a248cb307974eaf0b410f6b3b67dfa9c1de3ee0df957acbe0d63f9
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
@@ -1573,7 +1573,7 @@
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
@@ -2492,7 +2492,7 @@
             config-hash: 99f41ef2cfafc8c53d00c72d079fe6433f24db2e19f2e5ce76160425923f03b9
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
@@ -3412,7 +3412,7 @@
             config-hash: 99f41ef2cfafc8c53d00c72d079fe6433f24db2e19f2e5ce76160425923f03b9
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
@@ -4678,7 +4678,7 @@
             config-hash: 1fe84656d42aeaadd42f108c33efed189e6cbe10a886b815e2733c0de6d3653e
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
@@ -5311,7 +5311,7 @@
             config-hash: 58a2df1961226517dde68430c4cde9ff29487e1dae3dcbf8c7027af93a9fd243
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
@@ -6543,7 +6543,7 @@
             config-models-hash: 6524378bf322a3963b00cf5ec8f112ca6088a6df869914ec84da04fd9b70aa41
             ldconfig-symlink-hash: 9958a113394211878ece8f9030f4c08a1860e77aa75b5852bfa0691fc3faf32f
             prometheus.io/port: "8081"
-            supervisord-hash: aab0e41919214a099977bfc5c15dcaf32056b6efccec345913992dd655ded478
+            supervisord-hash: c2c00e066d13f21e3d9fdc968685d410eead3697a4882443742a3ac6803aea23
           labels:
             app: myapp-inference
             app.kubernetes.io/name: myapp
@@ -7334,7 +7334,7 @@
           annotations:
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
@@ -8091,7 +8091,7 @@
           annotations:
             config-hash: f19515bd35dbbf61aa32bae04e98da83bcb133856d7d855eed7f3c170e247b5f
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
@@ -8844,7 +8844,7 @@
           annotations:
             config-hash: 303137171c8c7bb69bfb0c4c4d1f73d31384a1fd40a4cf2ac410b059b2f270da
             config-models-hash: abfa383aa80ca5a04ca21218986de0e983608ec21a281db9fa1af7439484fd15
-            supervisord-hash: cb0cce20b108573b03f2389f58cf8183132c55476bd050880444cbc7f41c3b94
+            supervisord-hash: b6187372ed2ff2cb2ce2f708ef0b5cbcf50f00eb466e87e60359986699751593
           labels:
             app: summary-inference
         spec:
