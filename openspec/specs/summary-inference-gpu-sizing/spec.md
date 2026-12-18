@@ -126,12 +126,13 @@ The worker program in the summary supervisord config SHALL set `autorestart=unex
 
 ### Requirement: The upgrade guide warns 24 GB GPU installs before upgrade and shows what a failed load looks like
 
-The Summary GPU sizing section of `docs/upgrades.md` SHALL warn, before upgrade, that on a 24 GB GPU the default `summary.inference.deviceUtilize` of 0.48 does not hold the model, that a summary worker whose model fails to load no longer retries with a larger share of the GPU, and that the operator must set the 24 GB values already in that section first. It SHALL state what an operator sees on a failed load: the pod's restart count rises, the pod reaches `CrashLoopBackOff`, the liveness check returns 503, and `kubectl logs <pod> --previous` shows `model load failed; exiting worker`. It SHALL say a rolling update can stall behind such a pod. It SHALL add no heading, and SHALL NOT claim the behavior on a summary-inference image that lacks the ai-server change.
+The Summary GPU sizing section of `docs/upgrades.md` SHALL warn, before upgrade, that on a 24 GB GPU the default `summary.inference.deviceUtilize` of 0.48 does not hold the model, that a summary worker whose model fails to load no longer retries with a larger share of the GPU, and that the operator must set the 24 GB values already in that section first. It SHALL state what an operator sees on a failed load: the pod's restart count rises, the pod reaches `CrashLoopBackOff`, the liveness check returns 503, and `kubectl logs <pod> --previous` shows `model load failed; exiting worker`. It SHALL warn that with `summary.inference.workers` above 1, one worker that cannot load makes each restart also stop the pod's workers that did load. It SHALL say a rolling update can stall behind such a pod. It SHALL add no heading, and SHALL NOT claim the behavior on a summary-inference image that lacks the ai-server change.
 
 #### Scenario: The warning and the failed-load symptoms are present [finalize success]
 - **WHEN** the Summary GPU sizing section is read
 - **THEN** it contains `0.48`, `24 GB`, `CrashLoopBackOff`, `503`, `--previous` and `model load failed; exiting worker`
 - **AND** it says to set the 24 GB values before upgrading
+- **AND** it warns that with `summary.inference.workers` above 1 each restart also stops the workers that did load
 
 #### Scenario: No new heading is added [skip unrelated repair path]
 - **WHEN** the headings of `docs/upgrades.md` are compared with those before the change
