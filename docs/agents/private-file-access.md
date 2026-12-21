@@ -14,6 +14,30 @@ certify storage compatibility, transport encryption, image compatibility or live
 file authorization. Do not advertise or activate protection until the selected
 backend's release gates pass.
 
+## Private file sources
+
+Before upgrading the upload worker, list each private HTTP or HTTPS origin that
+all upload callers may use. Include the port when it differs from the scheme
+default. List private redirect destinations and private signed download hosts
+separately. Do not include paths, credentials or wildcards.
+
+```yaml
+fileAccess:
+  allowedPrivateSourceOrigins:
+    - https://files.tools.svc.cluster.local:8443
+```
+
+An empty list permits public sources only. This applies even with the gateway
+disabled. Every caller can request any path on a listed service. The service
+must enforce its own file permissions. Loopback, link-local and metadata
+addresses remain blocked. The worker connects directly to the destination.
+Check connectivity before upgrading proxy-only networks.
+
+Use a chart and upload image that support this setting together. Restart the
+upload worker after configuration changes. Test a listed source and a denied
+source before wider rollout. Restore the previous Helm revision if verification
+fails. Existing storage aliases and authenticated bucket reads are independent.
+
 ## Extraction storage setting: `public_read`
 
 This is a generated Python service setting, not an account/bucket/document policy

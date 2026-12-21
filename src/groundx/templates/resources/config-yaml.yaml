@@ -693,7 +693,7 @@ stringData:
       port: {{ include "groundx.summaryClient.containerPort" . }}
       serviceName: {{ include "groundx.summaryClient.serviceName" . }}
 
-    {{- if or (eq (include "groundx.fileAccess.create" .) "true") .Values.fileAccess.trustedOrigins }}
+    {{- if or (eq (include "groundx.fileAccess.create" .) "true") .Values.fileAccess.trustedOrigins .Values.fileAccess.allowedPrivateSourceOrigins }}
 {{ include "groundx.fileAccess.config" . | indent 4 }}
     {{- end }}
 

@@ -154,6 +154,10 @@ fileAccess:
   frontProxyTLSVerified: {{ $in.frontProxyTLSVerified }}
   publicUrl: {{ $in.publicUrl | quote }}
   {{- end }}
+  {{- with $in.allowedPrivateSourceOrigins }}
+  allowedPrivateSourceOrigins:
+{{ toYaml . | indent 4 }}
+  {{- end }}
   {{- with $in.trustedOrigins }}
   trustedOrigins:
 {{ toYaml . | indent 4 }}
