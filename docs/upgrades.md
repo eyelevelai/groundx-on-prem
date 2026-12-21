@@ -53,7 +53,7 @@ What to expect when you upgrade:
 
 ## Ingest queue dead-letter limits
 
-If an SQS ingest queue (`preProcess`, `process`, `summary`, `update` or `upload`) has a dead-letter queue (except `update` with large-file delivery, below), set its `maxReceiveCount` to 5 or more so the document's failed status is written. Queues without one need no change.
+If an SQS ingest queue (`preProcess`, `process`, `summary`, `update` or `upload`) has a dead-letter queue (except `update` with large-file delivery, below), set its `maxReceiveCount` to 5 or more so the document's failed status is written. Queues without one, and Kafka installs, need no change.
 
 - Chart 0.3.0 Go service images mark a message failed on its fourth delivery. At 3 or less, SQS moves the message before that status is written, as before this change. At 4, the status is written, but a failed status write gets no retry.
 - Delete requests are not ended at the limit, so a dead-letter queue moves a failing delete as before.

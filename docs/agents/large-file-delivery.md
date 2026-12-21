@@ -135,7 +135,7 @@ upload and recovery envelope. A dead-letter queue on the delivery queue needs
 `maxReceiveCount` of 5 or more. With large-file delivery in use, do not put a
 dead-letter queue on the `update` queue: a task with a document waiting for
 large-file delivery is not ended at the delivery limit, so a dead-letter queue
-would move its message and the task would never finish. This chart does not provision SQS resources.
+would move its message and the task would never finish. Without one, a failing delete on `update` is retried until it succeeds. This chart does not provision SQS resources.
 
 Both producer and consumer receive `queues.largeFile`. The chart also
 renders `largeFileRouting`, `largeFileDelivery`, and
