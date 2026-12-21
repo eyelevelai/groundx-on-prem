@@ -18,4 +18,4 @@ Producer contract shapes confirmed — see `contract.md` for the exit-status tou
 - Terraform copy of the same config: `terraform/groundx-operator/modules/summary/supervisord.conf.tpl`, the existing parallel path, edited the same way and not removed; it serves the supported Terraform deployments.
 - Mirror and snapshot gates: `verify_mirrors()` in `.build/bin/verify-storage-contract.py` and the helm-unittest comparison run by `.build/bin/validate-helm.sh` already catch template/mirror/snapshot drift; reused, no new scanner or test file.
 - Liveness and readiness probes: existing `/alive` and `/health` probes in `src/groundx/templates/app/inference.yaml`; unchanged.
-- Docs: extends the existing Summary GPU sizing section; no new section.
+- Docs: moves the Summary GPU sizing content into a focused guide under `docs/agents/`, the `CONTRIBUTING.md` placement for advanced options; `docs/upgrades.md` keeps the heading as a pointer.
