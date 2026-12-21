@@ -93,6 +93,8 @@ fileAccess:
   image: {}
   publicUrl: ""
   trustedOrigins: []
+  # Exact private file origins available to all upload callers, even with the gateway off.
+  allowedPrivateSourceOrigins: []
   storageEndpoint: ""
   signingEndpoint: ""
   storageCredentialsSecretName: ""

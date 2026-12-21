@@ -456,6 +456,15 @@
           },
           "maxItems": 64
         },
+        "allowedPrivateSourceOrigins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^https?://([a-zA-Z0-9_.-]+|\\[[0-9A-Fa-f:]+\\])(:[0-9]{1,5})?/?$",
+            "maxLength": 2048
+          },
+          "uniqueItems": true
+        },
         "trustedOrigins": {
           "type": "array",
           "items": {

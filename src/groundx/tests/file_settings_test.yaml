@@ -1508,3 +1508,19 @@ tests:
           value:
             - secretRef:
                 name: file-store-credentials
+  - it: upload accepts a private file service without enabling the gateway or storage aliases
+    templates:
+      - ../templates/resources/config-yaml.yaml
+    values:
+      - ./files/values.disabled.yaml
+    set:
+      upload.enabled: true
+      fileAccess.allowedPrivateSourceOrigins:
+        - http://files.tools.svc.cluster.local:8080
+    asserts:
+      - matchRegex:
+          path: stringData["config.yaml"]
+          pattern: 'allowedPrivateSourceOrigins:\s+- http://files.tools.svc.cluster.local:8080'
+      - notMatchRegex:
+          path: stringData["config.yaml"]
+          pattern: 'trustedOrigins:'
