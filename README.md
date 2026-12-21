@@ -260,7 +260,7 @@ Note: in many cloud Kubernetes services, such as EKS, you must use a node image 
 
 As of GroundX 0.3.0, Gemma 4 E4B is the default model for self-hosted summaries. The default setup runs two summary pods on one NVIDIA GPU with 48 GB of GPU memory. Allow 4 CPU cores, at least 30 GB of RAM and a separate 40Gi volume for the model.
 
-For a 24 GB GPU or a different number of pods or workers, see [summary GPU sizing](docs/upgrades.md#summary-gpu-sizing).
+For a 24 GB GPU or a different number of pods or workers, see [summary GPU sizing](docs/agents/summary-gpu-sizing.md).
 
 Note: in many cloud Kubernetes services, such as EKS, you must use a node image that supports GPUs (e.g. AL2023_x86_64_NVIDIA).
 

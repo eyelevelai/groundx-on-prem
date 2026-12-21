@@ -17,6 +17,7 @@ Keep this file as a table of contents. Detailed rules belong in the linked docum
 | Configuring large-file delivery | [Large-file delivery](docs/agents/large-file-delivery.md) |
 | Configuring optional post-processing | [Post-processing](docs/agents/post-processing.md) |
 | Upgrading the database | [Database migration gate](docs/agents/database-upgrades.md) |
+| Sizing the self-hosted summary GPU | [Summary GPU sizing](docs/agents/summary-gpu-sizing.md) |
 | Managing EKS costs | [EKS cost controls](docs/agents/eks-cost-controls.md) |
 | Configuring the extract agent API key | [Extract agent API key](docs/agents/extract-agent-key.md) |
 | Troubleshooting DNS | [DNS observability](docs/agents/dns-observability.md) |
