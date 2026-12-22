@@ -18,6 +18,16 @@ deployment values. The setting does not change the model execution timeout.
 
 ## Autoscaling
 
+Helm sets `spec.replicas` only for services without a HorizontalPodAutoscaler
+(HPA). For autoscaled services, set `replicas.min` for the capacity you need.
+Kubernetes starts new Deployments at one pod until the HPA adjusts the count.
+
+**First upgrade from a chart that set replica counts**. Helm 3 removes the
+old count once. Each affected service can briefly drop to one pod. Upgrade
+at low traffic, check that the HPAs are active first, and verify ready pods
+recover to at least each minimum. Later upgrades leave the count alone.
+Disabling the HPA restores `replicas.desired`.
+
 Set `cluster.hpaUpCooldown` to change how quickly autoscaled services add pods.
 For example, `30` sets the scale-up stabilization window and both policy periods
 to 30 seconds. Shorter windows can add nodes for brief bursts. Pods still need
