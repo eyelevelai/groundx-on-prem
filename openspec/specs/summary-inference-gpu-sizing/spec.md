@@ -27,7 +27,7 @@ Validated by: extracting the section with `awk` and comparing it against `yq '.s
 
 ### Requirement: README states what the default summary values need
 
-The `eyelevel-gpu-summary` section of `README.md` SHALL state the 48 GB default sizing, the per-GPU budget (pods x `summary.inference.workers` x `deviceUtilize` at most 1) and, in one sentence, the values for one 24 GB GPU (one pod, `workers: 1`, `deviceUtilize: 0.9`, `updateStrategy: Recreate`), so the README section the failed-load log line names holds the settings a person needs. It SHALL link `docs/agents/summary-gpu-sizing.md` once for several nodes, shared storage and the failed-load symptoms.
+The `eyelevel-gpu-summary` section of `README.md` SHALL state the 48 GB default sizing and, in one sentence, the values for one 24 GB GPU (one pod, `workers: 1`, `deviceUtilize: 0.9`, `updateStrategy: Recreate`), so the README section the failed-load log line names holds the setting a person most needs. It SHALL link `docs/agents/summary-gpu-sizing.md` once for other GPUs, pod counts and several nodes.
 
 The summary GPU sizing guide `docs/agents/summary-gpu-sizing.md` SHALL state that the default summary values are sized for an NVIDIA GPU with 48 GB of GPU memory, worded as "sized for", never as tested on 48 GB. It SHALL state that `summary-inference` does not request `nvidia.com/gpu` by default, so every copy scheduled to a node shares that node's GPU. It SHALL state the per-node GPU budget: on each summary GPU node, pods x `summary.inference.workers` x `summary.inference.deviceUtilize` must be at most 1, and with the defaults this is 2 x 1 x 0.48 = 0.96. The guide SHALL NOT keep the stale claim that summary uses 24 GB of GPU memory per worker.
 
