@@ -94,7 +94,7 @@ GROUNDX_AGENT_API_KEY
   "name"         $name
   "replicas"     $rep
   "throughput"   (printf "%s:throughput" $name)
-  "upCooldown"   (dig "upCooldown" $cld $rep)
+  "upCooldown"   $cld
 -}}
 {{- $cfg | toYaml -}}
 {{- end }}

@@ -18,11 +18,12 @@ deployment values. The setting does not change the model execution timeout.
 
 ## Autoscaling
 
-With autoscaling enabled, set `extract.agent.replicas.upCooldown` to change how
-quickly Kubernetes adds workers. For example, `30` sets the scale-up
-stabilization window and both scale-up policy periods to 30 seconds. New pods
-still need time to start.
+Set `cluster.hpaUpCooldown` to change how quickly autoscaled services add pods.
+For example, `30` sets the scale-up stabilization window and both policy periods
+to 30 seconds. Shorter windows can add nodes for brief bursts. Pods still need
+time to start.
 
-If omitted, scale-up uses `extract.agent.replicas.cooldown` (75 seconds by
-default). Scale-down always uses twice `cooldown`. A shorter scale-up window
-can add nodes for brief bursts and increase cost.
+An explicit `ranker.inference.replicas.upCooldown` or
+`extract.agent.replicas.upCooldown` overrides the cluster setting.
+Without either setting, scale-up uses the service cooldown (75 seconds by
+default). These scale-up settings leave scale-down timing unchanged.

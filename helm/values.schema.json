@@ -55,6 +55,7 @@
           "description": "Accepted for compatibility in chart 0.2.7; this field does not change rendered resources. Configure GPU resources through each workload's resources field."
         },
         "hpa": { "type": "boolean" },
+        "hpaUpCooldown": { "type": "integer", "minimum": 1, "maximum": 1800 },
         "imagePullPolicy": { "type": "string" },
         "imagePullSecrets": {
           "type": "array",

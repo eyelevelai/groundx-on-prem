@@ -1144,7 +1144,7 @@ tests:
       - ../templates/resources/hpa.yaml
     set:
       cluster.hpa: true
-      extract.agent.replicas.upCooldown: 30
+      cluster.hpaUpCooldown: 30
     values:
       - ../values/extract/values.yaml
     documentSelector:
