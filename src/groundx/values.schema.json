@@ -2759,6 +2759,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "type": "integer", "minimum": 1, "maximum": 1800 },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer" },

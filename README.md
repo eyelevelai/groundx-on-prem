@@ -768,7 +768,7 @@ extract:
 
 When set, pods use simulated LLM responses instead of external model providers.
 
-For workflow request limits, see the [extraction worker guide](docs/agents/extraction-worker.md).
+For workflow request limits and autoscaling, see the [extraction worker guide](docs/agents/extraction-worker.md).
 
 ## Terminal Extract Diagnostics
 
