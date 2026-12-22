@@ -64,9 +64,13 @@ The Summary GPU sizing section of `docs/upgrades.md` SHALL be a short pointer to
 
 ### Requirement: README states what the default summary values need
 
-`README.md` SHALL state the 48 GB default sizing and warn that the default does not fit 24 GB, and link `docs/agents/summary-gpu-sizing.md` for the full configuration and rollout details.
+The `eyelevel-gpu-summary` section of `README.md` SHALL state the 48 GB default sizing, the per-GPU budget (pods x `summary.inference.workers` x `deviceUtilize` at most 1) and, in one sentence, the values for one 24 GB GPU (one pod, `workers: 1`, `deviceUtilize: 0.9`, `updateStrategy: Recreate`), so the README section the failed-load log line names holds the settings a person needs. It SHALL link `docs/agents/summary-gpu-sizing.md` once for several nodes, shared storage and the failed-load symptoms.
 
 The summary GPU sizing guide `docs/agents/summary-gpu-sizing.md` SHALL state that the default summary values are sized for an NVIDIA GPU with 48 GB of GPU memory, worded as "sized for", never as tested on 48 GB. It SHALL state that `summary-inference` does not request `nvidia.com/gpu` by default, so every copy scheduled to a node shares that node's GPU. It SHALL state the per-node GPU budget: on each summary GPU node, pods x `summary.inference.workers` x `summary.inference.deviceUtilize` must be at most 1, and with the defaults this is 2 x 1 x 0.48 = 0.96. The guide SHALL NOT keep the stale claim that summary uses 24 GB of GPU memory per worker.
+
+#### Scenario: The README section holds the 24 GB settings [finalize success]
+- **WHEN** the `eyelevel-gpu-summary` section of `README.md` is read
+- **THEN** it contains `48 GB`, `deviceUtilize: 0.9`, `workers: 1`, `updateStrategy: Recreate` and one link to `docs/agents/summary-gpu-sizing.md`
 
 #### Scenario: Default sizing and GPU-sharing facts are present [finalize success]
 - **WHEN** the linked guide `docs/agents/summary-gpu-sizing.md` is read
