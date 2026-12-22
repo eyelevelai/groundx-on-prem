@@ -11,7 +11,7 @@ Authority: the GX-116 Linear issue body and Ben's comment that removing the retr
 - The worker program in the summary supervisord config (`src/groundx/templates/resources/summary-supervisord-conf.yaml`) sets `autorestart=unexpected` and `exitcodes=3`. The monitor and health programs keep `autorestart=true`.
 - `helm/` mirrors the template byte for byte, and `terraform/groundx-operator/modules/summary/supervisord.conf.tpl` gets the same two settings on its worker program.
 - The matching lines in `src/groundx/tests/__snapshot__/resources_test.yaml.snap` are hand-patched and checked with the repo's validator. No snapshot is regenerated.
-- Summary GPU sizing moves from `docs/upgrades.md` to a focused guide, `docs/agents/summary-gpu-sizing.md`, linked from the README and `AGENTS.md`; the failed-load log line points there. The guide adds what an operator sees on a failed load: the pod restart count rises, the pod reaches `CrashLoopBackOff`, liveness returns 503, and `kubectl logs --previous` shows the failed-load log. `docs/upgrades.md` keeps its heading as a short pointer with the pre-upgrade warning for 24 GB GPU installs.
+- Summary GPU sizing moves from `docs/upgrades.md` to a focused guide, `docs/agents/summary-gpu-sizing.md`, linked from the README and `AGENTS.md`; the failed-load log line points to that README section. The guide adds what an operator sees on a failed load: the pod restart count rises, the pod reaches `CrashLoopBackOff`, liveness returns 503, and `kubectl logs --previous` shows the failed-load log. `docs/upgrades.md` keeps its heading as a short pointer with the pre-upgrade warning for 24 GB GPU installs.
 - No new values key, template or image change. Not breaking for the chart alone.
 
 ## Capabilities
