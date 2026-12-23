@@ -263,7 +263,7 @@ An EKS/EBS example is available at `src/groundx/prereqs/storageclass/values.ebs.
 **File locks (summary inference):** every summary worker takes a file lock on its model volume (`initializing.flock`) each time it loads the model, at any node count, so that volume needs file-lock support. A cross-node probe verified lock contention on EFS. On single-node EBS, the Gemma 4 worker reacquired the lock after either the loading worker or its pod was killed.
 
 - On a fresh install, the first symptom is the `download-model` init container exiting with `Cannot lock <path>: <error>. The model volume must support file locks.` (or `Cannot open <path> for writing; the model volume must support file locks.`).
-- On an upgrade where the model has already downloaded, the worker logs `model load failed; exiting worker` with a traceback from `fcntl.flock` on `initializing.flock`, and exits; the worker stays stopped and the pod goes to `CrashLoopBackOff`, so summary does not come up. The traceback identifies the lock failure; the log line alone does not, because it is logged for every model-load failure, for example the GPU-memory stall in [Summary GPU sizing](agents/summary-gpu-sizing.md).
+- On an upgrade where the model has already downloaded, the worker logs `model load failed; exiting worker` with a traceback from `fcntl.flock` on `initializing.flock`, and exits; the worker stays stopped and the pod goes to `CrashLoopBackOff`, so summary does not come up. The traceback identifies the lock failure; the log line alone does not, because it is logged for every model-load failure, for example the GPU-memory stall in [Summary GPU sizing](../helm/README.md#summary-gpu-sizing).
 - Remedy: move the summary model to a storage class with lock support, or roll the chart back. The summary claim takes its class from `cluster.pvClass` and its access mode from `cluster.pvAccessMode` (default `ReadWriteMany`), and an existing claim cannot change its storage class, so set these together:
   - `summary.inference.pvc.class`: the lock-capable storage class.
   - `summary.inference.pvc.access`: an access mode that class supports. Use `ReadWriteMany` for a shared filesystem such as EFS, or `ReadWriteOnce` for block storage such as EBS; a block-storage claim left at `ReadWriteMany` never binds, and summary stays down. With `ReadWriteOnce`, every summary pod must run on the same node.
@@ -300,7 +300,7 @@ In testing at `deviceUtilize: 0.48`, Gemma 4 E4B used about 2.6 GiB more GPU mem
 
 A `helm upgrade` that changes a layout, ranker or summary inference pod (a new image, or a values change that alters its config) replaces that pod. The chart sets no update strategy by default, so Kubernetes starts the new pod before it stops the old one.
 
-With one replica, one GPU per pod and no spare GPU, a new layout or ranker pod stays `Pending` (event `Insufficient nvidia.com/gpu`) while the old pod holds the GPU, and the rollout does not finish until you scale the Deployment to 0 and back to 1. A summary pod asks for no GPU, so its new pod can start beside the old ones and fail to load its model for lack of GPU memory (see [Summary GPU sizing](agents/summary-gpu-sizing.md)).
+With one replica, one GPU per pod and no spare GPU, a new layout or ranker pod stays `Pending` (event `Insufficient nvidia.com/gpu`) while the old pod holds the GPU, and the rollout does not finish until you scale the Deployment to 0 and back to 1. A summary pod asks for no GPU, so its new pod can start beside the old ones and fail to load its model for lack of GPU memory (see [Summary GPU sizing](../helm/README.md#summary-gpu-sizing)).
 
 Choose the strategy for each service from the capacity you have and the downtime you accept:
 
@@ -311,9 +311,9 @@ Check that an upgrade finished with `kubectl rollout status deployment/<name> -n
 
 ## Summary GPU sizing
 
-Summary GPU sizing, including the values for a 24 GB GPU, is in [Summary GPU sizing](agents/summary-gpu-sizing.md).
+Summary GPU sizing, including the values for a 24 GB GPU, is in the [values reference](../helm/README.md#summary-gpu-sizing).
 
-From 0.3.0, a summary model that cannot start is not retried with a larger share of the GPU. On a 24 GB GPU, set the 24 GB values from that guide before you upgrade. Otherwise the summary pod restarts until it shows `CrashLoopBackOff`; the guide shows what that looks like and how to fix it.
+From 0.3.0, a summary model that cannot start is not retried with a larger share of the GPU. On a 24 GB GPU, set the 24 GB values from that section before you upgrade. Otherwise the summary pod restarts until it shows `CrashLoopBackOff`; the section shows what that looks like and how to fix it. With `summary.inference.workers` above 1, one worker that cannot load restarts the whole container, including the workers that did load.
 
 The upgrade that introduces the `initializing.flock` file lock on the summary model volume has one more risk: if an old pod restarts while old and new pods overlap, it can load its model alongside a new pod, because the old pod does not take the lock. Set `summary.inference.updateStrategy: Recreate` (the chart default is a rolling update), or scale summary-inference to 0 before the upgrade using the steps in [Inference model downloads](#inference-model-downloads). The scale-to-zero applies even when every model has already downloaded, which is the normal case for this upgrade; the skip note in that section does not apply here. You only need to wait for the summary pods: `kubectl wait -n eyelevel --for=delete pod -l app=summary-inference --timeout=20m`.
 
