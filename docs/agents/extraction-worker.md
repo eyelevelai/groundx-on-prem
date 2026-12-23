@@ -33,6 +33,18 @@ All 28 autoscaled services share the same `replicas` settings. Use `min` and
 reads `throughput` and the applicable `threshold`. Ranker inference uses
 `ranker.inference.busyWindowSeconds` instead of a queue threshold.
 
+On Kubernetes 1.35 and newer, the bundled Metrics service limits each HPA
+recommendation to the Ready pod count plus `replicas.min`. If the minimum is
+zero, it uses `replicas.desired` for the increment, then one if both are zero.
+With six Ready pods and a minimum of six, a backlog can request up to twelve
+pods. A seventh Ready pod raises the ceiling to thirteen. Pending pods do not
+raise it. The HPA still applies its maximum and cooldowns.
+
+This requires a Metrics image that supports `HPA_SCALE_UP` and the Kubernetes
+`HPAConfigurableTolerance` feature. The chart sets scale-up tolerance to zero
+so a small increment can still take effect. Prometheus reports the original
+metric values.
+
 `replicas.gracePeriod` controls pod shutdown. APIs and extract and workspace
 workers accept zero for immediate termination. Other autoscaled services
 require at least one second.

@@ -165,6 +165,19 @@ spec:
 {{- end }}
 {{- end }}
           env:
+{{- if semverCompare ">=1.35-0" .Capabilities.KubeVersion.Version }}
+{{- $limits := dict }}
+{{- range $entry := include "groundx.hpa" . | fromYaml }}
+{{- $hpa := include (printf "groundx.%s.hpa" $entry) $ | fromYaml }}
+{{- $rep := $hpa.replicas }}
+{{- $step := coalesce (int $rep.min) (int $rep.desired) 1 }}
+{{- $_ := set $limits $hpa.name (dict "step" $step "target" (float64 (default 1 $rep.target))) }}
+{{- end }}
+{{- if $limits }}
+            - name: HPA_SCALE_UP
+              value: {{ $limits | toJson | quote }}
+{{- end }}
+{{- end }}
             - name: POD_NAMESPACE
               valueFrom:
                 fieldRef:

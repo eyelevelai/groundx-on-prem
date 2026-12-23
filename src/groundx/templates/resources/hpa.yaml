@@ -67,6 +67,10 @@ spec:
           {{- end }}
   behavior:
     scaleUp:
+      {{- if and (semverCompare ">=1.35-0" $.Capabilities.KubeVersion.Version) (eq (include "groundx.metrics.create" $) "true") }}
+      {{/* A single additional pod can fall within the default 10% tolerance. */}}
+      tolerance: "0"
+      {{- end }}
       stabilizationWindowSeconds: {{ $upCooldown }}
       policies:
         - type: Percent
