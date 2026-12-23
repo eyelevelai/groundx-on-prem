@@ -701,7 +701,7 @@ POD.replicas.min
 POD.replicas.max
 ```
 
-control the scaling bounds.
+control the scaling bounds. See [autoscaler timing](docs/agents/extraction-worker.md#autoscaling) to change how quickly services add pods.
 
 ## How Autoscaling Works
 

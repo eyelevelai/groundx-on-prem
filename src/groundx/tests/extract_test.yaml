@@ -1136,6 +1136,33 @@ tests:
       - equal:
           path: spec.minReplicas
           value: 2
+      - equal:
+          path: spec.behavior.scaleUp.stabilizationWindowSeconds
+          value: 75
+  - it: "extract-agent can scale up sooner without scaling down sooner"
+    templates:
+      - ../templates/resources/hpa.yaml
+    set:
+      cluster.hpa: true
+      cluster.hpaUpCooldown: 30
+    values:
+      - ../values/extract/values.yaml
+    documentSelector:
+      path: metadata.name
+      value: extract-agent-hpa
+    asserts:
+      - equal:
+          path: spec.behavior.scaleUp.stabilizationWindowSeconds
+          value: 30
+      - equal:
+          path: spec.behavior.scaleUp.policies[0].periodSeconds
+          value: 30
+      - equal:
+          path: spec.behavior.scaleUp.policies[1].periodSeconds
+          value: 30
+      - equal:
+          path: spec.behavior.scaleDown.stabilizationWindowSeconds
+          value: 150
 
   - it: extraction aliases include the native S3 prefix and preserve current presentation
     templates:

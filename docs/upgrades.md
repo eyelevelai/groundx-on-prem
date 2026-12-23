@@ -5,6 +5,7 @@ Use these notes for storage and GPU configuration, or when upgrading an existing
 Before a GroundX application upgrade, follow the [database migration requirements](agents/database-upgrades.md). Do not replace an existing values file with the new-install sample. To enable the file gateway on existing data, complete the [existing-file activation procedure](agents/private-file-access.md#upgrade-existing-files-before-activation).
 
 - [Redis TLS upgrades](#redis-tls-upgrades)
+- [API pod shutdown](#api-pod-shutdown)
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
 - [Ingest queue dead-letter limits](#ingest-queue-dead-letter-limits)
 - [Private CA for Python clients](#private-ca-for-python-clients)
@@ -31,6 +32,17 @@ A Workspace runner image that includes the Redis certificate-verification change
 
 The original chart 0.2.8 rollout verified the ai-server layout, ranker and summary clients. Its notes recorded that the extract client (AGE-395) and Workspace runner still accepted any certificate. Do not infer platform-wide verification from these results; check the extraction and Workspace images selected for your release.
 
+
+## API pod shutdown
+
+Extract, layout, ranker, summary and workspace API pods get their API timeout
+plus 30 seconds to shut down. The default is 270 seconds for summary and
+150 seconds for the other APIs.
+
+Set `replicas.gracePeriod` on an API to override the pod deadline in whole
+seconds. For example, `ranker.api.replicas.gracePeriod: 180` gives the ranker
+API pod three minutes to stop. This leaves the Gunicorn timeout unchanged.
+A shorter deadline can interrupt requests. Set it to zero for immediate shutdown.
 
 ## Go service shutdown grace periods
 

@@ -128,9 +128,8 @@ tests:
         documentSelector:
           path: metadata.name
           value: layout-process
-      - equal:
+      - notExists:
           path: spec.replicas
-          value: 3
         template: ../templates/app/celery.yaml
         documentSelector:
           path: metadata.name

@@ -111,7 +111,6 @@ true
 {{- end -}}
 {{- $name := (include "groundx.ranker.inference.serviceName" .) -}}
 {{- $cld := dig "cooldown" 60 $rep -}}
-{{- $upCl := dig "upCooldown" $cld $rep -}}
 {{- $throughputMetric := "0" -}}
 {{- if gt (dig "throughput" 0 $rep | float64) 0.0 -}}
   {{- $throughputMetric = printf "%s:throughput" $name -}}
@@ -123,7 +122,7 @@ true
   "name"         $name
   "replicas"     $rep
   "throughput"   $throughputMetric
-  "upCooldown"   $upCl
+  "upCooldown"   $cld
 -}}
 {{- $cfg | toYaml -}}
 {{- end }}
