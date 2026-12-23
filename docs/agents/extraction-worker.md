@@ -33,7 +33,9 @@ For example, `30` sets the scale-up stabilization window and both policy periods
 to 30 seconds. Shorter windows can add nodes for brief bursts. Pods still need
 time to start.
 
-An explicit `ranker.inference.replicas.upCooldown` or
-`extract.agent.replicas.upCooldown` overrides the cluster setting.
+Set `replicas.upCooldown` on any autoscaled service to override the cluster
+setting for that service. Both settings accept whole seconds from 1 to 1800.
+For example, `ranker.inference.replicas.upCooldown: 60` gives ranker inference
+a 60-second interval while other services use the cluster interval.
 Without either setting, scale-up uses the service cooldown (75 seconds by
-default). These scale-up settings leave scale-down timing unchanged.
+default). These settings leave scale-down timing unchanged.

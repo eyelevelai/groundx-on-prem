@@ -1,5 +1,8 @@
 {
   "type": "object",
+  "definitions": {
+    "hpaUpCooldown": { "type": "integer", "minimum": 1, "maximum": 1800 }
+  },
   "properties": {
     "global": { "type": "object" },
     "google": {
@@ -55,7 +58,7 @@
           "description": "Accepted for compatibility in chart 0.2.7; this field does not change rendered resources. Configure GPU resources through each workload's resources field."
         },
         "hpa": { "type": "boolean" },
-        "hpaUpCooldown": { "type": "integer", "minimum": 1, "maximum": 1800 },
+        "hpaUpCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
         "imagePullPolicy": { "type": "string" },
         "imagePullSecrets": {
           "type": "array",
@@ -870,6 +873,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "max": { "type": "integer" },
                 "min": { "type": "integer" }
@@ -950,6 +954,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer", "minimum": 1 },
                 "max": { "type": "integer" },
@@ -1039,6 +1044,7 @@
         "replicas": {
           "type": "object",
           "properties": {
+            "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
             "gracePeriod": { "type": "integer", "minimum": 1 },
             "desired": { "type": "integer" },
             "max": { "type": "integer" },
@@ -1129,6 +1135,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "max": { "type": "integer" },
                 "min": { "type": "integer" }
@@ -1173,6 +1180,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer", "minimum": 1 },
                 "max": { "type": "integer" },
@@ -1235,6 +1243,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer", "minimum": 1 },
                 "max": { "type": "integer" },
@@ -1287,6 +1296,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer", "minimum": 1 },
                 "max": { "type": "integer" },
@@ -1340,6 +1350,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer", "minimum": 1 },
                 "max": { "type": "integer" },
@@ -1397,6 +1408,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer", "minimum": 1 },
                 "max": { "type": "integer" },
@@ -1448,6 +1460,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer", "minimum": 1 },
                 "max": { "type": "integer" },
@@ -1517,6 +1530,7 @@
         "replicas": {
           "type": "object",
           "properties": {
+            "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
             "gracePeriod": { "type": "integer", "minimum": 1 },
             "desired": { "type": "integer" },
             "max": { "type": "integer" },
@@ -1623,6 +1637,7 @@
         "replicas": {
           "type": "object",
           "properties": {
+            "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
             "desired": { "type": "integer" },
             "gracePeriod": { "type": "integer", "minimum": 1 },
             "max": { "type": "integer" },
@@ -1673,6 +1688,7 @@
         "replicas": {
           "type": "object",
           "properties": {
+            "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
             "desired": { "type": "integer" },
             "gracePeriod": { "type": "integer", "minimum": 1 },
             "max": { "type": "integer" },
@@ -2127,6 +2143,7 @@
         "replicas": {
           "type": "object",
           "properties": {
+            "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
             "desired": { "type": "integer" },
             "gracePeriod": { "type": "integer", "minimum": 1 },
             "max": { "type": "integer" },
@@ -2239,6 +2256,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "max": { "type": "integer" },
                 "min": { "type": "integer" },
@@ -2305,7 +2323,7 @@
                 "target": { "type": "number" },
                 "threshold": { "type": "number" },
                 "throughput": { "type": "number" },
-                "upCooldown": { "type": "integer" }
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" }
               },
               "required": ["desired"],
               "additionalProperties": false
@@ -2360,6 +2378,7 @@
         "replicas": {
           "type": "object",
           "properties": {
+            "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
             "desired": { "type": "integer" },
             "gracePeriod": { "type": "integer", "minimum": 1 },
             "max": { "type": "integer" },
@@ -2410,6 +2429,7 @@
         "replicas": {
           "type": "object",
           "properties": {
+            "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
             "desired": { "type": "integer" },
             "gracePeriod": { "type": "integer", "minimum": 1 },
             "max": { "type": "integer" },
@@ -2507,6 +2527,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer" },
@@ -2650,6 +2671,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer" },
@@ -2760,7 +2782,7 @@
             "replicas": {
               "type": "object",
               "properties": {
-                "upCooldown": { "type": "integer", "minimum": 1, "maximum": 1800 },
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer" },
@@ -2892,6 +2914,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer" },
@@ -2944,6 +2967,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer" },
@@ -3017,6 +3041,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
                 "gracePeriod": { "type": "integer" },
