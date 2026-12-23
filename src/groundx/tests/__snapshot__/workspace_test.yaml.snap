@@ -4052,8 +4052,8 @@
             metric:
               name: workspace-cleanup:task
             target:
-              type: Value
-              value: 1
+              averageValue: 1
+              type: AverageValue
           type: External
       minReplicas: 1
       scaleTargetRef:
@@ -4105,8 +4105,8 @@
             metric:
               name: workspace-command:task
             target:
-              type: Value
-              value: 1
+              averageValue: 1
+              type: AverageValue
           type: External
       minReplicas: 2
       scaleTargetRef:
@@ -4158,8 +4158,8 @@
             metric:
               name: workspace-provision:task
             target:
-              type: Value
-              value: 1
+              averageValue: 1
+              type: AverageValue
           type: External
       minReplicas: 1
       scaleTargetRef:
@@ -4211,8 +4211,8 @@
             metric:
               name: workspace-publish:task
             target:
-              type: Value
-              value: 1
+              averageValue: 1
+              type: AverageValue
           type: External
       minReplicas: 1
       scaleTargetRef:
@@ -4264,8 +4264,8 @@
             metric:
               name: workspace-workspace:task
             target:
-              type: Value
-              value: 1
+              averageValue: 1
+              type: AverageValue
           type: External
       minReplicas: 1
       scaleTargetRef:
