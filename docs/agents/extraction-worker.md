@@ -40,10 +40,14 @@ With six Ready pods and a minimum of six, a backlog can request up to twelve
 pods. A seventh Ready pod raises the ceiling to thirteen. Pending pods do not
 raise it. The HPA still applies its maximum and cooldowns.
 
-This requires a Metrics image that supports `HPA_SCALE_UP` and the Kubernetes
-`HPAConfigurableTolerance` feature. The chart sets scale-up tolerance to zero
-so a small increment can still take effect. Prometheus reports the original
-metric values.
+Helm writes each service’s step and target to `metrics.scaleUp` in the shared
+`config.yaml`. Changing a limit restarts Metrics and the GroundX API. Upgrade
+or roll back the chart and Metrics image together. An older image ignores
+these limits.
+
+The chart sets scale-up tolerance to zero so a small increment can still take
+effect. This requires the Kubernetes `HPAConfigurableTolerance` feature.
+Prometheus reports the original metric values.
 
 `replicas.gracePeriod` controls pod shutdown. APIs and extract and workspace
 workers accept zero for immediate termination. Other autoscaled services

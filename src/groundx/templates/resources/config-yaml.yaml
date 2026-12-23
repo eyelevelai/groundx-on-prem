@@ -371,6 +371,18 @@ stringData:
           threshold: {{ $scc }}
         {{- end }}
       {{- end }}
+      {{- if and (semverCompare ">=1.35-0" .Capabilities.KubeVersion.Version) (eq (include "groundx.metrics.create" .) "true") }}
+      {{- with include "groundx.hpa" . | fromYaml }}
+      scaleUp:
+        {{- range $entry := . }}
+        {{- $hpa := include (printf "groundx.%s.hpa" $entry) $ | fromYaml }}
+        {{- $rep := $hpa.replicas }}
+        {{ $hpa.name | quote }}:
+          step: {{ coalesce (int $rep.min) (int $rep.desired) 1 }}
+          target: {{ float64 (default 1 $rep.target) }}
+        {{- end }}
+      {{- end }}
+      {{- end }}
       session:
         addr: {{ printf "%s:%v" (include "groundx.metrics.cache.addr" .) (include "groundx.metrics.cache.port" .) }}
         notCluster: {{ include "groundx.metrics.cache.notCluster" . }}

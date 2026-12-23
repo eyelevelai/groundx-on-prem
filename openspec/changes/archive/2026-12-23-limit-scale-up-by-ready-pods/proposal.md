@@ -4,7 +4,7 @@ During sustained demand the autoscaler can repeatedly request pods while the sch
 
 ## What Changes
 
-Render HPA_SCALE_UP on the Metrics Deployment for enabled services. Resolve the step from the first positive replica setting in min, desired, 1 order. Pass the HPA target with it.
+Render each enabled service’s step and target under `metrics.scaleUp` in the shared `config.yaml`. Resolve the step from the first positive replica setting in min, desired, 1 order.
 
 ## Capabilities
 

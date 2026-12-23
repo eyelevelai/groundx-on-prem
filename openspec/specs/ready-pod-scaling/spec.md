@@ -9,7 +9,7 @@ The system SHALL limit each autoscaled service to one step above its Ready count
 
 #### Scenario: Apply the service step
 - **WHEN** the minimum is zero, desired is two, and another service has both set to zero
-- **THEN** Metrics receives steps of two and one respectively, with each service's configured target
+- **THEN** `metrics.scaleUp` in the shared `config.yaml` contains steps of two and one respectively, with each service's configured target
 
 #### Scenario: Keep small scale-up steps effective
 - **WHEN** Kubernetes 1.35 or newer runs the bundled Metrics service

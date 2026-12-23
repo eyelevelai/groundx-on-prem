@@ -472,8 +472,8 @@ for chart in src/groundx helm; do
     echo "${chart}: only the 28 HPA targets should omit spec.replicas" >&2
     exit 1
   fi
-  limits="$(yq -N 'select(.kind == "Deployment" and .metadata.name == "metrics") |
-    .spec.template.spec.containers[0].env[] | select(.name == "HPA_SCALE_UP") | .value' <<<"${drain_render}")"
+  limits="$(yq -N 'select(.kind == "Secret" and .metadata.name == "config-yaml-map") |
+    .stringData["config.yaml"] | from_yaml | .metrics.scaleUp' <<<"${drain_render}")"
   if [[ "$(yq -N 'keys | .[]' <<<"${limits}" | sort)" != "${targets}" ]] ||
      ! yq -e '.extract-agent.step == 6 and .extract-api.step == 3 and .extract-save.step == 1 and
        ([.[] | select(.target == 2)] | length == 28)' <<<"${limits}" >/dev/null; then
