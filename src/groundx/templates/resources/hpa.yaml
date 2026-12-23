@@ -14,7 +14,8 @@
 {{- $hpaName := printf "%s-hpa" $podName -}}
 {{- $replicas := dig "replicas" dict $svcData -}}
 {{- $throughput := dig "throughput" "0" $svcData -}}
-{{- $upCooldown := dig "upCooldown" "" $svcData -}}
+{{- $cluster := $.Values.cluster | default dict -}}
+{{- $upCooldown := coalesce $replicas.upCooldown $cluster.hpaUpCooldown $svcData.upCooldown -}}
 
 {{- $max := dig "max" "1" $replicas -}}
 {{- $min := dig "min" "1" $replicas -}}

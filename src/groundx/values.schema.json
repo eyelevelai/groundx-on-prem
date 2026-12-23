@@ -1,5 +1,30 @@
 {
   "type": "object",
+  "definitions": {
+    "hpaUpCooldown": { "type": "integer", "minimum": 1, "maximum": 1800 },
+    "replicas": {
+      "type": "object",
+      "properties": {
+        "cooldown": { "type": "integer" },
+        "desired": { "type": "integer" },
+        "gracePeriod": { "type": "integer", "minimum": 0 },
+        "hpa": { "type": "boolean" },
+        "max": { "type": "integer" },
+        "min": { "type": "integer" },
+        "target": { "type": "number" },
+        "threshold": { "type": "number" },
+        "throughput": { "type": "number" },
+        "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" }
+      },
+      "additionalProperties": false
+    },
+    "workerReplicas": {
+      "allOf": [
+        { "$ref": "#/definitions/replicas" },
+        { "properties": { "gracePeriod": { "minimum": 1 } } }
+      ]
+    }
+  },
   "properties": {
     "global": { "type": "object" },
     "google": {
@@ -55,6 +80,7 @@
           "description": "Accepted for compatibility in chart 0.2.7; this field does not change rendered resources. Configure GPU resources through each workload's resources field."
         },
         "hpa": { "type": "boolean" },
+        "hpaUpCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
         "imagePullPolicy": { "type": "string" },
         "imagePullSecrets": {
           "type": "array",
@@ -866,16 +892,7 @@
               },
               "additionalProperties": false
             },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -946,17 +963,7 @@
               "additionalProperties": false
             },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer", "minimum": 1 },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/workerReplicas" },
             "resources": { "type": "object" },
             "runtimeClassName": { "type": "string" },
             "securityContext": { "type": "object" },
@@ -1035,17 +1042,7 @@
         },
         "node": { "type": "string" },
         "nodeSelector": { "type": "object" },
-        "replicas": {
-          "type": "object",
-          "properties": {
-            "gracePeriod": { "type": "integer", "minimum": 1 },
-            "desired": { "type": "integer" },
-            "max": { "type": "integer" },
-            "min": { "type": "integer" }
-          },
-          "required": ["desired"],
-          "additionalProperties": false
-        },
+        "replicas": { "$ref": "#/definitions/workerReplicas" },
         "resources": { "type": "object" },
         "securityContext": { "type": "object" },
         "serviceAccount": {
@@ -1125,16 +1122,7 @@
               },
               "additionalProperties": false
             },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -1169,17 +1157,7 @@
             "node": { "type": "string" },
             "nodeSelector": { "type": "object" },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer", "minimum": 1 },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/workerReplicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -1231,17 +1209,7 @@
               "additionalProperties": false
             },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer", "minimum": 1 },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/workerReplicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -1283,17 +1251,7 @@
             "node": { "type": "string" },
             "nodeSelector": { "type": "object" },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer", "minimum": 1 },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/workerReplicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -1336,17 +1294,7 @@
             "nodeSelector": { "type": "object" },
             "project": { "type": "string" },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer", "minimum": 1 },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/workerReplicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -1393,17 +1341,7 @@
             "nodeSelector": { "type": "object" },
             "queue": { "type": "string" },
             "renderDiskBudgetMi": { "type": "integer", "minimum": 1 },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer", "minimum": 1 },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/workerReplicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -1444,17 +1382,7 @@
             "node": { "type": "string" },
             "nodeSelector": { "type": "object" },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer", "minimum": 1 },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/workerReplicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -1513,17 +1441,7 @@
         "labels": { "type": "object" },
         "node": { "type": "string" },
         "nodeSelector": { "type": "object" },
-        "replicas": {
-          "type": "object",
-          "properties": {
-            "gracePeriod": { "type": "integer", "minimum": 1 },
-            "desired": { "type": "integer" },
-            "max": { "type": "integer" },
-            "min": { "type": "integer" }
-          },
-          "required": ["desired"],
-          "additionalProperties": false
-        },
+        "replicas": { "$ref": "#/definitions/workerReplicas" },
         "resources": { "type": "object" },
         "securityContext": { "type": "object" },
         "serviceAccount": {
@@ -1619,17 +1537,7 @@
         "node": { "type": "string" },
         "nodeSelector": { "type": "object" },
         "queueSize": { "type": "integer" },
-        "replicas": {
-          "type": "object",
-          "properties": {
-            "desired": { "type": "integer" },
-            "gracePeriod": { "type": "integer", "minimum": 1 },
-            "max": { "type": "integer" },
-            "min": { "type": "integer" }
-          },
-          "required": ["desired"],
-          "additionalProperties": false
-        },
+        "replicas": { "$ref": "#/definitions/workerReplicas" },
         "resources": { "type": "object" },
         "securityContext": { "type": "object" },
         "serviceAccount": {
@@ -1669,17 +1577,7 @@
         "node": { "type": "string" },
         "nodeSelector": { "type": "object" },
         "queueSize": { "type": "integer" },
-        "replicas": {
-          "type": "object",
-          "properties": {
-            "desired": { "type": "integer" },
-            "gracePeriod": { "type": "integer", "minimum": 1 },
-            "max": { "type": "integer" },
-            "min": { "type": "integer" }
-          },
-          "required": ["desired"],
-          "additionalProperties": false
-        },
+        "replicas": { "$ref": "#/definitions/workerReplicas" },
         "resources": { "type": "object" },
         "securityContext": { "type": "object" },
         "serviceAccount": {
@@ -2123,17 +2021,7 @@
         "node": { "type": "string" },
         "nodeSelector": { "type": "object" },
         "queueSize": { "type": "integer" },
-        "replicas": {
-          "type": "object",
-          "properties": {
-            "desired": { "type": "integer" },
-            "gracePeriod": { "type": "integer", "minimum": 1 },
-            "max": { "type": "integer" },
-            "min": { "type": "integer" }
-          },
-          "required": ["desired"],
-          "additionalProperties": false
-        },
+        "replicas": { "$ref": "#/definitions/workerReplicas" },
         "resources": { "type": "object" },
         "securityContext": { "type": "object" },
         "serviceAccount": {
@@ -2235,17 +2123,7 @@
               },
               "additionalProperties": false
             },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "desired": { "type": "integer" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" },
-                "target": { "type": "number" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -2292,23 +2170,7 @@
               "additionalProperties": false
             },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "cooldown": { "type": "integer" },
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer", "minimum": 1 },
-                "hpa": { "type": "boolean" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" },
-                "target": { "type": "number" },
-                "threshold": { "type": "number" },
-                "throughput": { "type": "number" },
-                "upCooldown": { "type": "integer" }
-              },
-              "required": ["desired"],
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/workerReplicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -2356,17 +2218,7 @@
         "node": { "type": "string" },
         "nodeSelector": { "type": "object" },
         "queueSize": { "type": "integer" },
-        "replicas": {
-          "type": "object",
-          "properties": {
-            "desired": { "type": "integer" },
-            "gracePeriod": { "type": "integer", "minimum": 1 },
-            "max": { "type": "integer" },
-            "min": { "type": "integer" }
-          },
-          "required": ["desired"],
-          "additionalProperties": false
-        },
+        "replicas": { "$ref": "#/definitions/workerReplicas" },
         "resources": { "type": "object" },
         "securityContext": { "type": "object" },
         "serviceAccount": {
@@ -2406,17 +2258,7 @@
         "node": { "type": "string" },
         "nodeSelector": { "type": "object" },
         "queueSize": { "type": "integer" },
-        "replicas": {
-          "type": "object",
-          "properties": {
-            "desired": { "type": "integer" },
-            "gracePeriod": { "type": "integer", "minimum": 1 },
-            "max": { "type": "integer" },
-            "min": { "type": "integer" }
-          },
-          "required": ["desired"],
-          "additionalProperties": false
-        },
+        "replicas": { "$ref": "#/definitions/workerReplicas" },
         "resources": { "type": "object" },
         "securityContext": { "type": "object" },
         "serviceAccount": {
@@ -2503,20 +2345,7 @@
               },
               "additionalProperties": false
             },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "cooldown": { "type": "integer" },
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer" },
-                "hpa": { "type": "boolean" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" },
-                "threshold": { "type": "number" },
-                "throughput": { "type": "number" }
-              },
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -2646,20 +2475,7 @@
             "node": { "type": "string" },
             "nodeSelector": { "type": "object" },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "cooldown": { "type": "integer" },
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer" },
-                "hpa": { "type": "boolean" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" },
-                "threshold": { "type": "number" },
-                "throughput": { "type": "number" }
-              },
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -2756,20 +2572,7 @@
             "node": { "type": "string" },
             "nodeSelector": { "type": "object" },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "cooldown": { "type": "integer" },
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer" },
-                "hpa": { "type": "boolean" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" },
-                "threshold": { "type": "number" },
-                "throughput": { "type": "number" }
-              },
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "secretName": { "type": "string" },
             "securityContext": { "type": "object" },
@@ -2887,20 +2690,7 @@
               },
               "additionalProperties": false
             },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "cooldown": { "type": "integer" },
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer" },
-                "hpa": { "type": "boolean" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" },
-                "threshold": { "type": "number" },
-                "throughput": { "type": "number" }
-              },
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -2939,20 +2729,7 @@
             "node": { "type": "string" },
             "nodeSelector": { "type": "object" },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "cooldown": { "type": "integer" },
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer" },
-                "hpa": { "type": "boolean" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" },
-                "threshold": { "type": "number" },
-                "throughput": { "type": "number" }
-              },
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "securityContext": { "type": "object" },
             "serviceAccount": {
@@ -3012,20 +2789,7 @@
             "node": { "type": "string" },
             "nodeSelector": { "type": "object" },
             "queue": { "type": "string" },
-            "replicas": {
-              "type": "object",
-              "properties": {
-                "cooldown": { "type": "integer" },
-                "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer" },
-                "hpa": { "type": "boolean" },
-                "max": { "type": "integer" },
-                "min": { "type": "integer" },
-                "threshold": { "type": "number" },
-                "throughput": { "type": "number" }
-              },
-              "additionalProperties": false
-            },
+            "replicas": { "$ref": "#/definitions/replicas" },
             "resources": { "type": "object" },
             "secretName": { "type": "string" },
             "securityContext": { "type": "object" },

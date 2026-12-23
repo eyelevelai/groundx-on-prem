@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change gx-91-terminating-ranker-summary-and-workspace-workers-can-drop. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Ranker, summary and workspace workers receive SIGTERM through exec supervisord
 The chart SHALL render the container command of `ranker-inference` and `summary-inference` as `export PYTHONPATH=/workspace:$PYTHONPATH && exec supervisord -c /workspace/supervisord.conf`, and the container command of the five workspace worker Deployments (`workspace-cleanup`, `workspace-command`, `workspace-provision`, `workspace-publish`, `workspace-workspace`) as `export PYTHONPATH=/app && exec supervisord -c /app/supervisord.conf`, so Supervisor is PID 1 and receives the pod's SIGTERM.
 
@@ -96,7 +98,7 @@ Each extract, ranker, summary and workspace Supervisor config SHALL render exact
 - **THEN** both extract-agent programs keep `stopwaitsecs=90` and the extract-agent Deployment keeps `terminationGracePeriodSeconds: 120`
 
 ### Requirement: Values schema accepts gracePeriod on ranker and summary inference replicas
-`src/groundx/values.schema.json` and `helm/values.schema.json` SHALL accept `gracePeriod` as an integer with `minimum: 1` under `ranker.inference.replicas` and `summary.inference.replicas`, in the existing alphabetical property order. The workspace worker `replicas` schema SHALL stay unchanged. The two schema files SHALL stay byte-identical.
+`src/groundx/values.schema.json` and `helm/values.schema.json` SHALL accept `gracePeriod` as an integer with `minimum: 1` under `ranker.inference.replicas` and `summary.inference.replicas`, in the existing alphabetical property order. Workspace workers SHALL continue to accept a zero grace period. The two schema files SHALL stay byte-identical.
 
 #### Scenario: Valid gracePeriod validates and renders (polarity: accept and enqueue)
 - **WHEN** `ranker.inference.replicas.gracePeriod` is 120 and `summary.inference.replicas.gracePeriod` is 150
@@ -172,4 +174,3 @@ The chart SHALL define, in one shared helper under `templates/_helpers/app/`, fo
 #### Scenario: Helm mirror stays identical (polarity: finalize success)
 - **WHEN** `src/groundx/templates` and `helm/templates` are compared after the change
 - **THEN** they are identical
-

@@ -438,6 +438,9 @@ ranker:
     enabled: true
     batchSize: 3
 
+    replicas:
+      desired: 1
+
     disruptionBudget:
       enabled: false
 
