@@ -82,7 +82,13 @@ summary:
 
 Apply these values to a running install with `helm upgrade`, passing the file with `-f` after your other values files. With `updateStrategy: Recreate`, Kubernetes stops the old summary pods before it starts the new one, so summary is unavailable on each upgrade until the new pod has loaded its model (the load took about 5 minutes in the test run). Without it, the default rolling update starts the new pod while the old pods still hold the GPU, and the new pod cannot load its model.
 
-From 0.3.0, a summary model that cannot start is not retried with a larger share of the GPU. On a 24 GB GPU, set the values above before you upgrade. At the default `deviceUtilize` of 0.48 the model does not fit: the pod's restart count rises until it shows `CrashLoopBackOff`, and its liveness check returns 503. `kubectl logs <pod> --previous` shows why: the error from the model server, then `model load failed; exiting worker`, then `The summary model failed to start. See the error above for details.`. If that error is about GPU memory, set the values above and run `helm upgrade`. The same two lines follow any failed load, so for another error, such as one from `fcntl.flock`, see [Persistent storage](/docs/upgrades.md#persistent-storage). A rolling update can stall behind this pod, because it never becomes ready.
+From 0.3.0, a summary model that cannot start is not retried with a larger share of the GPU. On a 24 GB GPU, set the values above before you upgrade: at the default `deviceUtilize` of 0.48 the model does not fit.
+
+When the model cannot load:
+
+- The pod's liveness check returns 503 and its restart count rises until it shows `CrashLoopBackOff`. A rolling update can stall behind it, because the pod never becomes ready.
+- `kubectl logs <pod> --previous` shows the error from the model server, then `model load failed; exiting worker`, then `The summary model failed to start. See the error above for details.`
+- If that error is about GPU memory, set the values above and run `helm upgrade`. The last two lines follow any failed load, so for another error, such as one from `fcntl.flock`, see [Persistent storage](/docs/upgrades.md#persistent-storage).
 
 With `summary.inference.workers` above 1, one worker that cannot load makes Kubernetes restart the container, which also stops the workers that did load.
 
