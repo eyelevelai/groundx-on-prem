@@ -1,6 +1,7 @@
 {
   "type": "object",
   "definitions": {
+    "apiGracePeriod": { "type": "integer", "minimum": 0 },
     "hpaUpCooldown": { "type": "integer", "minimum": 1, "maximum": 1800 }
   },
   "properties": {
@@ -873,6 +874,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "gracePeriod": { "$ref": "#/definitions/apiGracePeriod" },
                 "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "max": { "type": "integer" },
@@ -1135,6 +1137,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "gracePeriod": { "$ref": "#/definitions/apiGracePeriod" },
                 "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "max": { "type": "integer" },
@@ -2256,6 +2259,7 @@
             "replicas": {
               "type": "object",
               "properties": {
+                "gracePeriod": { "$ref": "#/definitions/apiGracePeriod" },
                 "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "desired": { "type": "integer" },
                 "max": { "type": "integer" },
@@ -2530,7 +2534,7 @@
                 "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer" },
+                "gracePeriod": { "$ref": "#/definitions/apiGracePeriod" },
                 "hpa": { "type": "boolean" },
                 "max": { "type": "integer" },
                 "min": { "type": "integer" },
@@ -2917,7 +2921,7 @@
                 "upCooldown": { "$ref": "#/definitions/hpaUpCooldown" },
                 "cooldown": { "type": "integer" },
                 "desired": { "type": "integer" },
-                "gracePeriod": { "type": "integer" },
+                "gracePeriod": { "$ref": "#/definitions/apiGracePeriod" },
                 "hpa": { "type": "boolean" },
                 "max": { "type": "integer" },
                 "min": { "type": "integer" },

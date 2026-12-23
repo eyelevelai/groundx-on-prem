@@ -1,8 +1,10 @@
 # api-graceful-shutdown Specification
 
 ## Purpose
-TBD - created by archiving change gx-142-on-prem-pods-can-still-cut-off-in-flight-work-on-shutdown. Update Purpose after archive.
+Give API requests time to finish during pod shutdown and allow each service to set its own Kubernetes termination deadline.
+
 ## Requirements
+
 ### Requirement: Gunicorn waits for in-flight requests for the API's own timeout
 The chart SHALL set gunicorn `graceful_timeout` in each of the five API gunicorn configs (`extract`, `layout`, `ranker`, `summary`, `workspace`) to that API's `groundx.<svc>.api.timeout` value (default 240 for summary, 120 for the others), so gunicorn finishes requests in flight after SIGTERM for as long as it lets one run.
 
@@ -20,23 +22,32 @@ The chart SHALL set gunicorn `graceful_timeout` in each of the five API gunicorn
 - **AND** the same run against the previous chart's gunicorn config returns an empty reply 30 seconds after SIGTERM
 
 ### Requirement: API pods default their grace period to timeout plus 30 seconds
-The chart SHALL render `terminationGracePeriodSeconds` on each of the five API Deployments as `groundx.<svc>.api.timeout + 30` when `replicas.gracePeriod` is not set (150 seconds, 270 for summary-api), and SHALL render `replicas.gracePeriod` when it is set on `extract.api` or `workspace.api`. `layout.api`, `ranker.api` and `summary.api` SHALL keep rejecting `replicas.gracePeriod`. An idle API pod SHALL still stop immediately on SIGTERM.
+The chart SHALL use each API's timeout plus 30 seconds for `terminationGracePeriodSeconds` unless `replicas.gracePeriod` is explicitly set on that API. Extract, layout, ranker, summary and workspace APIs SHALL accept the same nonnegative integer override. An idle API pod SHALL still stop immediately on SIGTERM.
 
 #### Scenario: Derived default grace (polarity: finalize success)
-- **WHEN** the chart is rendered with default values
-- **THEN** `ranker-api` renders `terminationGracePeriodSeconds: 150` and `summary-api` renders 270
+- **WHEN** no grace overrides are configured
+- **THEN** summary receives 270 seconds and each other API receives 150 seconds
 
 #### Scenario: Explicit grace keeps precedence on extract and workspace (polarity: skip unrelated repair path; must not block)
 - **WHEN** `extract.api.replicas.gracePeriod` is 60
 - **THEN** `extract-api` renders `terminationGracePeriodSeconds: 60`
 
+#### Scenario: Independent grace overrides
+- **WHEN** layout, ranker and summary set different grace periods
+- **THEN** each Deployment uses its own value and the other APIs keep their settings
+- **AND** no Gunicorn timeout changes
+
 #### Scenario: Grace follows an overridden timeout (polarity: finalize success; catches)
-- **WHEN** `layout.api.timeout` is 200
-- **THEN** `layout-api` renders `terminationGracePeriodSeconds: 230`
+- **WHEN** layout.api.timeout is 200 without a grace override
+- **THEN** layout-api receives 230 seconds
+
+#### Scenario: Explicit zero
+- **WHEN** an API sets replicas.gracePeriod to 0
+- **THEN** the pod grace period is 0
 
 #### Scenario: Unsupported grace override is still rejected (polarity: reject before state)
-- **WHEN** `ranker.api.replicas.gracePeriod` is set
-- **THEN** schema validation fails and no manifest is rendered
+- **WHEN** the grace period is negative or not an integer
+- **THEN** Helm rejects the values
 
 ### Requirement: The schema rejects an API timeout below 1
 `values.schema.json` SHALL require `timeout` to be at least 1 on `extract.api`, `layout.api`, `ranker.api`, `summary.api` and `workspace.api`, in `src/groundx` and `helm/`. A `timeout` of 0 would render a 0-second gunicorn drain and a 1-second `ranker-api` task wait, and no finite grace period can mean "no limit".
@@ -72,4 +83,3 @@ Every template changed by this capability SHALL be copied byte-for-byte into `he
 #### Scenario: Mirror and snapshots agree (polarity: finalize success)
 - **WHEN** the gate `.build/bin/validate-helm.sh` runs
 - **THEN** the template mirror check and every helm-unittest snapshot pass
-
