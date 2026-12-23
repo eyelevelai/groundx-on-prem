@@ -58,8 +58,13 @@ spec:
         metric:
           name: {{ $metric }}
         target:
+          {{- if hasSuffix ":task" $metric }}
+          type: AverageValue
+          averageValue: {{ $target }}
+          {{- else }}
           type: Value
           value: {{ $target }}
+          {{- end }}
   behavior:
     scaleUp:
       stabilizationWindowSeconds: {{ $upCooldown }}

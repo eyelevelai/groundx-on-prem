@@ -476,6 +476,12 @@ for chart in src/groundx helm; do
     echo "${chart}: expected all 28 autoscalers to use the service target and scale-up interval" >&2
     exit 1
   fi
+  if ! yq ea -e '[select(.kind == "HorizontalPodAutoscaler") | .spec.metrics[].external |
+    select((.metric.name | test(":task$")) and .target.type == "AverageValue" and .target.averageValue == 2 and (.target | has("value") | not))] |
+    length == 13' <<<"${drain_render}" >/dev/null; then
+    echo "${chart}: expected all 13 Celery queue metrics to use the per-pod target" >&2
+    exit 1
+  fi
   drain_pdbs="$(grep -c '^kind: PodDisruptionBudget$' <<<"${drain_render}" || true)"
   drain_spreads="$(grep -c '^      topologySpreadConstraints:$' <<<"${drain_render}" || true)"
   if [[ "${drain_pdbs}" != "30" || "${drain_spreads}" != "30" ]]; then
