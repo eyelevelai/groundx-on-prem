@@ -26,7 +26,16 @@ Kubernetes starts new Deployments at one pod until the HPA adjusts the count.
 old count once. Each affected service can briefly drop to one pod. Upgrade
 at low traffic, check that the HPAs are active first, and verify ready pods
 recover to at least each minimum. Later upgrades leave the count alone.
-Disabling the HPA restores `replicas.desired`.
+Set `replicas.hpa: false` to use `replicas.desired` for one service.
+
+All 28 autoscaled services share the same `replicas` settings. Use `min` and
+`max` for capacity and `target` for the HPA metric target. The metrics service
+reads `throughput` and the applicable `threshold`. Ranker inference uses
+`ranker.inference.busyWindowSeconds` instead of a queue threshold.
+
+`replicas.gracePeriod` controls pod shutdown. APIs and extract and workspace
+workers accept zero for immediate termination. Other autoscaled services
+require at least one second.
 
 Set `cluster.hpaUpCooldown` to change how quickly autoscaled services add pods.
 For example, `30` sets the scale-up stabilization window and both policy periods

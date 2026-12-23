@@ -456,7 +456,7 @@ drain_flags=(--set cluster.hpa=true --set cluster.hpaUpCooldown=30 --set extract
 for svc in extract.agent extract.api extract.download extract.save layout.api layout.correct layout.inference layout.map layout.ocr layout.process layout.save ranker.api ranker.inference summary.api summary.inference workspace.api workspace.cleanup workspace.command workspace.provision workspace.publish workspace.workspace groundx largeFileDeliver layoutWebhook metrics preProcess process queue summaryClient upload; do
   [[ "${svc}" == largeFileDeliver ]] || drain_flags+=(--set "${svc}.enabled=true")
   if [[ "${svc}" != metrics && "${svc}" != largeFileDeliver ]]; then
-    drain_flags+=(--set "${svc}.replicas.upCooldown=45")
+    drain_flags+=(--set "${svc}.replicas.upCooldown=45" --set "${svc}.replicas.target=2")
   fi
   drain_flags+=(--set "${svc}.disruptionBudget.enabled=true" \
     --set-json "${svc}.topologySpreadConstraints=[{\"maxSkew\":1,\"topologyKey\":\"kubernetes.io/hostname\",\"whenUnsatisfiable\":\"ScheduleAnyway\",\"labelSelector\":{\"matchLabels\":{\"app\":\"x\"}}}]")
@@ -469,10 +469,11 @@ for chart in src/groundx helm; do
     echo "${chart}: only the 28 HPA targets should omit spec.replicas" >&2
     exit 1
   fi
-  if ! yq ea -e '[select(.kind == "HorizontalPodAutoscaler") | .spec.behavior.scaleUp |
+  if ! yq ea -e '[select(.kind == "HorizontalPodAutoscaler") |
+    select(.spec.metrics[0].external.target.value == 2) | .spec.behavior.scaleUp |
     select(.stabilizationWindowSeconds == 45 and .policies[0].periodSeconds == 45 and .policies[1].periodSeconds == 45)] |
     length == 28' <<<"${drain_render}" >/dev/null; then
-    echo "${chart}: expected all 28 autoscalers to use the service scale-up interval" >&2
+    echo "${chart}: expected all 28 autoscalers to use the service target and scale-up interval" >&2
     exit 1
   fi
   drain_pdbs="$(grep -c '^kind: PodDisruptionBudget$' <<<"${drain_render}" || true)"
