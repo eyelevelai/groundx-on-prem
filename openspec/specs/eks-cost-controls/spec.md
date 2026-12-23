@@ -2,7 +2,9 @@
 
 ## Purpose
 Retain CPU disk savings and explicit CloudWatch monitoring settings across AWS Terraform updates.
+
 ## Requirements
+
 ### Requirement: CPU-only disk defaults preserve the lower-cost disk choice
 The AWS Terraform SHALL default CPU-only root disks to gp3 with 3000 IOPS and 128 MiB/s. It SHALL preserve the default 30 GiB size, encryption, delete-on-termination behavior, and existing explicit operator disk overrides. Other node groups SHALL retain their previous disk defaults.
 
@@ -32,3 +34,11 @@ The CloudWatch add-on SHALL disable Application Signals auto-monitoring and auto
 #### Scenario: DNS collection enabled
 - **WHEN** DNS collection is enabled
 - **THEN** the same main-agent and manager cost settings remain active alongside exactly one CoreDNS deployment collector
+
+### Requirement: Configure EKS CloudWatch resource requests
+EKS SHALL apply resource overrides by agent name and omit the resources key when no override is set.
+
+#### Scenario: Verify deployment scope
+- **GIVEN** a deployment with two named collectors
+- **WHEN** Terraform renders their add-on configuration
+- **THEN** each receives only its own settings and deployments without overrides still inherit EKS defaults
