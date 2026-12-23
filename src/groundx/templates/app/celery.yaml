@@ -1,3 +1,4 @@
+{{- $hpas := include "groundx.hpa" . | fromYaml -}}
 {{- $svcs := (include "groundx.celery.process.services" . | fromYaml) -}}
 {{- $hasOCR := include "groundx.layout.hasOCRCredentials" . -}}
 {{- $ocrCreate := include "groundx.layout.ocr.create" . -}}
@@ -58,7 +59,9 @@ metadata:
   labels:
 {{ include "groundx.renderDefaultLabels" (dict "name" $name "indent" 4 "root" $) }}
 spec:
+{{- if not (hasKey $hpas $entry) }}
   replicas: {{ $desired }}
+{{- end }}
 {{- if and (eq $name "extract-agent") (gt (len $rolloutStrategy) 0) }}
   strategy:
     type: RollingUpdate

@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change gx-66-terminating-layout-workers-can-delay-page-work-for-an-hour. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: Layout workers receive SIGTERM through exec supervisord
 The chart SHALL render the container command of the five layout Celery workers (`layout-correct`, `layout-map`, `layout-ocr`, `layout-process`, `layout-save`) as `export PYTHONPATH=/app && exec supervisord -c /app/supervisord.conf`. The chart SHALL render `layout-inference` with a final init container named `init-layout` that runs `python /app/init-layout.py` from the `layout-inference` image, and SHALL render the `layout-inference` main container command as `/bin/sh -c "export PYTHONPATH=/app:$PYTHONPATH && exec supervisord -c /app/supervisord.conf"` with no init step in front of it, so `supervisord` is PID 1 from container start. The `init-layout` command SHALL be `/bin/sh -c "export PYTHONPATH=/app:$PYTHONPATH && exec python /app/init-layout.py"`. The chart SHALL NOT set an env `PYTHONPATH`, so an image-provided `PYTHONPATH` is preserved. The `init-layout` container SHALL carry the main container's `workingDir`, `resources` (including `nvidia.com/gpu`, or none in cpu mode), `envFrom` secrets, security context, CA environment and CA mount, and the `config-models`, `config-volume` and `model-volume` mounts. The layout worker and `layout-inference` commands, Supervisor stop wait and the `init-layout` init container SHALL be rendered through the shared Celery worker helper specified by the `worker-graceful-shutdown` capability, with a render byte-identical to the previous chart. Extract workers SHALL keep the command they render today. The startup commands of `ranker-inference`, `summary-inference` and the workspace workers are specified by the `worker-graceful-shutdown` capability.
 
@@ -106,7 +108,7 @@ The layout Supervisor config SHALL set `stopwaitsecs` to `max(1, gracePeriod - 3
 - **THEN** the `celery_monitor` and `celery_health` programs of `layout-inference` carry no `stopwaitsecs`
 
 ### Requirement: Values schema accepts gracePeriod on layout worker replicas
-`src/groundx/values.schema.json` and `helm/values.schema.json` SHALL accept `gracePeriod` as an integer with `minimum: 1` under `layout.correct.replicas`, `layout.map.replicas`, `layout.ocr.replicas`, `layout.process.replicas`, `layout.save.replicas` and `layout.inference.replicas`. `layout.api.replicas` SHALL NOT accept it. The two schema files SHALL stay byte-identical.
+`src/groundx/values.schema.json` and `helm/values.schema.json` SHALL accept `gracePeriod` as an integer with `minimum: 1` under `layout.correct.replicas`, `layout.map.replicas`, `layout.ocr.replicas`, `layout.process.replicas`, `layout.save.replicas` and `layout.inference.replicas`. The layout API SHALL accept zero as specified by `api-graceful-shutdown`. The two schema files SHALL stay byte-identical.
 
 #### Scenario: Valid gracePeriod renders on a worker block and on layout-inference (polarity: accept and enqueue)
 - **WHEN** `layout.map.replicas.gracePeriod` is 120 and `layout.inference.replicas.gracePeriod` is 150
@@ -131,4 +133,3 @@ Values files that do not set `gracePeriod` SHALL keep validating. The only rende
 #### Scenario: Helm mirror stays identical (polarity: finalize success)
 - **WHEN** the changed templates under `src/groundx/templates` are compared with `helm/templates`
 - **THEN** they are byte-identical
-

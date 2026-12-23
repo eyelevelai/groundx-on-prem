@@ -1,3 +1,4 @@
+{{- $hpas := include "groundx.hpa" . | fromYaml -}}
 {{- $svcs := (include "groundx.inference.services" . | fromYaml) -}}
 {{- $csym := include "groundx.createSymlink" . -}}
 {{- $username := include "groundx.container.username" . -}}
@@ -54,7 +55,9 @@ metadata:
   labels:
 {{ include "groundx.renderDefaultLabels" (dict "name" $svc "indent" 4 "root" $) }}
 spec:
+{{- if not (hasKey $hpas $entry) }}
   replicas: {{ $desired }}
+{{- end }}
 {{- if and $ud (ne $ud "") }}
   strategy:
     type: {{ $ud }}
