@@ -452,7 +452,10 @@ for chart in src/groundx helm; do
 done
 
 echo "==> Verifying disruption budgets and spread render on all 30 workloads"
-drain_flags=(--set cluster.hpa=true --set cluster.hpaUpCooldown=30 --set extract.enabled=true --set workspace.enabled=true --set workspace.token=test-runner-token)
+drain_flags=(--kube-version 1.35.0 --set extract.agent.replicas.min=6 --set extract.agent.replicas.desired=2
+  --set extract.api.replicas.min=0 --set extract.api.replicas.desired=3
+  --set extract.save.replicas.min=0 --set extract.save.replicas.desired=0
+  --set cluster.hpa=true --set cluster.hpaUpCooldown=30 --set extract.enabled=true --set workspace.enabled=true --set workspace.token=test-runner-token)
 for svc in extract.agent extract.api extract.download extract.save layout.api layout.correct layout.inference layout.map layout.ocr layout.process layout.save ranker.api ranker.inference summary.api summary.inference workspace.api workspace.cleanup workspace.command workspace.provision workspace.publish workspace.workspace groundx largeFileDeliver layoutWebhook metrics preProcess process queue summaryClient upload; do
   [[ "${svc}" == largeFileDeliver ]] || drain_flags+=(--set "${svc}.enabled=true")
   if [[ "${svc}" != metrics && "${svc}" != largeFileDeliver ]]; then
@@ -469,11 +472,25 @@ for chart in src/groundx helm; do
     echo "${chart}: only the 28 HPA targets should omit spec.replicas" >&2
     exit 1
   fi
+  limits="$(yq -N 'select(.kind == "Secret" and .metadata.name == "config-yaml-map") |
+    .stringData["config.yaml"] | from_yaml | .metrics.scaleUp' <<<"${drain_render}")"
+  if [[ "$(yq -N 'keys | .[]' <<<"${limits}" | sort)" != "${targets}" ]] ||
+     ! yq -e '.extract-agent.step == 6 and .extract-api.step == 3 and .extract-save.step == 1 and
+       ([.[] | select(.target == 2)] | length == 28)' <<<"${limits}" >/dev/null; then
+    echo "${chart}: expected one scale-up step and target per autoscaler" >&2
+    exit 1
+  fi
   if ! yq ea -e '[select(.kind == "HorizontalPodAutoscaler") |
-    select(.spec.metrics[0].external.target.value == 2) | .spec.behavior.scaleUp |
+    select(.spec.metrics[0].external.target.value == 2 and .spec.behavior.scaleUp.tolerance == "0") | .spec.behavior.scaleUp |
     select(.stabilizationWindowSeconds == 45 and .policies[0].periodSeconds == 45 and .policies[1].periodSeconds == 45)] |
     length == 28' <<<"${drain_render}" >/dev/null; then
     echo "${chart}: expected all 28 autoscalers to use the service target and scale-up interval" >&2
+    exit 1
+  fi
+  if ! yq ea -e '[select(.kind == "HorizontalPodAutoscaler") | .spec.metrics[].external |
+    select((.metric.name | test(":task$")) and .target.type == "AverageValue" and .target.averageValue == 2 and (.target | has("value") | not))] |
+    length == 13' <<<"${drain_render}" >/dev/null; then
+    echo "${chart}: expected all 13 Celery queue metrics to use the per-pod target" >&2
     exit 1
   fi
   drain_pdbs="$(grep -c '^kind: PodDisruptionBudget$' <<<"${drain_render}" || true)"

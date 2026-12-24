@@ -32,6 +32,15 @@ variable "node_diagnostics" {
   default = {}
 }
 
+variable "cloudwatch_agent_resources" {
+  description = "Optional Kubernetes requests and limits by CloudWatch agent name (cloudwatch-agent or coredns-metrics). Omit to keep the add-on defaults."
+  type = map(object({
+    requests = map(string)
+    limits   = map(string)
+  }))
+  default = {}
+}
+
 variable "dns_observability" {
   description = "Optional CoreDNS metrics collection. Disabled unless explicitly enabled."
   type = object({
