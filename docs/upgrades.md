@@ -263,7 +263,7 @@ An EKS/EBS example is available at `src/groundx/prereqs/storageclass/values.ebs.
 **File locks (summary inference):** every summary worker takes a file lock on its model volume (`initializing.flock`) each time it loads the model, at any node count, so that volume needs file-lock support. A cross-node probe verified lock contention on EFS. On single-node EBS, the Gemma 4 worker reacquired the lock after either the loading worker or its pod was killed.
 
 - On a fresh install, the first symptom is the `download-model` init container exiting with `Cannot lock <path>: <error>. The model volume must support file locks.` (or `Cannot open <path> for writing; the model volume must support file locks.`).
-- On an upgrade where the model has already downloaded, the worker logs `model load failed; exiting worker` with a traceback from `fcntl.flock` on `initializing.flock`, and restarts, so summary does not come up. The traceback identifies the lock failure; the log line alone does not, because it is logged for every model-load failure, for example the GPU-memory stall in [Summary GPU sizing](#summary-gpu-sizing).
+- On an upgrade where the model has already downloaded, the worker logs `model load failed; exiting worker` with a traceback from `fcntl.flock` on `initializing.flock`, and exits; the worker stays stopped and the pod goes to `CrashLoopBackOff`, so summary does not come up. The traceback identifies the lock failure; the log line alone does not, because it is logged for every model-load failure, for example the GPU-memory stall in [Summary GPU sizing](../helm/README.md#summary-gpu-sizing).
 - Remedy: move the summary model to a storage class with lock support, or roll the chart back. The summary claim takes its class from `cluster.pvClass` and its access mode from `cluster.pvAccessMode` (default `ReadWriteMany`), and an existing claim cannot change its storage class, so set these together:
   - `summary.inference.pvc.class`: the lock-capable storage class.
   - `summary.inference.pvc.access`: an access mode that class supports. Use `ReadWriteMany` for a shared filesystem such as EFS, or `ReadWriteOnce` for block storage such as EBS; a block-storage claim left at `ReadWriteMany` never binds, and summary stays down. With `ReadWriteOnce`, every summary pod must run on the same node.
@@ -300,7 +300,7 @@ In testing at `deviceUtilize: 0.48`, Gemma 4 E4B used about 2.6 GiB more GPU mem
 
 A `helm upgrade` that changes a layout, ranker or summary inference pod (a new image, or a values change that alters its config) replaces that pod. The chart sets no update strategy by default, so Kubernetes starts the new pod before it stops the old one.
 
-With one replica, one GPU per pod and no spare GPU, a new layout or ranker pod stays `Pending` (event `Insufficient nvidia.com/gpu`) while the old pod holds the GPU, and the rollout does not finish until you scale the Deployment to 0 and back to 1. A summary pod asks for no GPU, so its new pod can start beside the old ones and fail to load its model for lack of GPU memory (see [Summary GPU sizing](#summary-gpu-sizing)).
+With one replica, one GPU per pod and no spare GPU, a new layout or ranker pod stays `Pending` (event `Insufficient nvidia.com/gpu`) while the old pod holds the GPU, and the rollout does not finish until you scale the Deployment to 0 and back to 1. A summary pod asks for no GPU, so its new pod can start beside the old ones and fail to load its model for lack of GPU memory (see [Summary GPU sizing](../helm/README.md#summary-gpu-sizing)).
 
 Choose the strategy for each service from the capacity you have and the downtime you accept:
 
@@ -311,51 +311,11 @@ Check that an upgrade finished with `kubectl rollout status deployment/<name> -n
 
 ## Summary GPU sizing
 
-Pods in this node group have specific requirements on GPU, CPU, RAM, and disk drive space.
+Summary GPU sizing, including the values for a 24 GB GPU, is in the [values reference](../helm/README.md#summary-gpu-sizing).
 
-The resource requirements for these pods are described detail in more detail in the [Total Recommended Resources](../README.md#total-recommended-resources) section above.
-
-The default configuration for this service is sized for an NVIDIA GPU with 48 GB of GPU memory, 4 CPU cores, and at least 30 GB RAM. It deploys 2 pods on this node (called `summary.inference.replicas.desired` in `values.yaml`). It does not claim the GPU via the `nvidia.com/gpu` resource provided by the [NVIDIA GPU operator](https://github.com/NVIDIA/gpu-operator), so every summary pod scheduled to a node shares that node's GPU.
-
-For the measured GPU memory increase per pod and the effect on request cache in 0.3.0, see [Summary model](#summary-model).
-
-Each summary pod runs `summary.inference.workers` workers, and each worker loads its own copy of the model and reserves `summary.inference.deviceUtilize` of the GPU's total memory (a fraction from 0 to 1). On each summary GPU node, pods x `summary.inference.workers` x `summary.inference.deviceUtilize` must be at most 1. With the defaults this is 2 x 1 x 0.48 = 0.96. Each worker's share must also hold the model and its cache: on a 24 GB GPU a share of 0.48 is too small, so the default values do not fit a 24 GB GPU.
-
-For one 24 GB summary GPU, run a single summary pod with one worker:
-
-```yaml
-summary:
-  inference:
-    replicas:
-      min: 1
-      desired: 1
-      max: 1
-    workers: 1
-    deviceUtilize: 0.9
-    updateStrategy: Recreate
-```
-
-Apply these values to a running install with `helm upgrade`, passing the file with `-f` after your other values files. With `updateStrategy: Recreate`, Kubernetes stops the old summary pods before it starts the new one, so summary is unavailable on each upgrade until the new pod has loaded its model (the load took about 5 minutes in the test run). Without it, the default rolling update starts the new pod while the old pods still hold the GPU, and the new pod cannot load its model.
+From 0.3.0, a summary model that cannot start is not retried with a larger share of the GPU. On a 24 GB GPU, set the 24 GB values from that section before you upgrade. Otherwise the summary pod restarts until it shows `CrashLoopBackOff`; the section shows what that looks like and how to fix it. With `summary.inference.workers` above 1, one worker that cannot load restarts the whole container, including the workers that did load.
 
 The upgrade that introduces the `initializing.flock` file lock on the summary model volume has one more risk: if an old pod restarts while old and new pods overlap, it can load its model alongside a new pod, because the old pod does not take the lock. Set `summary.inference.updateStrategy: Recreate` (the chart default is a rolling update), or scale summary-inference to 0 before the upgrade using the steps in [Inference model downloads](#inference-model-downloads). The scale-to-zero applies even when every model has already downloaded, which is the normal case for this upgrade; the skip note in that section does not apply here. You only need to wait for the summary pods: `kubectl wait -n eyelevel --for=delete pod -l app=summary-inference --timeout=20m`.
-
-These values assume the summary pod has the node's GPU to itself. They were tested with Gemma 3 4B on an AWS `g5.2xlarge` (one NVIDIA A10G, which reported 23028 MiB of GPU memory) with the `summary-inference:0.2.7` image and helm `v3.19.0+g3d8990f`, applied as an in-place `helm upgrade` to an install running the default values. With Gemma 4 E4B they were re-checked on the same machine type by loading the model directly with a 0.3.0 summary-inference build, without Helm: it loaded on the first attempt, used 19.9 GB of the GPU's memory, and had room for about two 100,000-token requests at once. Other 24 GB GPUs, such as the NVIDIA L4, were not tested.
-
-With several summary GPU nodes, or with `cluster.hpa: true` and `summary.inference.replicas.max` above 1, more than one summary pod can land on the same node and share its GPU. To keep one pod per GPU, set `nvidia.com/gpu: 1` under both `requests` and `limits` in `summary.inference.resources`, or spread the pods across nodes with `summary.inference.topologySpreadConstraints`.
-
-Each pod then has a GPU to itself, so on 24 GB GPUs use the `summary.inference.workers` and `summary.inference.deviceUtilize` values from the block above. In either case, keep `summary.inference.replicas.max` at or below the number of summary pods your summary GPU nodes can hold.
-
-With a GPU request, keep `updateStrategy: Recreate` unless a spare GPU is free, because a rolling update's new pod waits Pending for the GPU the old pod holds. Every summary pod mounts the same model volume claim, so pods on more than one node need ReadWriteMany storage for that claim.
-
-The claim inherits `cluster.pvAccessMode` and `cluster.pvClass`; if that is not already ReadWriteMany on a storage class that supports it, set `summary.inference.pvc.access: ReadWriteMany` and such a class in `summary.inference.pvc.class` (see [Persistent storage](#persistent-storage)). Kubernetes does not let a claim that already exists change its access mode, so on an existing install also set a new `summary.inference.pvc.name` and `summary.inference.pvc.capacity: 40Gi` or more (the default claim is `summary-model-40gi`): the upgrade creates a new claim, the summary pods download the model into it again, and Helm removes the old claim because the chart no longer renders it.
-
-With ReadWriteOnce storage the volume can be mounted by one node only, so a pod scheduled to a second node cannot start; keep summary on one node instead.
-
-For the 48 GB defaults, `updateStrategy: Recreate` is also recommended, with the same brief outage on each upgrade. Without it, Kubernetes' default rolling update starts a third summary pod on the node before it stops an old one, three pods at 0.48 need 1.44 of the GPU, and the new pod cannot load its model. This advice follows from that arithmetic and from the 24 GB test without `Recreate`, where the rollout stalled the same way; it was not tested on a 48 GB GPU.
-
-If your machine has different resources than this, you will need to modify `summary.inference` in your `values.yaml` using the per pod requirements described above to optimize for your node resources.
-
-Note: in many cloud Kubernetes services, such as EKS, you must use a node image that supports GPUs (e.g. AL2023_x86_64_NVIDIA).
 
 ## Inference model downloads
 
