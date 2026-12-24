@@ -85,6 +85,11 @@ run "dns_collection_is_disabled_by_default" {
   command = plan
 
   assert {
+    condition     = !can(local.cloudwatch_configuration.agents[0].resources)
+    error_message = "Without overrides the EKS add-on must supply the resource defaults."
+  }
+
+  assert {
     condition     = var.dns_observability.enabled == false && length(local.cloudwatch_configuration.agents) == 1 && local.cluster_addons["amazon-cloudwatch-observability"].addon_version == null
     error_message = "DNS collection must remain off without removing the main CloudWatch agent."
   }
@@ -95,6 +100,18 @@ run "dns_collection_keeps_container_insights_and_scrapes_coredns_once" {
 
   variables {
     dns_observability = { enabled = true }
+    cloudwatch_agent_resources = {
+      cloudwatch-agent = { requests = { cpu = "100m" }, limits = { cpu = "500m" } }
+      coredns-metrics  = { requests = { cpu = "50m" }, limits = { cpu = "500m" } }
+    }
+  }
+
+  assert {
+    condition = alltrue([
+      for agent in local.cloudwatch_configuration.agents :
+      jsonencode(agent.resources) == jsonencode(var.cloudwatch_agent_resources[agent.name])
+    ])
+    error_message = "Each collector must receive its own requests and limits."
   }
 
   assert {

@@ -6,6 +6,21 @@ The CPU-only node group sets `max_unavailable = 1`. Applying a root disk change 
 
 CloudWatch configuration explicitly disables Application Signals auto-monitoring, automatic application restarts, and agent signal collection. Enhanced Container Insights and container logs remain enabled. Enabling or disabling `dns_observability` only adds or removes the dedicated CoreDNS collector. Disabling auto-monitoring does not remove existing application instrumentation annotations; previously instrumented applications require a separate reviewed cleanup and rollout.
 
+## CloudWatch collector resources
+
+In an existing EKS installation, set `cloudwatch_agent_resources` in `terraform/aws/env.tfvars` to override individual collectors. Supply the full requests and limits for each named collector. Omitted collectors retain the add-on defaults. The `coredns-metrics` entry only takes effect when `dns_observability.enabled` is true.
+
+```hcl
+cloudwatch_agent_resources = {
+  cloudwatch-agent = {
+    requests = { cpu = "100m", memory = "128Mi" }
+    limits   = { cpu = "500m", memory = "512Mi" }
+  }
+}
+```
+
+Review the Terraform plan for an in-place CloudWatch add-on configuration change. Check collector readiness and fresh metrics after the rollout. Restore the previous map and apply again to roll back.
+
 ## Ranker GPU pool
 
 A basic EKS installation with search enabled creates one ranker node group. Its default launch type is `g6e.xlarge`, with one initial node, a minimum of one and a maximum of ten. The ingest-only installer omits the group.

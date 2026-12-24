@@ -9,7 +9,7 @@ locals {
         autoMonitor = { monitorAllServices = false, restartPods = false }
       }
     }
-    agents = concat([
+    agents = [for agent in concat([
       {
         name = "cloudwatch-agent"
         config = {
@@ -94,7 +94,9 @@ locals {
           }
         }
       }
-    ] : [])
+      ] : []) : merge(agent, contains(keys(var.cloudwatch_agent_resources), agent.name) ? {
+      resources = var.cloudwatch_agent_resources[agent.name]
+    } : {})]
   }
 
   cluster_addons = merge(
