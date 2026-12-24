@@ -7,6 +7,7 @@ Before a GroundX application upgrade, follow the [database migration requirement
 - [Redis TLS upgrades](#redis-tls-upgrades)
 - [API pod shutdown](#api-pod-shutdown)
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
+- [Ingest queue dead-letter limits](#ingest-queue-dead-letter-limits)
 - [Private CA for Python clients](#private-ca-for-python-clients)
 - [OpenSearch installation and credentials](#opensearch)
 - [Bundled service node labels](#bundled-service-node-labels)
@@ -61,6 +62,14 @@ What to expect when you upgrade:
 - `groundx`, `layoutWebhook`, `metrics` and `fileAccess` keep their current behavior on older images; the new `drainSeconds` key is ignored until the image reads it.
 - A newer File Access image on an older chart finds no `drainSeconds` and exits with no wait, where it used to wait up to 30 seconds. Upgrade the chart before or together with the images. The chart's default image tags follow the chart version, so this happens on its own unless you pin image tags yourself.
 - To roll back the chart, first remove any `gracePeriod` override you added, because the previous chart's schema rejects the key.
+
+## Ingest queue dead-letter limits
+
+If an SQS ingest queue (`preProcess`, `process`, `summary`, `update` or `upload`) has a dead-letter queue (except `update` with large-file delivery, below), set its `maxReceiveCount` to 5 or more so the document's failed status is written. Queues without one, and Kafka installs, need no change.
+
+- Chart 0.3.0 Go service images mark a message failed on its fourth delivery. At 3 or less, SQS moves the message before that status is written, as before this change. At 4, the status is written, but a failed status write gets no retry.
+- Delete requests are not ended at the limit, so a dead-letter queue moves a failing delete as before.
+- With large-file delivery in use, the `update` queue has its own rule: see [large-file delivery](agents/large-file-delivery.md).
 
 ## Private CA for Python clients
 
