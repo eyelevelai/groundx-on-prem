@@ -7,6 +7,7 @@ Before a GroundX application upgrade, follow the [database migration requirement
 - [Redis TLS upgrades](#redis-tls-upgrades)
 - [API pod shutdown](#api-pod-shutdown)
 - [Go service shutdown grace periods](#go-service-shutdown-grace-periods)
+- [Ingest queue dead-letter limits](#ingest-queue-dead-letter-limits)
 - [Private CA for Python clients](#private-ca-for-python-clients)
 - [OpenSearch installation and credentials](#opensearch)
 - [Bundled service node labels](#bundled-service-node-labels)
@@ -61,6 +62,14 @@ What to expect when you upgrade:
 - `groundx`, `layoutWebhook`, `metrics` and `fileAccess` keep their current behavior on older images; the new `drainSeconds` key is ignored until the image reads it.
 - A newer File Access image on an older chart finds no `drainSeconds` and exits with no wait, where it used to wait up to 30 seconds. Upgrade the chart before or together with the images. The chart's default image tags follow the chart version, so this happens on its own unless you pin image tags yourself.
 - To roll back the chart, first remove any `gracePeriod` override you added, because the previous chart's schema rejects the key.
+
+## Ingest queue dead-letter limits
+
+If an SQS ingest queue (`preProcess`, `process`, `summary`, `update` or `upload`, or the large-file delivery queue) has a dead-letter queue, set its `maxReceiveCount` to 5 or more so the failed status is written. Queues without one, and Kafka installs, need no change.
+
+- The Go service images that ship with chart 0.3.0 end the work as failed the fourth time SQS delivers its message. For `upload` and `update` the task is marked failed and its unfinished documents are cancelled; for the other queues the document is marked failed. If you pin older images, this does not apply until you update them. At 3 or less, SQS moves the message before that status is written, as before this change. At 4, the status is written, but a failed status write gets no retry.
+- Delete requests are not marked failed on the fourth delivery; they keep retrying. A dead-letter queue moves a failing delete, as before.
+- With large-file delivery in use, do not put a dead-letter queue on `update`. A task waiting for large-file delivery keeps its message past the fourth delivery, so a dead-letter queue would move the message and the task would never finish.
 
 ## Private CA for Python clients
 
