@@ -141,6 +141,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -365,6 +366,7 @@
               "00000000-0000-0000-0000-000000000001",
             ],
             workers=1,
+            threads=6,
         )
   4: |
     apiVersion: v1
@@ -674,6 +676,7 @@
               "00000000-0000-0000-0000-000000000001",
             ],
             workers=14,
+            threads=1,
         )
   13: |
     apiVersion: v1
@@ -1199,6 +1202,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -1645,6 +1649,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=1,
+            threads=6,
         )
   9: |
     apiVersion: v1
@@ -1954,6 +1959,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=14,
+            threads=1,
         )
   18: |
     apiVersion: v1
@@ -2486,6 +2492,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -2798,6 +2805,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -3031,6 +3039,7 @@
             validAPIKeys=[
             ],
             workers=1,
+            threads=6,
         )
   4: |
     apiVersion: v1
@@ -3338,6 +3347,7 @@
             validAPIKeys=[
             ],
             workers=14,
+            threads=1,
         )
   13: |
     apiVersion: v1
@@ -3848,6 +3858,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -4081,6 +4092,7 @@
             validAPIKeys=[
             ],
             workers=1,
+            threads=6,
         )
   4: |
     apiVersion: v1
@@ -4388,6 +4400,7 @@
             validAPIKeys=[
             ],
             workers=14,
+            threads=1,
         )
   13: |
     apiVersion: v1
@@ -4908,6 +4921,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -5143,6 +5157,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=1,
+            threads=6,
         )
   4: |
     apiVersion: v1
@@ -5452,6 +5467,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=14,
+            threads=1,
         )
   13: |
     apiVersion: v1
@@ -5846,6 +5862,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: summary-api
               tokensPerMinute: 9600
@@ -6274,6 +6291,7 @@
             validAPIKeys=[
             ],
             workers=1,
+            threads=6,
         )
   9: |
     apiVersion: v1
@@ -6822,6 +6840,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: summary-api
               tokensPerMinute: 9600
@@ -7281,6 +7300,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=1,
+            threads=6,
         )
   9: |
     apiVersion: v1
@@ -7795,6 +7815,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
           namespace: eyelevel
           page:
@@ -8215,6 +8236,7 @@
             validAPIKeys=[
             ],
             workers=1,
+            threads=6,
         )
   9: |
     apiVersion: v1
@@ -8614,6 +8636,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -8922,6 +8945,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -9252,6 +9276,7 @@
             tokensPerMinute: 6000
           inference:
             - name: myapp-inference
+              exactKeys: true
               tokensPerMinute: 240000
             - name: myapp-inference
               busyWindowSeconds: 60
@@ -9487,6 +9512,7 @@
             validAPIKeys=[
             ],
             workers=2,
+            threads=2,
         )
   4: |
     apiVersion: v1
@@ -9899,6 +9925,7 @@
             validAPIKeys=[
             ],
             workers=4,
+            threads=2,
         )
   13: |
     apiVersion: v1
@@ -10294,6 +10321,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -10530,6 +10558,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=1,
+            threads=6,
         )
   4: |
     apiVersion: v1
@@ -10810,6 +10839,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=14,
+            threads=1,
         )
   12: |
     apiVersion: v1
@@ -11333,6 +11363,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -11569,6 +11600,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=1,
+            threads=6,
         )
   4: |
     apiVersion: v1
@@ -11849,6 +11881,7 @@
               "00000000-0000-0000-0000-000000000000",
             ],
             workers=14,
+            threads=1,
         )
   12: |
     apiVersion: v1
@@ -12379,6 +12412,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -12826,6 +12860,7 @@
               "00000000-0000-0000-0000-000000000002",
             ],
             workers=1,
+            threads=6,
         )
   9: |
     apiVersion: v1
@@ -13107,6 +13142,7 @@
               "00000000-0000-0000-0000-000000000002",
             ],
             workers=14,
+            threads=1,
         )
   17: |
     apiVersion: v1
@@ -13624,6 +13660,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
@@ -13964,6 +14001,7 @@
             tokensPerMinute: 6000
           inference:
             - name: layout-inference
+              exactKeys: true
               tokensPerMinute: 360000
             - name: ranker-inference
               busyWindowSeconds: 60
