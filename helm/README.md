@@ -88,7 +88,9 @@ When the model cannot load:
 
 - The pod's liveness check returns 503 and its restart count rises until it shows `CrashLoopBackOff`. A rolling update can stall behind it, because the pod never becomes ready.
 - `kubectl logs <pod> --previous` shows the error from the model server, then `model load failed; exiting worker`, then `The summary model failed to start. See the error above for details.`
-- If that error is about GPU memory, set the values above and run `helm upgrade`. The last two lines follow any failed load, so for another error, such as one from `fcntl.flock`, see [Persistent storage](/docs/upgrades.md#persistent-storage).
+- If that error is about GPU memory on a single 24 GB GPU, set the values above and run `helm upgrade`.
+- If it appears during an upgrade and the pods you already run fit the GPU, such as the default two pods on 48 GB, keep your pod count and follow the `updateStrategy: Recreate` advice at the end of this section.
+- Those last two log lines follow any failed load, so for another error, such as one from `fcntl.flock`, see [Persistent storage](/docs/upgrades.md#persistent-storage).
 
 With `summary.inference.workers` above 1, one worker that cannot load makes Kubernetes restart the container, which also stops the workers that did load.
 
