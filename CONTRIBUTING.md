@@ -15,7 +15,9 @@
 
 - Follow the [customer documentation rules](docs/agents/repository-guide.md#customer-facing-documentation)
   for the README and customer guides. Keep optional features and detailed
-  operating procedures in linked guides.
+  operating procedures in linked guides. Before moving or adding
+  documentation, including for a review comment, reread these rules and check
+  the whole PR against them.
 - Keep Helm chart changes in `src/groundx/` first; mirror to `helm/` when the
   change needs to ship through the published chart.
 - Explain chart behavior in committed comments only when it captures a
@@ -28,10 +30,16 @@
 
 Write the README and default `values.yaml` for someone evaluating GroundX or
 installing the standard configuration. Put advanced options in the chart
-schema and document them in a focused operator guide under `docs/agents/`.
-Link to the guide once from the relevant README section. When a service owns
-a default, omit the override from generated configuration unless the operator
-sets it. Apply chart-owned defaults in the template.
+schema and document them in the customer guide that covers them:
+`helm/README.md` for chart values, or a topic guide under `docs/`. Link to the
+guide once from the relevant README section, and keep its settings out of the
+README. `docs/agents/` is for agent and contributor guidance; customer guides
+already there stay until they are moved. An error message for operators names
+the guide section that has the fix, not the README or a file in
+`docs/agents/`.
+
+When a service owns a default, omit the override from generated configuration
+unless the operator sets it. Apply chart-owned defaults in the template.
 
 ## Validation
 
