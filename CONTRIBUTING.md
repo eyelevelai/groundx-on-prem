@@ -28,12 +28,13 @@
 
 Write the README and default `values.yaml` for someone evaluating GroundX or
 installing the standard configuration. Put advanced options in the chart
-schema and document them in a focused operator guide under `docs/agents/`.
-Link to the guide once from the relevant README section, and do not repeat its
-settings there. An error or log message for operators points directly to a
-human-facing guide, `helm/README.md` or one under `docs/`, not `docs/agents/`.
-When a service owns a default, omit the override from generated configuration
-unless the operator sets it. Apply chart-owned defaults in the template.
+schema and document them in `helm/README.md` or a focused operator guide under
+`docs/`. Link to the guide once from the relevant README section, and do not
+repeat its settings there. An error or log message for operators points directly
+to a human-facing guide, `helm/README.md` or one under `docs/`, not
+`docs/agents/`. When a service owns a default, omit the override from generated
+configuration unless the operator sets it. Apply chart-owned defaults in the
+template.
 
 ## Validation
 
