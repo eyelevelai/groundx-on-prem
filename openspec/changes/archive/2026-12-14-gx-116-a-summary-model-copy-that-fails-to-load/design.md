@@ -15,7 +15,7 @@ Producer contract shapes confirmed — see `contract.md` for the exit-status tou
 ## Existing mechanisms
 
 - Worker restart policy: the existing `autorestart` line on the worker program in `src/groundx/templates/resources/summary-supervisord-conf.yaml`; extended in place by two settings, no new mechanism.
-- Terraform copy of the same config: `terraform/groundx-operator/modules/summary/supervisord.conf.tpl`, the existing parallel path, edited the same way and not removed; it serves the supported Terraform deployments.
+- Terraform copy of the same config: `terraform/groundx-operator/modules/summary/supervisord.conf.tpl`, the existing parallel path, edited the same way and not removed; it is the legacy Terraform path, kept in step and not run.
 - Mirror and snapshot gates: `verify_mirrors()` in `.build/bin/verify-storage-contract.py` and the helm-unittest comparison run by `.build/bin/validate-helm.sh` already catch template/mirror/snapshot drift; reused, no new scanner or test file.
 - Liveness and readiness probes: existing `/alive` and `/health` probes in `src/groundx/templates/app/inference.yaml`; unchanged.
 - Docs: moves the Summary GPU sizing content into `helm/README.md`, the existing values reference; `docs/upgrades.md` keeps the heading as a pointer.
