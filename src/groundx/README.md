@@ -76,7 +76,7 @@ summary:
 
 Apply these values to a running install with `helm upgrade`, passing the file with `-f` after your other values files. With `updateStrategy: Recreate`, Kubernetes stops the old summary pods before it starts the new one, so summary is unavailable on each upgrade until the new pod has loaded its model (the load took about 5 minutes in the test run). Without it, the default rolling update starts the new pod while the old pods still hold the GPU, and the new pod cannot load its model.
 
-From 0.3.0, a summary model that cannot start is not retried with a larger share of the GPU. On a 24 GB GPU, set the values above before you upgrade: at the default `deviceUtilize` of 0.48 the model does not fit.
+From 0.3.0, a summary model that cannot start is not retried with a larger share of the GPU. On a 24 GB GPU, set the values above before you upgrade: at the default `deviceUtilize` of 0.48 the model does not fit. With several summary GPU nodes, take the number of pods from the multi-node guidance below instead.
 
 When the model cannot load:
 
