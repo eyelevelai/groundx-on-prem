@@ -56,7 +56,8 @@ stream:
 
   # SQS queue visibility must be at least 10 minutes.
   # Upload/process/summary workers can shorten visibility to 5 minutes, renewed every minute.
-  # A DLQ on any ingest queue needs maxReceiveCount >= 5 (update queue: see docs/agents/large-file-delivery.md).
+  # A DLQ on any ingest queue needs maxReceiveCount >= 5.
+  # With large-file delivery in use, do not put a DLQ on the update queue.
   topics:
     preProcess:
       type: sqs
