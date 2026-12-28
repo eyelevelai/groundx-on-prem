@@ -62,11 +62,26 @@ The Summary GPU sizing section of `docs/upgrades.md` SHALL be a short pointer to
 
 ## MODIFIED Requirements
 
+### Requirement: README summary copy count matches the chart default
+
+The `###### eyelevel-gpu-summary` section of `README.md` SHALL state the default number of `summary-inference` pods, equal to `summary.inference.replicas.desired` in `src/groundx/values.yaml` (two). It SHALL NOT say `deploys 1 pod`, and it does not name the values key, because settings belong in the sizing guide. The layout and ranker paragraphs, whose `deploys 1 pod` matches `layout.inference.replicas.desired` and `ranker.inference.replicas.desired`, SHALL stay unchanged.
+
+#### Scenario: Copy count matches values.yaml [finalize success]
+- **GIVEN** `src/groundx/values.yaml` sets `summary.inference.replicas.desired` to 2
+- **WHEN** the `eyelevel-gpu-summary` section of `README.md` is read
+- **THEN** it says the default setup runs two summary pods
+- **AND** it does not contain `deploys 1 pod`
+
+#### Scenario: Layout and ranker paragraphs are left alone [skip unrelated repair path]
+- **WHEN** the change is applied
+- **THEN** `README.md` still contains exactly two `deploys 1 pod` lines (the layout and ranker paragraphs)
+- **AND** neither paragraph is edited
+
 ### Requirement: README states what the default summary values need
 
 The `eyelevel-gpu-summary` section of `README.md` SHALL state the 48 GB default sizing and SHALL link `helm/README.md#summary-gpu-sizing` once for a 24 GB GPU or a different number of pods or workers. It SHALL NOT give sizing settings (`deviceUtilize`, `workers:`, `updateStrategy`), because tuning belongs in a guide, not in the README.
 
-The Summary GPU sizing section of `helm/README.md` SHALL state that the default summary values are sized for an NVIDIA GPU with 48 GB of GPU memory, worded as "sized for", never as tested on 48 GB. It SHALL state that `summary-inference` does not request `nvidia.com/gpu` by default, so every copy scheduled to a node shares that node's GPU. It SHALL state the per-node GPU budget: on each summary GPU node, pods x `summary.inference.workers` x `summary.inference.deviceUtilize` must be at most 1, and with the defaults this is 2 x 1 x 0.48 = 0.96. The guide SHALL NOT keep the stale claim that summary uses 24 GB of GPU memory per worker.
+The Summary GPU sizing section of `helm/README.md` SHALL state that the default summary values are sized for an NVIDIA GPU with 48 GB of GPU memory, worded as "sized for", never as tested on 48 GB. It SHALL state that `summary-inference` does not request `nvidia.com/gpu` by default, so every copy scheduled to a node shares that node's GPU. It SHALL state the per-node GPU budget: on each summary GPU node, pods x `summary.inference.workers` x `summary.inference.deviceUtilize` must be at most 1, and with the defaults this is 2 x 1 x 0.48 = 0.96. The guide SHALL NOT keep the stale claim that summary uses 24 GB of GPU memory per worker. `src/groundx/README.md`, the chart source of `helm/README.md`, SHALL hold the same section.
 
 #### Scenario: The README section links the guide and holds no sizing settings [finalize success]
 - **WHEN** the `eyelevel-gpu-summary` section of `README.md` is read
