@@ -1016,7 +1016,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -2324,7 +2325,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -3678,7 +3680,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -4728,7 +4731,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -6639,7 +6643,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -7634,7 +7639,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -10099,7 +10105,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -10113,7 +10120,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -11152,7 +11160,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -12191,7 +12200,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
@@ -13478,7 +13488,8 @@
           LOCAL="0",
           PYTHONUNBUFFERED="1"
         autostart=true
-        autorestart=true
+        autorestart=unexpected
+        exitcodes=3
         stopwaitsecs=270
         stdout_logfile=/dev/stdout
         stdout_logfile_maxbytes=0
