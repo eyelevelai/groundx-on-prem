@@ -74,7 +74,7 @@ summary:
     updateStrategy: Recreate
 ```
 
-Apply these values to a running install with `helm upgrade`, passing the file with `-f` after your other values files. With `updateStrategy: Recreate`, Kubernetes stops the old summary pods before it starts the new one, so summary is unavailable on each upgrade until the new pod has loaded its model (the load took about 5 minutes in the test run). Without it, the default rolling update starts the new pod while the old pods still hold the GPU, and the new pod cannot load its model.
+Apply these values to a running install with `helm upgrade`, passing the file with `-f` after your other values files. With `updateStrategy: Recreate`, Kubernetes stops the old summary pods before it starts the new one, so summary is unavailable on each upgrade that changes the summary pod until the new pod has loaded its model (the load took about 5 minutes in the test run). Without it, the default rolling update starts the new pod while the old pods still hold the GPU, and the new pod cannot load its model.
 
 From 0.3.0, a summary model that cannot start is not retried with a larger share of the GPU. On a 24 GB GPU, set the values above before you upgrade: at the default `deviceUtilize` of 0.48 the model does not fit. With several summary GPU nodes, take the number of pods from the multi-node guidance below instead.
 
@@ -100,4 +100,4 @@ The claim inherits `cluster.pvAccessMode` and `cluster.pvClass`; if that is not 
 
 With ReadWriteOnce storage the volume can be mounted by one node only, so a pod scheduled to a second node cannot start; keep summary on one node instead.
 
-For the 48 GB defaults, `updateStrategy: Recreate` is also recommended, with the same brief outage on each upgrade. Without it, Kubernetes' default rolling update starts a third summary pod on the node before it stops an old one, three pods at 0.48 need 1.44 of the GPU, and the new pod cannot load its model. This advice follows from that arithmetic and from the 24 GB test without `Recreate`, where the rollout stalled the same way; it was not tested on a 48 GB GPU.
+For the 48 GB defaults, `updateStrategy: Recreate` is also recommended, with the same brief outage on each upgrade that changes the summary pod. Without it, Kubernetes' default rolling update starts a third summary pod on the node before it stops an old one, three pods at 0.48 need 1.44 of the GPU, and the new pod cannot load its model. This advice follows from that arithmetic and from the 24 GB test without `Recreate`, where the rollout stalled the same way; it was not tested on a 48 GB GPU.
