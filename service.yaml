@@ -61,15 +61,14 @@ agent_boundaries:
     rule: "do NOT hand-edit — it's a mirror of src/groundx; edit src/, not helm/"
     gate: "verify_mirrors() in .build/bin/verify-storage-contract.py byte-compares the full src/groundx/templates <-> helm/templates tree on every gate run — regen is still manual (no in-repo script syncs helm/ from src/groundx/), but drift fails the gate"
   - zone: "src/groundx/tests/__snapshot__/*.snap"
-    rule: do not hand-edit; regenerate with helm unittest -u
+    rule: Follow the snapshot update instructions in AGENTS.md under Agent boundaries.
     gate: helm-tests.yml (CI asserts rendered output matches snapshots) — THE check guarding template changes
   - zone: "helm-releases/*.tgz, terraform .lock.hcl"
     rule: build outputs / lockfiles — never edit
     gate: none
 
 quality_gates:
-  - "helm unittest src/groundx (snapshot tests — the CI gate)"
-  - "helm template src/groundx -f values/minikube/values.yaml -f tests/files/values.search-credentials.yaml (render check)"
+  - ".build/bin/validate-helm.sh"  # lint, snapshot tests and render checks
 
 conversion:
   status: onboarded
