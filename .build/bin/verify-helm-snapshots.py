@@ -235,7 +235,7 @@ def main() -> int:
         print("Helm snapshot label verification failed.", file=sys.stderr)
         print("Every matchSnapshot test must have a snapshot label, even when it renders no documents.", file=sys.stderr)
         print(
-            "Use explicit empty entries like 'disabled: api': {} for empty renders, and do not leave deleted label lines in the diff.",
+            "Restore missing labels in the original label-only format. See Agent boundaries in AGENTS.md.",
             file=sys.stderr,
         )
         for failure in failures:

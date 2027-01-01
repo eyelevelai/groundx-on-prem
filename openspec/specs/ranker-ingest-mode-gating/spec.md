@@ -90,8 +90,7 @@ ordering fix; its own snapshot diff is scoped to that one label.
 
 #### Scenario: The regenerated snapshot diff touches only ingest-mode-fixture blocks (mode-first-ordering fix)
 - **WHEN** `src/groundx/tests/__snapshot__/{api,inference,resources,golang,metrics}_test.yaml.snap`
-  are regenerated via `helm unittest -u` scoped to those five test files for the mode-first-ordering
-  fix
+  are updated for the mode-first-ordering fix
 - **THEN** every changed snapshot label is prefixed `extract:`, `extract.ingest:`, or
   `extract.oai:` — no `disabled:`, `cloud:`, `metadata:`, cache-override, or other non-ingest
   label changes, other than the separate `busyWindowSeconds` `.create`-gating fix's own

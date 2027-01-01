@@ -75,10 +75,7 @@ helm template src/groundx -f src/groundx/tests/files/values.search-credentials.y
 # plugin version pinned at .build/HELM_UNITTEST_VERSION
 helm plugin install https://github.com/helm-unittest/helm-unittest.git --version "$(cat .build/HELM_UNITTEST_VERSION)"
 .build/bin/validate-helm.sh                      # lint + unittest + dual-surface render checks
-# Bare unittest also works, but the Google-OCR case needs the throwaway credentials
-# fixture the gate generates; without it `helm unittest src/groundx` fails the celery
-# suite with "layout.ocr.credentials file not found".
-helm unittest src/groundx                        # snapshot tests in src/groundx/tests/
+
 
 # Generate UUIDs required for admin.apiKey / admin.username
 bin/uuid
@@ -88,7 +85,7 @@ helm repo add groundx https://registry.groundx.ai/helm && helm repo update
 helm install groundx groundx/groundx -n eyelevel -f values.yaml
 ```
 
-CI trigger: every push/PR/release on all branches → `helm unittest src/groundx` + JUnit report.
+CI runs `.build/bin/validate-helm.sh --junit` in `.github/workflows/helm-tests.yml`.
 
 ## 6. Core data flow
 
@@ -138,14 +135,7 @@ groundx (main API/LB)  → OpenSearch hybrid query → ranker-api → ranker-inf
   and no check that asserts they match — the duplication is maintained manually/externally. **This is
   a latent drift risk and a prime AI-first cleanup target.**
 - **`helm-releases/*.tgz`** are build outputs of `src/build.sh` (`helm package`). Never edit.
-- **`src/groundx/tests/__snapshot__/*.snap`** are **generated golden files** from `helm-unittest`.
-  Do not hand-edit; **do not regenerate with `helm unittest -u src/groundx`** — the installed
-  `helm-unittest` plugin drops required empty-render snapshot labels on `-u` regeneration. Instead,
-  hand-patch the affected snapshot(s) for the new/changed fields, then verify byte-exact by running
-  `helm unittest` **without** `-u` (compares against the committed snapshot rather than rewriting
-  it) followed by `verify-helm-snapshots.py`. See "Agent boundaries" in `AGENTS.md` for the full
-  explanation. CI (`helm-tests.yml`) enforces that rendered output matches these snapshots — **this
-  is the check that guards template changes.**
+- For snapshot updates, follow [Agent boundaries](AGENTS.md#agent-boundaries--read-before-editing).
 - **`terraform/**/.terraform.lock.hcl`** are generated lockfiles.
 - No codegen of *other* repos happens here (no OpenAPI/SDK generation, no submodules).
 
