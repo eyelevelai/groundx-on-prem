@@ -28,7 +28,7 @@ context: |
     - src/groundx/ is the SOURCE OF TRUTH. All Helm chart changes go here.
     - helm/ is a MANUAL MIRROR of src/groundx/ with tests/ removed and Chart.yaml reformatted. DO NOT HAND-EDIT helm/. There is NO in-repo regen script (nothing auto-syncs helm/ from src/groundx/) — a human still has to mirror edits by hand. There IS a drift check: verify_mirrors() in .build/bin/verify-storage-contract.py (run by validate-helm.sh's "Verifying storage contract" step) byte-compares the full src/groundx/templates tree against helm/templates on every gate run and fails on any mismatch. Any change to src/ must still be manually synced to helm/ before that gate run — the missing regen script remains a latent-drift/prime early-win cleanup target even though the gate now catches drift before merge.
     - helm-releases/*.tgz are build outputs of src/build.sh (helm package). Never edit.
-    - src/groundx/tests/__snapshot__/*.snap are generated golden files from helm-unittest. Never hand-edit; regenerate with: helm unittest -u src/groundx. CI (helm-tests.yml) enforces snapshot match — this is the ONLY check that guards template changes.
+    - For snapshot changes, follow AGENTS.md under Agent boundaries. Preserve required empty-render labels.
     - terraform/**/.terraform.lock.hcl are generated lockfiles.
   
   - PRIVILEGED CAPABILITIES (require explicit human authorization before any execution):
@@ -61,14 +61,7 @@ context: |
     - No edges to cashbot-go, groundx-studio-harness, ai-server, eyelevel-fern-config, or any frontend repo.
   
   - QUALITY GATES:
-    - .build/bin/validate-helm.sh is the single canonical entrypoint (per AGENTS.md "How to run
-      and test") — lint for both chart surfaces, the full helm unittest suite, the throwaway
-      Google-OCR credentials fixture the OCR tests need (a bare `helm unittest src/groundx`
-      fails without it), and this repo's other chart contract verifiers. This IS what
-      .github/workflows/helm-tests.yml runs; prefer it over hand-assembling the steps below.
-    - helm unittest src/groundx (snapshot tests — the CI gate, enforced in helm-tests.yml)
-    - helm template src/groundx -f values/minikube/values.yaml -f tests/files/values.search-credentials.yaml (render check; the fixture supplies explicit test search credentials)
-    - helm lint (declared in repos.yml run.lint)
+    - Run .build/bin/validate-helm.sh for chart validation. See AGENTS.md under How to run and test for setup and focused render commands.
     - verify_mirrors() in .build/bin/verify-storage-contract.py enforces the full templates/ tree on every gate run (drift IS checked). The remaining gap is the absence of a regen script — nothing auto-syncs helm/ from src/groundx/, so a human still mirrors edits by hand.
     - README.md is in the gate's scope: verify_no_stale_strings() in .build/bin/verify-storage-contract.py scans it, validate-helm.sh greps it for retired workspace wording, and `git diff --check` checks whitespace in its uncommitted edits. A README-only change still gates on validate-helm.sh.
   
@@ -126,13 +119,11 @@ context: |
       groundx.extract.agent.validateImageSettings can only reach the minLongEdgePx/targetLongEdgePx
       check. Helm stops at the first failing template, which for extract agent settings is
       templates/resources/extract-supervisord-conf.yaml; assert there.
-    - A task check that runs one helm-unittest suite copies src/groundx to a mktemp -d directory and
-      runs `helm unittest -f tests/<suite>.yaml` on the copy, never in the worktree.
+    - For filtered Helm tests, follow the snapshot precautions in AGENTS.md under Agent boundaries.
 
   - CONVENTIONS DISCOVERED DURING GX-75 (helm-unittest suites and the credentials Secret):
     - helm-unittest 1.1.2: a suite-level `templates:` key stops the chart's `_helpers` templates from resolving ("no template groundx.golang.services"); list `templates:` on each test instead.
     - A `documentSelector` on `metadata.name` for a Go service matches both its Service and its Deployment ("multiple indexes found"); select on `spec.template.metadata.labels.app`.
-    - A filtered `helm unittest -f <suite>` run of a suite that holds snapshots rewrote that suite's `.snap` without `-u` when some tests errored (the Google OCR fixture was missing). Put new non-snapshot cases in their own suite, and restore any `.snap` a run rewrote with `git checkout -- <file>`.
     - Extra Secrets reach the Golang pods as `envFrom` only through `cluster.secrets`, which has no default; the sample credentials Secret (`src/groundx/prereqs/secret/values.yaml`, mirrored byte-for-byte in `helm/prereqs/secret/values.yaml` outside the templates drift check) is opt-in. Keep search keys in that sample empty: a non-empty sample value would become an unvalidated working credential.
 
   - CONVENTIONS DISCOVERED DURING GX-131 (README-only notes):

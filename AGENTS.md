@@ -88,15 +88,14 @@ without explicit human authorization.**
     `src/groundx/tests/files/verify-probe-mirror-drift.sh` (FRA-145) to compare
     rendered API-pod probe timing. Extend these existing checks for uncovered
     contracts before adding a parallel mirror checker.
-  - **`src/groundx/tests/__snapshot__/*.snap`** — generated golden files. Do not hand-edit casually.
-    **Do not regenerate with `helm unittest -u src/groundx`**: the installed `helm-unittest` plugin
-    (v1.1.2) drops required empty-render snapshot labels on `-u` regeneration (e.g.
-    `disabled-api`/`disabled-workspace`/`workspace-metrics-config`) and reorders others, which the
-    repo's own `.build/bin/verify-helm-snapshots.py` guard then fails. Instead, hand-patch the
-    affected snapshot(s) for the new/changed fields, then verify byte-exact by running
-    `helm unittest` **without** `-u` (which compares against the committed snapshot rather than
-    rewriting it) followed by `verify-helm-snapshots.py`. Reason: **generated**. Enforcement:
-    `helm-tests.yml` CI asserts rendered output matches these snapshots.
+  - **`src/groundx/tests/__snapshot__/*.snap`**. Never run `helm unittest -u`.
+    It can drop required labels for empty renders without failing. Update only
+    the expected fields by hand. Keep each empty label on its own line
+    (for example, `'disabled: api':`), with no braces or blank line after it.
+    Review every changed entry. Stop on unexplained changes or lost labels.
+    Run `.build/bin/validate-helm.sh` to check rendered output, required labels
+    and unexpected snapshot rewrites. Run filtered suites only on a temporary
+    chart copy because even a failed run can rewrite snapshots.
   - **`helm-releases/*.tgz`** — build outputs of `src/build.sh` (`helm package`). Never edit.
   - **`terraform/**/.terraform.lock.hcl`** — generated lockfiles. Never edit.
 - **`terraform/aws/`** is an optional path for provisioning AWS infrastructure (VPC and/or EKS
